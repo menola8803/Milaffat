@@ -90,7 +90,7 @@ class StorageUiTest {
             rule.onNode(hasText(s(R.string.action_delete)) and hasClickAction()).performClick()
             rule.waitUntil(15_000) { !File(copy).exists() }
             assertTrue("originalet ska finnas kvar", File(dir, "foto.png").exists())
-            rule.waitForText(s(R.string.dup_deleted, 1), timeout = 10_000)
+            rule.waitUntil(10_000) { rule.onAllNodes(hasTestTag("dup_row_$copy")).fetchSemanticsNodes().isEmpty() }
             TestSupport.shot(rule, "42-dubbletter-borttagna")
         } finally {
             scenario.close()
