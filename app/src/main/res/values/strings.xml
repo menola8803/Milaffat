@@ -161,4 +161,16 @@
     <string name="wifi_stop">Stoppa</string>
     <string name="wifi_new_pin">Ny PIN</string>
     <string name="wifi_failed">Servern kunde inte starta: %1$s</string>
+    <string name="player_title">Spelare</string>
+    <string name="player_subtitle">Video och musik</string>
+    <string name="player_music">Musik</string>
+    <string name="player_in_folder">I mappen</string>
+    <string name="player_speed">Hastighet %1$s×</string>
+    <string name="player_prev">Föregående</string>
+    <string name="player_next">Nästa</string>
+    <string name="player_play">Spela</string>
+    <string name="player_pause">Pausa</string>
+    <string name="player_close">Stäng spelaren</string>
+    <string name="player_error">Kan inte spela filen: %1$s</string>
+    <string name="player_rotate">Helskärm</string>
 </resources>

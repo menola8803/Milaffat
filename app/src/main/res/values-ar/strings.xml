@@ -160,4 +160,16 @@
     <string name="wifi_stop">إيقاف</string>
     <string name="wifi_new_pin">رمز جديد</string>
     <string name="wifi_failed">تعذّر تشغيل الخادم: %1$s</string>
+    <string name="player_title">المشغّل</string>
+    <string name="player_subtitle">فيديو وموسيقى</string>
+    <string name="player_music">موسيقى</string>
+    <string name="player_in_folder">في المجلد</string>
+    <string name="player_speed">السرعة %1$s×</string>
+    <string name="player_prev">السابق</string>
+    <string name="player_next">التالي</string>
+    <string name="player_play">تشغيل</string>
+    <string name="player_pause">إيقاف مؤقت</string>
+    <string name="player_close">إغلاق المشغّل</string>
+    <string name="player_error">لا يمكن تشغيل الملف: %1$s</string>
+    <string name="player_rotate">ملء الشاشة</string>
 </resources>

@@ -54,6 +54,12 @@ import app.milaffat.ui.theme.Serif
 import app.milaffat.ui.viewer.ViewerKind
 import app.milaffat.ui.viewer.Viewers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import app.milaffat.media.AudioPlayer
+import app.milaffat.media.MediaFormats
+import app.milaffat.ui.player.MiniPlayer
 import java.io.File
 
 private sealed interface FileDialog {
@@ -86,6 +92,7 @@ fun FilesScreen(
     var dialog by remember { mutableStateOf<FileDialog?>(null) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         vm.messages.collect { m ->
@@ -121,6 +128,10 @@ fun FilesScreen(
         val kind = Viewers.kindFor(ext)
         when {
             ext == "zip" -> dialog = FileDialog.Archive(path)
+            ext in MediaFormats.audio -> scope.launch {
+                val list = withContext(Dispatchers.IO) { MediaFormats.siblings(path, MediaFormats.audio) }
+                AudioPlayer.playFolder(ctx, path, list)
+            }
             kind != null -> onOpenViewer(kind, path)
             else -> Intents.open(ctx, f)
         }
@@ -261,6 +272,7 @@ fun FilesScreen(
                 }
             }
 
+            MiniPlayer()
             if (activeSel.isNotEmpty()) {
                 SelectionBar(
                     count = activeSel.size,
