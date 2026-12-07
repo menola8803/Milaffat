@@ -81,7 +81,8 @@ class ArchiveUiTest {
         rule.onNodeWithTag("arc_unlock_pw").performTextReplacement("Kanel-7429!")
         rule.onNodeWithTag("arc_unlock").performClick()
         val out = File(dir, "deklaration/deklaration.txt")
-        waitFile(out)
+        // Vänta tills filen är helt uppackad, inte bara skapad
+        rule.waitUntil(15_000) { out.length() == "Hemliga siffror 2026".length.toLong() }
         assertEquals("Hemliga siffror 2026", out.readText())
         assertTrue(zip.exists())
     }
