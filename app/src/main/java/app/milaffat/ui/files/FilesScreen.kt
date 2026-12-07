@@ -80,6 +80,7 @@ fun FilesScreen(
     onOpenAbout: () -> Unit,
     onOpenViewer: (ViewerKind, String) -> Unit,
     onOpenWifi: () -> Unit,
+    onOpenNetwork: () -> Unit = {},
 ) {
     val c = M.colors
     val ctx = LocalContext.current
@@ -170,6 +171,7 @@ fun FilesScreen(
         refresh = { vm.reloadAll() },
         settings = onOpenSettings,
         wifi = onOpenWifi,
+        network = onOpenNetwork,
     )
 
     Scaffold(
@@ -200,6 +202,7 @@ fun FilesScreen(
                     CircleButton(Icons.Outlined.MoreVert, stringResource(R.string.action_more)) { menu = true }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.action_refresh)) }, onClick = { menu = false; vm.reloadAll() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.net_title)) }, onClick = { menu = false; onOpenNetwork() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.wifi_title)) }, onClick = { menu = false; onOpenWifi() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.action_settings)) }, onClick = { menu = false; onOpenSettings() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.about_title)) }, onClick = { menu = false; onOpenAbout() })
@@ -478,6 +481,7 @@ private class ToolbarActions(
     val refresh: () -> Unit,
     val settings: () -> Unit,
     val wifi: () -> Unit,
+    val network: () -> Unit,
 )
 
 @Composable
@@ -507,6 +511,7 @@ private fun Toolbar(a: ToolbarActions, hasSelection: Boolean, showHidden: Boolea
             onClick = a.toggleHidden,
         )
         ToolButton(Icons.AutoMirrored.Outlined.Sort, stringResource(R.string.action_sort), onClick = a.sort)
+        ToolButton(Icons.Outlined.Cloud, stringResource(R.string.net_short), onClick = a.network)
         ToolButton(Icons.Outlined.Wifi, stringResource(R.string.wifi_server), onClick = a.wifi)
         ToolButton(Icons.Outlined.Search, stringResource(R.string.action_search), onClick = a.search)
         ToolButton(Icons.Outlined.Refresh, stringResource(R.string.action_refresh), onClick = a.refresh)

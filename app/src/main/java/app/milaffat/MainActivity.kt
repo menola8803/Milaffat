@@ -36,12 +36,20 @@ import app.milaffat.ui.viewer.ViewerKind
 import app.milaffat.ui.viewer.DocxViewerScreen
 import app.milaffat.ui.wifi.WifiShareScreen
 import app.milaffat.ui.player.VideoPlayerScreen
+import app.milaffat.ui.net.NetworkScreen
+import app.milaffat.ui.net.NetworkViewModel
+import app.milaffat.ui.viewer.Viewers
+import app.milaffat.media.AudioPlayer
+import app.milaffat.media.MediaFormats
+import app.milaffat.fs.Intents
+import java.io.File
 
-enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX }
+enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK }
 
 class MainActivity : AppCompatActivity() {
 
     private val filesVm: FilesViewModel by viewModels()
+    private val netVm: NetworkViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -59,6 +67,19 @@ class MainActivity : AppCompatActivity() {
                 var granted by rememberSaveable { mutableStateOf(hasStorageAccess(this)) }
                 var screen by rememberSaveable { mutableStateOf(Screen.FILES) }
                 var viewerPath by rememberSaveable { mutableStateOf("") }
+                // Skärmen som visarna går tillbaka till
+                var returnTo by rememberSaveable { mutableStateOf(Screen.FILES) }
+                val openViewer: (ViewerKind, String) -> Unit = { kind, path ->
+                    viewerPath = path
+                    screen = when (kind) {
+                        ViewerKind.IMAGE -> Screen.IMAGE
+                        ViewerKind.PDF -> Screen.PDF
+                        ViewerKind.TEXT -> Screen.TEXT
+                        ViewerKind.VIDEO -> Screen.VIDEO
+                        ViewerKind.DOCX -> Screen.DOCX
+                    }
+                }
+                val back: () -> Unit = { screen = returnTo }
 
                 LaunchedEffect(granted) { if (granted) filesVm.start() }
                 LaunchedEffect(Unit) { if (!BuildConfig.DEBUG) UpdateCenter.autoCheck(this) }
@@ -67,8 +88,12 @@ class MainActivity : AppCompatActivity() {
                     showSplash -> SplashScreen { showSplash = false }
                     !granted -> PermissionScreen { granted = true }
                     else -> {
-                        BackHandler(enabled = screen != Screen.FILES && screen != Screen.TEXT) {
-                            screen = if (screen == Screen.ABOUT) Screen.SETTINGS else Screen.FILES
+                        BackHandler(enabled = screen != Screen.FILES && screen != Screen.TEXT && screen != Screen.NETWORK) {
+                            screen = when (screen) {
+                                Screen.ABOUT -> Screen.SETTINGS
+                                Screen.IMAGE, Screen.PDF, Screen.VIDEO, Screen.DOCX -> returnTo
+                                else -> Screen.FILES
+                            }
                         }
                         AnimatedContent(
                             targetState = screen,
@@ -81,14 +106,19 @@ class MainActivity : AppCompatActivity() {
                                     onOpenSettings = { screen = Screen.SETTINGS },
                                     onOpenAbout = { screen = Screen.ABOUT },
                                     onOpenWifi = { screen = Screen.WIFI },
-                                    onOpenViewer = { kind, path ->
-                                        viewerPath = path
-                                        screen = when (kind) {
-                                            ViewerKind.IMAGE -> Screen.IMAGE
-                                            ViewerKind.PDF -> Screen.PDF
-                                            ViewerKind.TEXT -> Screen.TEXT
-                                            ViewerKind.VIDEO -> Screen.VIDEO
-                                            ViewerKind.DOCX -> Screen.DOCX
+                                    onOpenNetwork = { screen = Screen.NETWORK },
+                                    onOpenViewer = { kind, path -> returnTo = Screen.FILES; openViewer(kind, path) },
+                                )
+                                Screen.NETWORK -> NetworkScreen(
+                                    netVm,
+                                    onBack = { screen = Screen.FILES },
+                                    onOpenFile = { path ->
+                                        val ext = File(path).extension.lowercase()
+                                        val kind = Viewers.kindFor(ext)
+                                        when {
+                                            ext in MediaFormats.audio -> AudioPlayer.playFolder(this@MainActivity, path, listOf(path))
+                                            kind != null -> { returnTo = Screen.NETWORK; openViewer(kind, path) }
+                                            else -> Intents.open(this@MainActivity, File(path))
                                         }
                                     },
                                 )
@@ -97,12 +127,12 @@ class MainActivity : AppCompatActivity() {
                                     onAbout = { screen = Screen.ABOUT },
                                 )
                                 Screen.ABOUT -> AboutScreen(onBack = { screen = Screen.SETTINGS })
-                                Screen.IMAGE -> ImageViewerScreen(viewerPath) { screen = Screen.FILES }
-                                Screen.PDF -> PdfViewerScreen(viewerPath) { screen = Screen.FILES }
-                                Screen.TEXT -> TextEditorScreen(viewerPath) { screen = Screen.FILES }
+                                Screen.IMAGE -> ImageViewerScreen(viewerPath) { back() }
+                                Screen.PDF -> PdfViewerScreen(viewerPath) { back() }
+                                Screen.TEXT -> TextEditorScreen(viewerPath) { back() }
                                 Screen.WIFI -> WifiShareScreen { screen = Screen.FILES }
-                                Screen.VIDEO -> VideoPlayerScreen(viewerPath) { screen = Screen.FILES }
-                                Screen.DOCX -> DocxViewerScreen(viewerPath) { screen = Screen.FILES }
+                                Screen.VIDEO -> VideoPlayerScreen(viewerPath) { back() }
+                                Screen.DOCX -> DocxViewerScreen(viewerPath) { back() }
                             }
                         }
                     }

@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Den egna WiFi-servern på telefonen nås via http -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">127.0.0.1</domain>
-        <domain includeSubdomains="false">localhost</domain>
-    </domain-config>
+    <!-- http behövs för den egna WiFi-servern och för WebDAV-servrar i hemnätverket
+         som användaren själv lägger till. Uppdateringar hämtas alltid via https. -->
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

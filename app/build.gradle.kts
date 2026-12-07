@@ -56,7 +56,10 @@ android {
     }
     packaging {
         resources {
-            excludes += setOf("META-INF/INDEX.LIST", "META-INF/io.netty.versions.properties", "META-INF/DEPENDENCIES")
+            excludes += setOf(
+                "META-INF/INDEX.LIST", "META-INF/io.netty.versions.properties", "META-INF/DEPENDENCIES",
+                "META-INF/versions/9/OSGI-INF/MANIFEST.MF", "META-INF/versions/*/OSGI-INF/**", "META-INF/LICENSE*", "META-INF/NOTICE*",
+            )
         }
     }
     testOptions {
@@ -89,6 +92,12 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.session)
     implementation(libs.media3.ui)
+    implementation(libs.smbj)
+    implementation(libs.sshj)
+    implementation(libs.commons.net)
+    implementation(libs.okhttp)
+    implementation(libs.bouncycastle.prov)
+    implementation(libs.bouncycastle.pkix)
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

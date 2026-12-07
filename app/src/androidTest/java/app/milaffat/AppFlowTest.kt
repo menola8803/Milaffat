@@ -36,7 +36,6 @@ class AppFlowTest {
     companion object {
         @BeforeClass @JvmStatic fun setup() {
             TestSupport.grantPermissions()
-            TestSupport.shots.deleteRecursively()
             TestSupport.createFiles()
         }
 

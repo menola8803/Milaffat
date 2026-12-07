@@ -7,5 +7,6 @@ class MilaffatApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Settings.init(this)
+        app.milaffat.net.ConnStore.init(this)
     }
 }
