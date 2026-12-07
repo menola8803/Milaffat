@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wg_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/wg_card_dark" android:padding="18dp" android:gravity="center_vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/wg_wifi" android:contentDescription="@null" />
+        <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <ImageView android:id="@+id/wg_toggle" android:layout_width="56dp" android:layout_height="30dp" android:src="@drawable/wg_toggle_off" android:contentDescription="@string/wifi_server" />
+    </LinearLayout>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/wifi_server"
+        android:fontFamily="serif" android:textColor="#F4EFE6" android:textSize="22sp" android:maxLines="1" />
+    <TextView android:id="@+id/wg_addr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#C9CED6" android:textSize="14sp" android:maxLines="1" />
+</LinearLayout>

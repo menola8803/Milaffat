@@ -406,4 +406,15 @@
     <string name="bk_err_target">Choose where the backup goes</string>
     <string name="bk_err_inside">The target cannot be inside the folder being copied</string>
     <string name="bk_no_conn">The connection no longer exists</string>
+    <string name="wg_favorites">Favourites</string>
+    <string name="wg_storage_caps">STORAGE</string>
+    <string name="wg_free">%1$s free</string>
+    <string name="wg_of">of %1$s</string>
+    <string name="wg_wifi_off">Off · tap to start</string>
+    <string name="wg_favorites_name">Milaffat favourites</string>
+    <string name="wg_storage_name">Milaffat storage</string>
+    <string name="wg_wifi_name">Milaffat WiFi server</string>
+    <string name="wg_favorites_desc">Shortcuts to Camera, Download, Documents, server, Music and Vault</string>
+    <string name="wg_storage_desc">Shows how much space is free</string>
+    <string name="wg_wifi_desc">Start and stop the WiFi server</string>
 </resources>

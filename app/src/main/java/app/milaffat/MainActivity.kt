@@ -46,6 +46,7 @@ import app.milaffat.media.AudioPlayer
 import app.milaffat.media.MediaFormats
 import app.milaffat.fs.Intents
 import java.io.File
+import kotlinx.coroutines.flow.first
 
 enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK, TV, SHARE, DIRECT, STORAGE, DUPLICATES, VAULT, BACKUP }
 
@@ -56,9 +57,18 @@ class MainActivity : AppCompatActivity() {
     private val storageVm: app.milaffat.ui.storage.StorageViewModel by viewModels()
     private val vaultVm: app.milaffat.ui.vault.VaultViewModel by viewModels()
 
+    /** Det en widget bad om att öppna. */
+    private val widgetOpen = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(app.milaffat.widget.WidgetOpen.EXTRA)?.let { widgetOpen.value = it }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) widgetOpen.value = intent?.getStringExtra(app.milaffat.widget.WidgetOpen.EXTRA)
         enableEdgeToEdge()
         setContent {
             val settings by Settings.state.collectAsStateWithLifecycle()
@@ -88,6 +98,29 @@ class MainActivity : AppCompatActivity() {
                 val back: () -> Unit = { screen = returnTo }
 
                 LaunchedEffect(granted) { if (granted) filesVm.start() }
+                val open by widgetOpen.collectAsStateWithLifecycle()
+                LaunchedEffect(open, granted, showSplash) {
+                    val w = open ?: return@LaunchedEffect
+                    if (!granted || showSplash) return@LaunchedEffect
+                    widgetOpen.value = null
+                    val W = app.milaffat.widget.WidgetOpen
+                    if (screen == Screen.VAULT && w != W.VAULT) vaultVm.close()
+                    screen = when {
+                        w.startsWith("path:") -> {
+                            val p = w.removePrefix("path:")
+                            if (File(p).isDirectory) {
+                                kotlinx.coroutines.withTimeoutOrNull(5000) { filesVm.roots.first { it.isNotEmpty() } }
+                                filesVm.reveal(filesVm.active.value, p, select = false)
+                            }
+                            Screen.FILES
+                        }
+                        w == W.VAULT -> Screen.VAULT
+                        w == W.NETWORK -> Screen.NETWORK
+                        w == W.STORAGE -> Screen.STORAGE
+                        w == W.WIFI -> Screen.WIFI
+                        else -> Screen.FILES
+                    }
+                }
                 LaunchedEffect(Unit) { if (!BuildConfig.DEBUG) UpdateCenter.autoCheck(this) }
 
                 when {
