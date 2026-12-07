@@ -88,6 +88,7 @@ class ScreenShareTest {
     @Test fun sharesRealScreen() {
         // Tillåt skärmfångst utan dialog om systemet går med på det, annars trycker vi på Starta
         TestSupport.shell("appops set ${ctx.packageName} PROJECT_MEDIA allow")
+        ScreenShare.setPaused(false)
         rule.setContent { MilaffatTheme(dark = false) { ScreenShareScreen {} } }
         rule.waitForText(ctx.getString(R.string.share_start).uppercase(), timeout = 10_000)
         TestSupport.shot(rule, "32-dela-skarm-redo")
@@ -103,8 +104,17 @@ class ScreenShareTest {
             device.wait(Until.hasObject(By.pkg(ctx.packageName)), 1000)
         }
         assertTrue("delningen startade inte", ScreenShare.state.value.running)
-        val end2 = System.currentTimeMillis() + 10_000
-        while (ScreenShare.latestFrame() == null && System.currentTimeMillis() < end2) Thread.sleep(200)
+        ScreenShare.setPaused(false)
+        val end2 = System.currentTimeMillis() + 25_000
+        var nudged = 0L
+        while (ScreenShare.latestFrame() == null && System.currentTimeMillis() < end2) {
+            // En stilla skärm ger inga nya bilder: rör lite på skärmen
+            if (System.currentTimeMillis() - nudged > 3000) {
+                device.openNotification(); Thread.sleep(400); device.pressBack()
+                nudged = System.currentTimeMillis()
+            }
+            Thread.sleep(200)
+        }
         val jpeg = ScreenShare.latestFrame()
         assertNotNull("ingen bild från skärmen", jpeg)
         val bmp = BitmapFactory.decodeByteArray(jpeg, 0, jpeg!!.size)
