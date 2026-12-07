@@ -38,6 +38,8 @@ import app.milaffat.ui.wifi.WifiShareScreen
 import app.milaffat.ui.player.VideoPlayerScreen
 import app.milaffat.ui.net.NetworkScreen
 import app.milaffat.ui.tv.TvScreen
+import app.milaffat.ui.tv.ScreenShareScreen
+import app.milaffat.ui.tv.DirectTvScreen
 import app.milaffat.ui.net.NetworkViewModel
 import app.milaffat.ui.viewer.Viewers
 import app.milaffat.media.AudioPlayer
@@ -45,7 +47,7 @@ import app.milaffat.media.MediaFormats
 import app.milaffat.fs.Intents
 import java.io.File
 
-enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK, TV }
+enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK, TV, SHARE, DIRECT }
 
 class MainActivity : AppCompatActivity() {
 
@@ -94,6 +96,7 @@ class MainActivity : AppCompatActivity() {
                             screen = when (screen) {
                                 Screen.ABOUT -> Screen.SETTINGS
                                 Screen.IMAGE, Screen.PDF, Screen.VIDEO, Screen.DOCX -> returnTo
+                                Screen.SHARE, Screen.DIRECT -> Screen.TV
                                 else -> Screen.FILES
                             }
                         }
@@ -134,7 +137,13 @@ class MainActivity : AppCompatActivity() {
                                 Screen.PDF -> PdfViewerScreen(viewerPath) { back() }
                                 Screen.TEXT -> TextEditorScreen(viewerPath) { back() }
                                 Screen.WIFI -> WifiShareScreen { screen = Screen.FILES }
-                                Screen.TV -> TvScreen(tvPath) { screen = Screen.FILES }
+                                Screen.TV -> TvScreen(
+                                    tvPath,
+                                    onShareScreen = { screen = Screen.SHARE },
+                                    onDirect = { screen = Screen.DIRECT },
+                                ) { screen = Screen.FILES }
+                                Screen.SHARE -> ScreenShareScreen { screen = Screen.TV }
+                                Screen.DIRECT -> DirectTvScreen(onBack = { screen = Screen.TV }, onPickFile = { screen = Screen.FILES })
                                 Screen.VIDEO -> VideoPlayerScreen(viewerPath) { back() }
                                 Screen.DOCX -> DocxViewerScreen(viewerPath) { back() }
                             }
