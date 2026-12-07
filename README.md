@@ -17,6 +17,8 @@ Varje bygge finns under fliken **Actions** (artefakten *Milaffat-…*). Versione
 - ZIP: skapa och packa upp
 - Inbyggd bildvisare (svep, zoom, rotera), PDF-läsare (zoom, nattläge) och textredigerare (radnummer, sök och ersätt)
 - Miniatyrer för bilder och video i trädet
+- Musikspelare: liten panel längst ner med föregående, spela/pausa, nästa och tidslinje. Spelar vidare i bakgrunden med kontroller i aviseringen
+- Videospelare: bild, tidslinje att spola i, föregående/nästa, hastighet, helskärm och listan med videor i mappen
 - WiFi-delning: öppna telefonens filer i datorns webbläsare (PIN, QR-kod, ladda upp och ner, endast läsning)
 
 Resten av designen (TV, nätverk, lagringskarta m.m.) kommer i kommande versioner.

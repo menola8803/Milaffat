@@ -33,8 +33,9 @@ import app.milaffat.ui.viewer.PdfViewerScreen
 import app.milaffat.ui.viewer.TextEditorScreen
 import app.milaffat.ui.viewer.ViewerKind
 import app.milaffat.ui.wifi.WifiShareScreen
+import app.milaffat.ui.player.VideoPlayerScreen
 
-enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI }
+enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO }
 
 class MainActivity : AppCompatActivity() {
 
@@ -83,6 +84,7 @@ class MainActivity : AppCompatActivity() {
                                             ViewerKind.IMAGE -> Screen.IMAGE
                                             ViewerKind.PDF -> Screen.PDF
                                             ViewerKind.TEXT -> Screen.TEXT
+                                            ViewerKind.VIDEO -> Screen.VIDEO
                                         }
                                     },
                                 )
@@ -95,6 +97,7 @@ class MainActivity : AppCompatActivity() {
                                 Screen.PDF -> PdfViewerScreen(viewerPath) { screen = Screen.FILES }
                                 Screen.TEXT -> TextEditorScreen(viewerPath) { screen = Screen.FILES }
                                 Screen.WIFI -> WifiShareScreen { screen = Screen.FILES }
+                                Screen.VIDEO -> VideoPlayerScreen(viewerPath) { screen = Screen.FILES }
                             }
                         }
                     }

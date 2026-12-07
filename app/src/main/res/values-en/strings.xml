@@ -160,4 +160,16 @@
     <string name="wifi_stop">Stop</string>
     <string name="wifi_new_pin">New PIN</string>
     <string name="wifi_failed">The server could not start: %1$s</string>
+    <string name="player_title">Player</string>
+    <string name="player_subtitle">Video and music</string>
+    <string name="player_music">Music</string>
+    <string name="player_in_folder">In this folder</string>
+    <string name="player_speed">Speed %1$s×</string>
+    <string name="player_prev">Previous</string>
+    <string name="player_next">Next</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_close">Close player</string>
+    <string name="player_error">Cannot play the file: %1$s</string>
+    <string name="player_rotate">Full screen</string>
 </resources>
