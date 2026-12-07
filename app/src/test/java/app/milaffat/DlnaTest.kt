@@ -46,3 +46,11 @@ class DlnaTest {
         assertEquals("", d.model)
     }
 }
+
+class DirectTvTest {
+    @Test fun wifiQr() {
+        assertEquals("WIFI:T:WPA;S:Milaffat-TV;P:kanel-7429;;", app.milaffat.tv.DirectTv.qrText("Milaffat-TV", "kanel-7429"))
+        assertEquals("""WIFI:T:WPA;S:a\;b;P:p\:w\,d\\;;""", app.milaffat.tv.DirectTv.qrText("a;b", """p:w,d\"""))
+        assertEquals("WIFI:T:nopass;S:Öppet;;", app.milaffat.tv.DirectTv.qrText("Öppet", null))
+    }
+}

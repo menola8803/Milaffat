@@ -44,7 +44,7 @@ import java.io.File
 
 /** Visa på TV. [pendingPath] är filen som ska skickas när man väljer en TV. */
 @Composable
-fun TvScreen(pendingPath: String?, onBack: () -> Unit) {
+fun TvScreen(pendingPath: String?, onShareScreen: () -> Unit = {}, onDirect: () -> Unit = {}, onBack: () -> Unit) {
     val c = M.colors
     val ctx = LocalContext.current
     val st by TvCenter.state.collectAsStateWithLifecycle()
@@ -162,6 +162,12 @@ fun TvScreen(pendingPath: String?, onBack: () -> Unit) {
         Card {
             SectionLabel(stringResource(R.string.tv_screen), Modifier.padding(start = 20.dp, top = 18.dp))
             Row(Modifier.padding(20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(
+                    onClick = onShareScreen,
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF14233A)),
+                    modifier = Modifier.testTag("tv_share_screen"),
+                ) { Text(stringResource(R.string.share_title).uppercase(), style = LabelCaps, color = androidx.compose.ui.graphics.Color.White) }
                 OutlinedButton(
                     onClick = {
                         val i = Intent(Settings.ACTION_CAST_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -174,7 +180,11 @@ fun TvScreen(pendingPath: String?, onBack: () -> Unit) {
             }
             Text(
                 stringResource(R.string.tv_smart_view_sub), fontFamily = Inter, fontSize = 14.sp, color = c.textMuted,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 18.dp),
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp),
+            )
+            Text(
+                stringResource(R.string.direct_title) + " →", fontFamily = Inter, fontSize = 15.sp, color = c.gold,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 18.dp).clickable(onClick = onDirect).testTag("tv_direct"),
             )
         }
         Spacer(Modifier.height(24.dp))
