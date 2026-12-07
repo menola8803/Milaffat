@@ -47,12 +47,13 @@ import app.milaffat.media.MediaFormats
 import app.milaffat.fs.Intents
 import java.io.File
 
-enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK, TV, SHARE, DIRECT }
+enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK, TV, SHARE, DIRECT, STORAGE, DUPLICATES }
 
 class MainActivity : AppCompatActivity() {
 
     private val filesVm: FilesViewModel by viewModels()
     private val netVm: NetworkViewModel by viewModels()
+    private val storageVm: app.milaffat.ui.storage.StorageViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -97,6 +98,7 @@ class MainActivity : AppCompatActivity() {
                                 Screen.ABOUT -> Screen.SETTINGS
                                 Screen.IMAGE, Screen.PDF, Screen.VIDEO, Screen.DOCX -> returnTo
                                 Screen.SHARE, Screen.DIRECT -> Screen.TV
+                                Screen.DUPLICATES -> Screen.STORAGE
                                 else -> Screen.FILES
                             }
                         }
@@ -113,6 +115,7 @@ class MainActivity : AppCompatActivity() {
                                     onOpenWifi = { screen = Screen.WIFI },
                                     onOpenNetwork = { screen = Screen.NETWORK },
                                     onOpenTv = { tvPath = it; screen = Screen.TV },
+                                    onOpenStorage = { screen = Screen.STORAGE },
                                     onOpenViewer = { kind, path -> returnTo = Screen.FILES; openViewer(kind, path) },
                                 )
                                 Screen.NETWORK -> NetworkScreen(
@@ -142,6 +145,13 @@ class MainActivity : AppCompatActivity() {
                                     onShareScreen = { screen = Screen.SHARE },
                                     onDirect = { screen = Screen.DIRECT },
                                 ) { screen = Screen.FILES }
+                                Screen.STORAGE -> app.milaffat.ui.storage.StorageScreen(
+                                    storageVm,
+                                    onBack = { screen = Screen.FILES },
+                                    onDuplicates = { screen = Screen.DUPLICATES },
+                                    onShowFile = { p -> filesVm.reveal(filesVm.active.value, p); screen = Screen.FILES },
+                                )
+                                Screen.DUPLICATES -> app.milaffat.ui.storage.DuplicatesScreen(storageVm) { screen = Screen.STORAGE }
                                 Screen.SHARE -> ScreenShareScreen { screen = Screen.TV }
                                 Screen.DIRECT -> DirectTvScreen(onBack = { screen = Screen.TV }, onPickFile = { screen = Screen.FILES })
                                 Screen.VIDEO -> VideoPlayerScreen(viewerPath) { back() }

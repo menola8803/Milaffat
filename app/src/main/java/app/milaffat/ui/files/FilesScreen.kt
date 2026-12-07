@@ -82,6 +82,7 @@ fun FilesScreen(
     onOpenWifi: () -> Unit,
     onOpenNetwork: () -> Unit = {},
     onOpenTv: (String?) -> Unit = {},
+    onOpenStorage: () -> Unit = {},
 ) {
     val c = M.colors
     val ctx = LocalContext.current
@@ -173,6 +174,7 @@ fun FilesScreen(
         settings = onOpenSettings,
         wifi = onOpenWifi,
         network = onOpenNetwork,
+        storage = onOpenStorage,
         tv = { onOpenTv(vm.selectedEntries().firstOrNull { !it.isDir }?.path) },
     )
 
@@ -485,6 +487,7 @@ private class ToolbarActions(
     val wifi: () -> Unit,
     val network: () -> Unit,
     val tv: () -> Unit,
+    val storage: () -> Unit,
 )
 
 @Composable
@@ -499,6 +502,7 @@ private fun Toolbar(a: ToolbarActions, hasSelection: Boolean, showHidden: Boolea
             .verticalScroll(rememberScrollState()),
     ) {
         ToolButton(Icons.Outlined.ArrowUpward, stringResource(R.string.action_up), onClick = a.up)
+        ToolButton(Icons.Outlined.PieChart, stringResource(R.string.st_title), onClick = a.storage)
         ToolButton(Icons.Outlined.Add, stringResource(R.string.action_new), onClick = a.new)
         ToolButton(Icons.Outlined.Edit, stringResource(R.string.action_rename), enabled = hasSelection, onClick = a.rename)
         ToolButton(Icons.Outlined.ContentCopy, stringResource(R.string.action_copy), enabled = hasSelection, onClick = a.copy)
