@@ -71,13 +71,14 @@ class SftpFs(conn: RemoteConn, onHostKey: (String) -> Unit) : RemoteFs {
 
     override fun download(path: String, out: OutputStream) {
         sftp.open(full(path)).use { rf ->
-            rf.RemoteFileInputStream().use { it.copyTo(out, 256 * 1024) }
+            rf.RemoteFileInputStream().use { it.copyTo(out, 32 * 1024) }
         }
     }
 
     override fun upload(input: InputStream, size: Long, path: String) {
         sftp.open(full(path), EnumSet.of(OpenMode.WRITE, OpenMode.CREAT, OpenMode.TRUNC)).use { rf ->
-            rf.RemoteFileOutputStream().use { input.copyTo(it, 256 * 1024) }
+            // Högst 32 KB per skrivning: OpenSSH stänger anslutningen om ett paket är större än 256 KB
+            rf.RemoteFileOutputStream().use { input.copyTo(it, 32 * 1024) }
         }
     }
 

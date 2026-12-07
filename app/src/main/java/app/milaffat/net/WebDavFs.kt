@@ -105,9 +105,12 @@ class WebDavFs(conn: RemoteConn) : RemoteFs {
 
         /** Läser svaret på PROPFIND. Själva mappen ([selfPath]) tas bort ur listan. */
         fun parseMultistatus(xml: String, selfPath: String): List<RemoteEntry> {
+            // Inga DOCTYPE: skyddar mot XML-entiteter (Androids tolk har inte den inställningen)
+            if (xml.contains("<!DOCTYPE", ignoreCase = true)) throw IOException("Ogiltigt svar från servern")
             val f = DocumentBuilderFactory.newInstance().apply {
                 isNamespaceAware = true
-                setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+                runCatching { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
+                isExpandEntityReferences = false
             }
             val doc = f.newDocumentBuilder().parse(xml.byteInputStream())
             val self = decode(selfPath).trimEnd('/')
