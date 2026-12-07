@@ -234,7 +234,7 @@
     <string name="tv_pick_file">Choose a photo, video or song in Files and tap To TV.</string>
     <string name="tv_screen">Screen sharing</string>
     <string name="tv_smart_view">Smart View</string>
-    <string name="tv_smart_view_sub">Smart View opens the phone's own screen mirroring.</string>
+    <string name="tv_smart_view_sub">Smart View opens the phone\'s own screen mirroring.</string>
     <string name="tv_stop">Stop</string>
     <string name="tv_error">That failed: %1$s</string>
 </resources>
