@@ -26,7 +26,7 @@ object DirectTv {
 
     /** Text för QR-kod som TV:n eller en mobil kan skanna för att ansluta. */
     fun qrText(ssid: String, password: String?): String {
-        fun e(s: String) = s.replace("\\", "\\\\").replace(";", "\;").replace(",", "\\,").replace(":", "\\:").replace("\"", "\\\"")
+        fun e(s: String) = s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace(":", "\\:").replace("\"", "\\\"")
         return if (password.isNullOrEmpty()) "WIFI:T:nopass;S:${e(ssid)};;" else "WIFI:T:WPA;S:${e(ssid)};P:${e(password)};;"
     }
 
