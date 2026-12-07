@@ -37,6 +37,7 @@ import app.milaffat.ui.viewer.DocxViewerScreen
 import app.milaffat.ui.wifi.WifiShareScreen
 import app.milaffat.ui.player.VideoPlayerScreen
 import app.milaffat.ui.net.NetworkScreen
+import app.milaffat.ui.tv.TvScreen
 import app.milaffat.ui.net.NetworkViewModel
 import app.milaffat.ui.viewer.Viewers
 import app.milaffat.media.AudioPlayer
@@ -44,7 +45,7 @@ import app.milaffat.media.MediaFormats
 import app.milaffat.fs.Intents
 import java.io.File
 
-enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK }
+enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK, TV }
 
 class MainActivity : AppCompatActivity() {
 
@@ -68,6 +69,7 @@ class MainActivity : AppCompatActivity() {
                 var screen by rememberSaveable { mutableStateOf(Screen.FILES) }
                 var viewerPath by rememberSaveable { mutableStateOf("") }
                 // Skärmen som visarna går tillbaka till
+                var tvPath by rememberSaveable { mutableStateOf<String?>(null) }
                 var returnTo by rememberSaveable { mutableStateOf(Screen.FILES) }
                 val openViewer: (ViewerKind, String) -> Unit = { kind, path ->
                     viewerPath = path
@@ -107,6 +109,7 @@ class MainActivity : AppCompatActivity() {
                                     onOpenAbout = { screen = Screen.ABOUT },
                                     onOpenWifi = { screen = Screen.WIFI },
                                     onOpenNetwork = { screen = Screen.NETWORK },
+                                    onOpenTv = { tvPath = it; screen = Screen.TV },
                                     onOpenViewer = { kind, path -> returnTo = Screen.FILES; openViewer(kind, path) },
                                 )
                                 Screen.NETWORK -> NetworkScreen(
@@ -131,6 +134,7 @@ class MainActivity : AppCompatActivity() {
                                 Screen.PDF -> PdfViewerScreen(viewerPath) { back() }
                                 Screen.TEXT -> TextEditorScreen(viewerPath) { back() }
                                 Screen.WIFI -> WifiShareScreen { screen = Screen.FILES }
+                                Screen.TV -> TvScreen(tvPath) { screen = Screen.FILES }
                                 Screen.VIDEO -> VideoPlayerScreen(viewerPath) { back() }
                                 Screen.DOCX -> DocxViewerScreen(viewerPath) { back() }
                             }

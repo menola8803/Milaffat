@@ -222,4 +222,20 @@
     <string name="net_required">Fyll i namn och adress</string>
     <string name="net_cloud_soon">Google Drive kommer i en senare version</string>
     <string name="net_short">Nätverk</string>
+    <string name="tv_title">Visa på TV</string>
+    <string name="tv_short">Till TV</string>
+    <string name="tv_playing_on">Spelas på %1$s</string>
+    <string name="tv_showing_on">Visas på %1$s</string>
+    <string name="tv_devices">Enheter i nätverket</string>
+    <string name="tv_searching">Söker efter TV…</string>
+    <string name="tv_none">Ingen TV hittades. Kontrollera att TV:n är på och i samma WiFi.</string>
+    <string name="tv_choose">Välj</string>
+    <string name="tv_connected">Ansluten</string>
+    <string name="tv_via_wifi">Bilder, video och musik skickas via WiFi.</string>
+    <string name="tv_pick_file">Välj en bild, video eller låt i Filer och tryck Till TV.</string>
+    <string name="tv_screen">Skärmdelning</string>
+    <string name="tv_smart_view">Smart View</string>
+    <string name="tv_smart_view_sub">Smart View öppnar telefonens egen spegling.</string>
+    <string name="tv_stop">Sluta visa</string>
+    <string name="tv_error">Det gick inte: %1$s</string>
 </resources>

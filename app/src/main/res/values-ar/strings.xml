@@ -221,4 +221,20 @@
     <string name="net_required">أدخل الاسم والعنوان</string>
     <string name="net_cloud_soon">Google Drive سيأتي في إصدار لاحق</string>
     <string name="net_short">الشبكة</string>
+    <string name="tv_title">العرض على التلفاز</string>
+    <string name="tv_short">إلى التلفاز</string>
+    <string name="tv_playing_on">يُعرض على %1$s</string>
+    <string name="tv_showing_on">يظهر على %1$s</string>
+    <string name="tv_devices">أجهزة في الشبكة</string>
+    <string name="tv_searching">جارٍ البحث عن تلفاز…</string>
+    <string name="tv_none">لم يُعثر على تلفاز. تأكد أن التلفاز يعمل وعلى نفس الشبكة.</string>
+    <string name="tv_choose">اختيار</string>
+    <string name="tv_connected">متصل</string>
+    <string name="tv_via_wifi">تُرسل الصور والفيديو والموسيقى عبر WiFi.</string>
+    <string name="tv_pick_file">اختر صورة أو فيديو أو أغنية في الملفات واضغط إلى التلفاز.</string>
+    <string name="tv_screen">مشاركة الشاشة</string>
+    <string name="tv_smart_view">Smart View</string>
+    <string name="tv_smart_view_sub">يفتح Smart View خاصية عكس الشاشة في الهاتف.</string>
+    <string name="tv_stop">إيقاف العرض</string>
+    <string name="tv_error">فشلت العملية: %1$s</string>
 </resources>

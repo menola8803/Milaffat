@@ -221,4 +221,20 @@
     <string name="net_required">Fill in name and address</string>
     <string name="net_cloud_soon">Google Drive is coming in a later version</string>
     <string name="net_short">Network</string>
+    <string name="tv_title">Show on TV</string>
+    <string name="tv_short">To TV</string>
+    <string name="tv_playing_on">Playing on %1$s</string>
+    <string name="tv_showing_on">Showing on %1$s</string>
+    <string name="tv_devices">Devices on the network</string>
+    <string name="tv_searching">Looking for TVs…</string>
+    <string name="tv_none">No TV found. Check that the TV is on and on the same WiFi.</string>
+    <string name="tv_choose">Choose</string>
+    <string name="tv_connected">Connected</string>
+    <string name="tv_via_wifi">Photos, video and music are sent over WiFi.</string>
+    <string name="tv_pick_file">Choose a photo, video or song in Files and tap To TV.</string>
+    <string name="tv_screen">Screen sharing</string>
+    <string name="tv_smart_view">Smart View</string>
+    <string name="tv_smart_view_sub">Smart View opens the phone's own screen mirroring.</string>
+    <string name="tv_stop">Stop</string>
+    <string name="tv_error">That failed: %1$s</string>
 </resources>
