@@ -334,17 +334,31 @@
     <string name="vault_bio_prompt">افتح الخزنة</string>
     <string name="vault_lock">اقفل الخزنة</string>
     <string name="vault_empty">الخزنة فارغة. حدّد ملفات واضغط على الخزنة لنقلها إليها.</string>
-    <string name="vault_summary">%1$d ملفات · %2$s</string>
     <string name="vault_aes">مشفّرة بـ AES-256</string>
     <string name="vault_files">الملفات في الخزنة</string>
     <string name="vault_add_title">النقل إلى الخزنة؟</string>
     <string name="vault_add_text">سيتم تشفير %1$d عناصر ونقلها إلى الخزنة. ستُحذف الأصول.</string>
     <string name="vault_move">انقل</string>
-    <string name="vault_added">%1$d ملفات في الخزنة الآن</string>
     <string name="vault_restore">استعادة</string>
     <string name="vault_restored">تمت الاستعادة إلى %1$s</string>
     <string name="vault_delete_title">الحذف من الخزنة؟</string>
     <string name="vault_delete_text">سيُحذف %1$s نهائيًا.</string>
     <string name="vault_deleted">تم حذف %1$s</string>
     <string name="vault_pw_changed">تم تغيير كلمة المرور</string>
+    <plurals name="vault_summary">
+        <item quantity="zero">%1$d ملفات · %2$s</item>
+        <item quantity="one">ملف واحد · %2$s</item>
+        <item quantity="two">%1$d ملفات · %2$s</item>
+        <item quantity="few">%1$d ملفات · %2$s</item>
+        <item quantity="many">%1$d ملفات · %2$s</item>
+        <item quantity="other">%1$d ملفات · %2$s</item>
+    </plurals>
+    <plurals name="vault_added">
+        <item quantity="zero">%1$d ملفات في الخزنة الآن</item>
+        <item quantity="one">ملف واحد في الخزنة الآن</item>
+        <item quantity="two">%1$d ملفات في الخزنة الآن</item>
+        <item quantity="few">%1$d ملفات في الخزنة الآن</item>
+        <item quantity="many">%1$d ملفات في الخزنة الآن</item>
+        <item quantity="other">%1$d ملفات في الخزنة الآن</item>
+    </plurals>
 </resources>

@@ -335,17 +335,23 @@
     <string name="vault_bio_prompt">Lås upp valvet</string>
     <string name="vault_lock">Lås valvet</string>
     <string name="vault_empty">Valvet är tomt. Markera filer och tryck på Valv för att flytta in dem.</string>
-    <string name="vault_summary">%1$d filer · %2$s</string>
     <string name="vault_aes">Krypterat med AES-256</string>
     <string name="vault_files">Filer i valvet</string>
     <string name="vault_add_title">Flytta till valvet?</string>
     <string name="vault_add_text">%1$d objekt krypteras och flyttas in i valvet. Originalen tas bort.</string>
     <string name="vault_move">Flytta in</string>
-    <string name="vault_added">%1$d filer ligger nu i valvet</string>
     <string name="vault_restore">Återställ</string>
     <string name="vault_restored">Återställd till %1$s</string>
     <string name="vault_delete_title">Radera ur valvet?</string>
     <string name="vault_delete_text">%1$s raderas för alltid.</string>
     <string name="vault_deleted">%1$s raderad</string>
     <string name="vault_pw_changed">Lösenordet är bytt</string>
+    <plurals name="vault_summary">
+        <item quantity="one">%1$d fil · %2$s</item>
+        <item quantity="other">%1$d filer · %2$s</item>
+    </plurals>
+    <plurals name="vault_added">
+        <item quantity="one">%1$d fil ligger nu i valvet</item>
+        <item quantity="other">%1$d filer ligger nu i valvet</item>
+    </plurals>
 </resources>

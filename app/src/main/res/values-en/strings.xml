@@ -334,17 +334,23 @@
     <string name="vault_bio_prompt">Unlock the vault</string>
     <string name="vault_lock">Lock the vault</string>
     <string name="vault_empty">The vault is empty. Select files and tap Vault to move them in.</string>
-    <string name="vault_summary">%1$d files · %2$s</string>
     <string name="vault_aes">Encrypted with AES-256</string>
     <string name="vault_files">Files in the vault</string>
     <string name="vault_add_title">Move to the vault?</string>
     <string name="vault_add_text">%1$d items will be encrypted and moved into the vault. The originals are removed.</string>
     <string name="vault_move">Move in</string>
-    <string name="vault_added">%1$d files are now in the vault</string>
     <string name="vault_restore">Restore</string>
     <string name="vault_restored">Restored to %1$s</string>
     <string name="vault_delete_title">Delete from the vault?</string>
     <string name="vault_delete_text">%1$s will be deleted for good.</string>
     <string name="vault_deleted">%1$s deleted</string>
     <string name="vault_pw_changed">The password was changed</string>
+    <plurals name="vault_summary">
+        <item quantity="one">%1$d file · %2$s</item>
+        <item quantity="other">%1$d files · %2$s</item>
+    </plurals>
+    <plurals name="vault_added">
+        <item quantity="one">%1$d file is now in the vault</item>
+        <item quantity="other">%1$d files are now in the vault</item>
+    </plurals>
 </resources>

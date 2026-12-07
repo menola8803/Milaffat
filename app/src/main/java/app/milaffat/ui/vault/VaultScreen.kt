@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -60,7 +61,9 @@ fun VaultScreen(vm: VaultViewModel, onBack: () -> Unit, onOpenFile: (String) -> 
     LaunchedEffect(Unit) {
         vm.messages.collect { m ->
             snackbar.currentSnackbarData?.dismiss()
-            scope.launch { snackbar.showSnackbar(ctx.getString(m.res, *m.args.toTypedArray())) }
+            val text = if (m.count != null) ctx.resources.getQuantityString(m.res, m.count, *m.args.toTypedArray())
+            else ctx.getString(m.res, *m.args.toTypedArray())
+            scope.launch { snackbar.showSnackbar(text) }
         }
     }
     val leave = { vm.close(); vm.clearPending(); onBack() }
@@ -233,7 +236,7 @@ private fun OpenView(vm: VaultViewModel, ui: VaultUi, onOpenFile: (String) -> Un
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            stringResource(R.string.vault_summary, ui.items.size, Format.size(ctx, ui.items.sumOf { it.size })),
+                            pluralStringResource(R.plurals.vault_summary, ui.items.size, ui.items.size, Format.size(ctx, ui.items.sumOf { it.size })),
                             fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = c.text,
                             modifier = Modifier.testTag("vault_summary"),
                         )

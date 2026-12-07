@@ -32,7 +32,7 @@ data class VaultUi(
     val pending: List<String> = emptyList(),
 )
 
-data class VaultMessage(@StringRes val res: Int, val args: List<Any> = emptyList())
+data class VaultMessage(val res: Int, val args: List<Any> = emptyList(), val count: Int? = null)
 
 class VaultViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -118,7 +118,7 @@ class VaultViewModel(app: Application) : AndroidViewModel(app) {
                     _ui.update { it.copy(busyName = name, progress = if (total > 0) done.toFloat() / total else 0f) }
                 }.size
             }
-            msg(R.string.vault_added, n)
+            _messages.tryEmit(VaultMessage(R.plurals.vault_added, listOf(n), count = n))
         }
     }
 
