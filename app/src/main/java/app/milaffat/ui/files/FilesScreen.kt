@@ -81,6 +81,7 @@ fun FilesScreen(
     onOpenViewer: (ViewerKind, String) -> Unit,
     onOpenWifi: () -> Unit,
     onOpenNetwork: () -> Unit = {},
+    onOpenTv: (String?) -> Unit = {},
 ) {
     val c = M.colors
     val ctx = LocalContext.current
@@ -172,6 +173,7 @@ fun FilesScreen(
         settings = onOpenSettings,
         wifi = onOpenWifi,
         network = onOpenNetwork,
+        tv = { onOpenTv(vm.selectedEntries().firstOrNull { !it.isDir }?.path) },
     )
 
     Scaffold(
@@ -482,6 +484,7 @@ private class ToolbarActions(
     val settings: () -> Unit,
     val wifi: () -> Unit,
     val network: () -> Unit,
+    val tv: () -> Unit,
 )
 
 @Composable
@@ -511,6 +514,7 @@ private fun Toolbar(a: ToolbarActions, hasSelection: Boolean, showHidden: Boolea
             onClick = a.toggleHidden,
         )
         ToolButton(Icons.AutoMirrored.Outlined.Sort, stringResource(R.string.action_sort), onClick = a.sort)
+        ToolButton(Icons.Outlined.ConnectedTv, stringResource(R.string.tv_short), onClick = a.tv)
         ToolButton(Icons.Outlined.Cloud, stringResource(R.string.net_short), onClick = a.network)
         ToolButton(Icons.Outlined.Wifi, stringResource(R.string.wifi_server), onClick = a.wifi)
         ToolButton(Icons.Outlined.Search, stringResource(R.string.action_search), onClick = a.search)
