@@ -72,21 +72,24 @@ fun RootRow(item: RootItem, focused: Boolean, onTap: () -> Unit, onArrow: () -> 
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(r.label, fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 18.sp, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(r.path, fontFamily = Inter, fontSize = 13.sp, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        if (r.total > 0) {
-            Spacer(Modifier.width(8.dp))
-            Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(max = 130.dp)) {
-                Text(stringResource(R.string.free), fontFamily = Inter, fontSize = 12.sp, color = c.textMuted)
+            if (r.total > 0) {
+                val used = (r.total - r.free).coerceAtLeast(0)
                 Text(
-                    Format.size(ctx, r.free) + " / " + Format.size(ctx, r.total),
-                    fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = c.text, maxLines = 1,
+                    stringResource(R.string.storage_used, Format.size(ctx, used), Format.size(ctx, r.total)),
+                    fontFamily = Inter, fontSize = 13.sp, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(4.dp))
-                val frac = (r.free.toFloat() / r.total).coerceIn(0f, 1f)
-                Box(Modifier.width(110.dp).height(4.dp).background(c.line)) {
+                Spacer(Modifier.height(5.dp))
+                val frac = (used.toFloat() / r.total).coerceIn(0f, 1f)
+                Box(Modifier.fillMaxWidth(0.9f).height(4.dp).background(c.line)) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(c.gold))
                 }
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    stringResource(R.string.storage_free, Format.size(ctx, r.free)),
+                    fontFamily = Inter, fontSize = 12.sp, color = c.textMuted, maxLines = 1,
+                )
+            } else {
+                Text(r.path, fontFamily = Inter, fontSize = 13.sp, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

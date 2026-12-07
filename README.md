@@ -19,9 +19,14 @@ Varje bygge finns under fliken **Actions** (artefakten *Milaffat-…*). Versione
 - Miniatyrer för bilder och video i trädet
 - Musikspelare: liten panel längst ner med föregående, spela/pausa, nästa och tidslinje. Spelar vidare i bakgrunden med kontroller i aviseringen
 - Videospelare: bild, tidslinje att spola i, föregående/nästa, hastighet, helskärm och listan med videor i mappen
+- Inbyggd visare för Word-dokument (.docx): rubriker, fet/kursiv, listor, tabeller och bilder
+- Uppdatering i appen: Om Milaffat › Sök efter uppdatering (även automatiskt en gång om dagen)
 - WiFi-delning: öppna telefonens filer i datorns webbläsare (PIN, QR-kod, ladda upp och ner, endast läsning)
 
 Resten av designen (TV, nätverk, lagringskarta m.m.) kommer i kommande versioner.
+
+## Tester
+Varje bygge kör enhetstester och sedan hela appen på en Android-emulator (bläddra, alla visare, kopiera, ny mapp, byt namn, ZIP, ta bort, sök, inställningar, mörkt läge, arabiska, WiFi-servern). En APK släpps bara om allt är grönt.
 
 ## Bygga
 Kotlin + Jetpack Compose, minSdk 26.

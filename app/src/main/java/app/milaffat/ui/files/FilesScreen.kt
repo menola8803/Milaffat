@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -98,7 +99,9 @@ fun FilesScreen(
         vm.messages.collect { m ->
             if (m.haptic && Settings.state.value.vibrate) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(ctx.getString(m.res, *m.args.toTypedArray()))
+            val text = ctx.getString(m.res, *m.args.toTypedArray())
+            // Visa i egen korutin så att nästa meddelande ersätter det gamla direkt
+            scope.launch { snackbar.showSnackbar(text) }
         }
     }
 
@@ -224,6 +227,7 @@ fun FilesScreen(
                 }
             }
             HorizontalDivider(color = c.line)
+            UpdateBanner(onOpen = onOpenAbout)
 
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val wide = maxWidth >= 600.dp && settings.dualPane
@@ -372,7 +376,10 @@ private fun PanelColumn(
                 }
             }
         }
-        LazyColumn(Modifier.fillMaxSize().alpha(if (isActive || !header) 1f else 0.85f)) {
+        LazyColumn(
+            Modifier.fillMaxSize().testTag("tree$panel").alpha(if (isActive || !header) 1f else 0.85f),
+            contentPadding = PaddingValues(bottom = 88.dp),
+        ) {
             items(rows, key = { it.key }) { item ->
                 when (item) {
                     is RootItem -> RootRow(
@@ -481,6 +488,7 @@ private fun Toolbar(a: ToolbarActions, hasSelection: Boolean, showHidden: Boolea
             .width(78.dp)
             .fillMaxHeight()
             .background(c.surface)
+            .testTag("toolbar")
             .verticalScroll(rememberScrollState()),
     ) {
         ToolButton(Icons.Outlined.ArrowUpward, stringResource(R.string.action_up), onClick = a.up)
@@ -502,7 +510,6 @@ private fun Toolbar(a: ToolbarActions, hasSelection: Boolean, showHidden: Boolea
         ToolButton(Icons.Outlined.Wifi, stringResource(R.string.wifi_server), onClick = a.wifi)
         ToolButton(Icons.Outlined.Search, stringResource(R.string.action_search), onClick = a.search)
         ToolButton(Icons.Outlined.Refresh, stringResource(R.string.action_refresh), onClick = a.refresh)
-        ToolButton(Icons.Outlined.Settings, stringResource(R.string.action_settings), onClick = a.settings)
     }
 }
 
@@ -611,5 +618,22 @@ private fun SearchPanel(vm: FilesViewModel, modifier: Modifier, onPick: (String)
                 HorizontalDivider(color = c.line)
             }
         }
+    }
+}
+
+@Composable
+private fun UpdateBanner(onOpen: () -> Unit) {
+    val c = M.colors
+    val st by app.milaffat.update.UpdateCenter.state.collectAsStateWithLifecycle()
+    val r = st.available ?: return
+    Row(
+        Modifier.fillMaxWidth().background(c.selection).clickable(onClick = onOpen).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.Sync, null, tint = c.gold)
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(R.string.update_banner, r.version), fontFamily = Inter, fontWeight = FontWeight.Medium, color = c.text, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.update_button).uppercase(), style = LabelCaps, color = c.gold)
+        IconButton(onClick = { app.milaffat.update.UpdateCenter.dismiss() }) { Icon(Icons.Outlined.Close, null, tint = c.textMuted) }
     }
 }

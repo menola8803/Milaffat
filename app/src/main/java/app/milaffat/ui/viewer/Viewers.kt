@@ -1,6 +1,6 @@
 package app.milaffat.ui.viewer
 
-enum class ViewerKind { IMAGE, PDF, TEXT, VIDEO }
+enum class ViewerKind { IMAGE, PDF, TEXT, VIDEO, DOCX }
 
 object Viewers {
     val imageExt = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic", "heif", "avif")
@@ -12,6 +12,7 @@ object Viewers {
     fun kindFor(extension: String): ViewerKind? = when (extension.lowercase()) {
         in imageExt -> ViewerKind.IMAGE
         "pdf" -> ViewerKind.PDF
+        "docx" -> ViewerKind.DOCX
         in textExt -> ViewerKind.TEXT
         in app.milaffat.media.MediaFormats.video -> ViewerKind.VIDEO
         else -> null

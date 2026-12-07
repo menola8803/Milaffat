@@ -173,4 +173,18 @@
     <string name="player_close">Stäng spelaren</string>
     <string name="player_error">Kan inte spela filen: %1$s</string>
     <string name="player_rotate">Helskärm</string>
+    <string name="storage_used">%1$s använt av %2$s</string>
+    <string name="storage_free">%1$s ledigt</string>
+    <string name="update_title">Sök efter uppdatering</string>
+    <string name="update_checking">Söker…</string>
+    <string name="update_latest">Senaste versionen är installerad</string>
+    <string name="update_available">Version %1$s finns</string>
+    <string name="update_button">Uppdatera</string>
+    <string name="update_downloading">Laddar ner %1$d %%</string>
+    <string name="update_failed">Kunde inte söka efter uppdatering</string>
+    <string name="update_allow">Tillåt att Milaffat installerar appar och tryck Uppdatera igen</string>
+    <string name="update_banner">Ny version %1$s finns</string>
+    <string name="update_auto">Sök automatiskt</string>
+    <string name="update_auto_sub">En gång om dagen när appen öppnas</string>
+    <string name="docx_error">Kunde inte öppna dokumentet.</string>
 </resources>

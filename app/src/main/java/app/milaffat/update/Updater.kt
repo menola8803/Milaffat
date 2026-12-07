@@ -1,0 +1,130 @@
+package app.milaffat.update
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings as AndroidSettings
+import androidx.core.content.FileProvider
+import app.milaffat.BuildConfig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+
+data class Release(val version: String, val apkUrl: String, val notes: String)
+
+/** Söker efter nya versioner under GitHub Releases och installerar Milaffat.apk. */
+object Updater {
+    const val REPO = "menola8803/Milaffat"
+    private const val API = "https://api.github.com/repos/$REPO/releases/latest"
+
+    /** Jämför versioner som "1.0.12" och "v1.2". Positivt om [a] är nyare än [b]. */
+    fun compareVersions(a: String, b: String): Int {
+        fun parts(v: String) = v.trim().removePrefix("v").substringBefore('-')
+            .split('.').map { it.toIntOrNull() ?: 0 }
+        val pa = parts(a)
+        val pb = parts(b)
+        for (i in 0 until maxOf(pa.size, pb.size)) {
+            val d = (pa.getOrElse(i) { 0 }).compareTo(pb.getOrElse(i) { 0 })
+            if (d != 0) return d
+        }
+        return 0
+    }
+
+    fun isNewer(remote: String, installed: String = BuildConfig.VERSION_NAME) = compareVersions(remote, installed) > 0
+
+    /** Läser senaste releasen. Kastar ett fel om nätet inte fungerar. */
+    suspend fun latest(): Release = withContext(Dispatchers.IO) {
+        val conn = (URL(API).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10_000
+            readTimeout = 15_000
+            setRequestProperty("Accept", "application/vnd.github+json")
+            setRequestProperty("User-Agent", "Milaffat")
+        }
+        try {
+            if (conn.responseCode != 200) throw java.io.IOException("HTTP ${conn.responseCode}")
+            val json = JSONObject(conn.inputStream.bufferedReader().readText())
+            val assets = json.getJSONArray("assets")
+            var url: String? = null
+            for (i in 0 until assets.length()) {
+                val a = assets.getJSONObject(i)
+                if (a.getString("name") == "Milaffat.apk") url = a.getString("browser_download_url")
+            }
+            if (url == null) {
+                for (i in 0 until assets.length()) {
+                    val a = assets.getJSONObject(i)
+                    if (a.getString("name").endsWith(".apk")) url = a.getString("browser_download_url")
+                }
+            }
+            Release(
+                version = json.getString("tag_name").removePrefix("v"),
+                apkUrl = url ?: throw java.io.IOException("Ingen APK i releasen"),
+                notes = json.optString("body", ""),
+            )
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    suspend fun download(context: Context, release: Release, onProgress: (Int) -> Unit): File = withContext(Dispatchers.IO) {
+        val dir = File(context.cacheDir, "update").apply { mkdirs() }
+        val out = File(dir, "Milaffat.apk")
+        var conn = URL(release.apkUrl).openConnection() as HttpURLConnection
+        conn.instanceFollowRedirects = true
+        conn.setRequestProperty("User-Agent", "Milaffat")
+        // Följ omdirigeringar manuellt (GitHub skickar vidare till en annan värd)
+        var hops = 0
+        while (conn.responseCode in 300..399 && hops < 5) {
+            val next = conn.getHeaderField("Location") ?: break
+            conn.disconnect()
+            conn = URL(next).openConnection() as HttpURLConnection
+            conn.setRequestProperty("User-Agent", "Milaffat")
+            hops++
+        }
+        try {
+            if (conn.responseCode != 200) throw java.io.IOException("HTTP ${conn.responseCode}")
+            val total = conn.contentLengthLong
+            var done = 0L
+            conn.inputStream.use { input ->
+                out.outputStream().use { output ->
+                    val buf = ByteArray(128 * 1024)
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        output.write(buf, 0, n)
+                        done += n
+                        if (total > 0) onProgress((done * 100 / total).toInt())
+                    }
+                }
+            }
+            out
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    fun canInstall(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+
+    fun openInstallPermission(context: Context) {
+        context.startActivity(
+            Intent(AndroidSettings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.packageName))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
+
+    fun install(context: Context, apk: File) {
+        val uri = FileProvider.getUriForFile(context, context.packageName + ".files", apk)
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
+}
