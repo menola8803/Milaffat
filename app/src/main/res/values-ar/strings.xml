@@ -142,4 +142,22 @@
     <string name="editor_discard">عدم الحفظ</string>
     <string name="editor_replaced">تم استبدال %1$d</string>
     <string name="editor_lines">%1$d أسطر</string>
+    <string name="wifi_title">المشاركة عبر WiFi</string>
+    <string name="wifi_server">خادم WiFi</string>
+    <string name="wifi_on">الخادم يعمل</string>
+    <string name="wifi_off">الخادم متوقف</string>
+    <string name="wifi_off_sub">شغّله لفتح ملفاتك من الحاسوب</string>
+    <string name="wifi_clients">%1$d أجهزة متصلة</string>
+    <string name="wifi_open_in_browser">افتح في متصفح الحاسوب</string>
+    <string name="wifi_scan">امسح بهاتف آخر · الرمز:</string>
+    <string name="wifi_no_network">صِل الهاتف بشبكة WiFi أولًا.</string>
+    <string name="wifi_readonly">قراءة فقط</string>
+    <string name="wifi_readonly_sub">لا يمكن للضيوف رفع الملفات أو حذفها</string>
+    <string name="wifi_port">المنفذ</string>
+    <string name="wifi_port_change">تغيير المنفذ</string>
+    <string name="wifi_activity">آخر الأحداث</string>
+    <string name="wifi_notification">ملفات يشارك الملفات على %1$s</string>
+    <string name="wifi_stop">إيقاف</string>
+    <string name="wifi_new_pin">رمز جديد</string>
+    <string name="wifi_failed">تعذّر تشغيل الخادم: %1$s</string>
 </resources>

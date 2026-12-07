@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Milaffat · ملفات</title>
+<style>
+:root{--bg:#F8F6F2;--surf:#EFEAE3;--card:#FDFBF7;--text:#14233A;--muted:#5B6575;--gold:#B8892F;--line:#E4DED4;--sel:#F2E6CF}
+@media (prefers-color-scheme:dark){:root{--bg:#101C2E;--surf:#16253B;--card:#1A2A42;--text:#F4EFE6;--muted:#9AA3B2;--gold:#C99A3A;--line:#26364F;--sel:#2B3550}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid var(--line)}
+h1{font:700 26px Georgia,'Times New Roman',serif;margin:0}.ar{color:var(--gold);font:24px 'Amiri','Traditional Arabic',serif}
+.caps{letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-size:12px;font-weight:500}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 80px}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.crumbs a{padding:6px 12px;border:1px solid var(--line);background:var(--card);border-radius:6px;color:var(--text);text-decoration:none;cursor:pointer}
+.crumbs a:last-child{border-color:var(--gold);background:var(--surf);font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--gold);border-radius:20px;padding:8px 16px;cursor:pointer}
+button:hover{background:var(--surf)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+td{padding:9px 12px;border-bottom:1px solid var(--line)}tr:hover td{background:var(--sel)}
+td.n{cursor:pointer}td.s,td.d{color:var(--muted);white-space:nowrap;font-size:13px}td.a{text-align:right;white-space:nowrap}
+.ic{display:inline-block;width:22px;height:18px;border-radius:3px;margin-right:10px;vertical-align:-3px;background:#CAA24F}
+.f{background:#8A93A3;height:22px;width:18px;margin-left:2px;margin-right:12px}
+a.x{color:var(--gold);text-decoration:none;margin-left:12px;cursor:pointer;font-size:13px}
+#login{max-width:340px;margin:12vh auto;text-align:center}
+#login input{font:600 28px Inter,sans-serif;letter-spacing:12px;text-align:center;width:200px;padding:10px;border:1px solid var(--gold);border-radius:8px;background:var(--card);color:var(--text)}
+#drop{position:fixed;inset:0;background:rgba(184,137,47,.15);border:3px dashed var(--gold);display:none;align-items:center;justify-content:center;font-size:22px}
+#status{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--gold);padding:10px 18px;border-radius:8px;display:none}
+.line{height:1px;width:46px;background:var(--gold);margin:18px auto}
+</style>
+</head>
+<body>
+<header><h1>Milaffat</h1><span class="ar">مِلَفَّات</span><span style="flex:1"></span><span class="caps" id="ro"></span></header>
+<div id="login">
+  <p class="caps">PIN</p>
+  <input id="pin" maxlength="4" inputmode="numeric" autofocus>
+  <div class="line"></div>
+  <p style="color:var(--muted)">Skriv PIN-koden som visas i appen på telefonen.</p>
+  <p id="err" style="color:#c0392b"></p>
+</div>
+<main id="app" style="display:none">
+  <div class="crumbs" id="crumbs"></div>
+  <div class="bar" id="actions">
+    <button onclick="pick()">Ladda upp filer</button>
+    <button onclick="mkdir()">Ny mapp</button>
+  </div>
+  <input type="file" id="files" multiple style="display:none" onchange="upload(this.files)">
+  <table><tbody id="list"></tbody></table>
+</main>
+<div id="drop">Släpp filerna här</div>
+<div id="status"></div>
+<script>
+let token=localStorage.getItem('mt'),readOnly=false,cur=null,roots=[];
+const $=id=>document.getElementById(id);
+function fmt(b){const u=['B','kB','MB','GB','TB'];let i=0;while(b>=1024&&i<4){b/=1024;i++}return (i?b.toFixed(1):b)+' '+u[i]}
+function date(t){return new Date(t).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}
+async function api(p,opt={}){opt.headers=Object.assign({'X-Token':token||''},opt.headers||{});const r=await fetch(p,opt);if(r.status==401){showLogin();throw 'auth'}if(!r.ok)throw r.status;return r.json()}
+function showLogin(){$('login').style.display='block';$('app').style.display='none';$('pin').focus()}
+$('pin').addEventListener('input',async e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;if(v.length==4){const r=await fetch('/api/login?pin='+v,{method:'POST'});if(r.ok){const j=await r.json();token=j.token;readOnly=j.readOnly;localStorage.setItem('mt',token);start()}else{$('err').textContent='Fel PIN';e.target.value=''}}});
+async function start(){try{roots=await api('/api/roots')}catch(e){return}$('login').style.display='none';$('app').style.display='block';$('ro').textContent=readOnly?'Endast läsning':'';$('actions').style.display=readOnly?'none':'flex';open(cur||roots[0].path)}
+function rootOf(p){return roots.filter(r=>p==r.path||p.startsWith(r.path+'/')).sort((a,b)=>b.path.length-a.path.length)[0]}
+async function open(p){const list=await api('/api/list?path='+encodeURIComponent(p));cur=p;const r=rootOf(p);const c=$('crumbs');c.innerHTML='';
+ roots.forEach(x=>{if(x!==r){const a=document.createElement('a');a.textContent=x.name;a.style.opacity=.6;a.onclick=()=>open(x.path);c.appendChild(a)}});
+ let acc=r.path;const parts=[[r.name,r.path]];p.slice(r.path.length).split('/').filter(Boolean).forEach(s=>{acc+='/'+s;parts.push([s,acc])});
+ parts.forEach(([n,q])=>{const a=document.createElement('a');a.textContent=n;a.onclick=()=>open(q);c.appendChild(a)});
+ const t=$('list');t.innerHTML='';
+ if(p!==r.path){const tr=t.insertRow();tr.innerHTML='<td class="n" colspan="4">↩ ..</td>';tr.onclick=()=>open(p.substring(0,p.lastIndexOf('/')))}
+ list.forEach(f=>{const tr=t.insertRow();const n=tr.insertCell();n.className='n';n.innerHTML='<span class="ic '+(f.dir?'':'f')+'"></span>';n.appendChild(document.createTextNode(f.name));
+  n.onclick=()=>f.dir?open(f.path):window.open('/api/file?inline=1&t='+token+'&path='+encodeURIComponent(f.path));
+  tr.insertCell().className='s';tr.cells[1].textContent=f.dir?'':fmt(f.size);tr.insertCell().className='d';tr.cells[2].textContent=date(f.modified);
+  const a=tr.insertCell();a.className='a';if(!f.dir){const d=document.createElement('a');d.className='x';d.textContent='Ladda ner';d.href='/api/file?t='+token+'&path='+encodeURIComponent(f.path);a.appendChild(d)}
+  if(!readOnly){const x=document.createElement('a');x.className='x';x.textContent='Ta bort';x.onclick=async()=>{if(confirm('Ta bort '+f.name+'?')){await api('/api/file?path='+encodeURIComponent(f.path),{method:'DELETE'});open(cur)}};a.appendChild(x)}})}
+function pick(){$('files').click()}
+function status(t){const s=$('status');s.textContent=t;s.style.display=t?'block':'none'}
+async function upload(files){for(let i=0;i<files.length;i++){const f=files[i];status('Laddar upp '+f.name+' ('+(i+1)+'/'+files.length+')');
+ await new Promise((ok,bad)=>{const x=new XMLHttpRequest();x.open('PUT','/api/upload?path='+encodeURIComponent(cur)+'&name='+encodeURIComponent(f.name));x.setRequestHeader('X-Token',token);
+ x.upload.onprogress=e=>{if(e.lengthComputable)status('Laddar upp '+f.name+' · '+Math.round(e.loaded*100/e.total)+' %')};x.onload=()=>x.status<300?ok():bad(x.status);x.onerror=bad;x.send(f)})}
+ status('');$('files').value='';open(cur)}
+async function mkdir(){const n=prompt('Namn på ny mapp');if(n){await api('/api/mkdir?path='+encodeURIComponent(cur)+'&name='+encodeURIComponent(n),{method:'POST'});open(cur)}}
+let dc=0;addEventListener('dragenter',e=>{if(readOnly)return;e.preventDefault();dc++;$('drop').style.display='flex'});
+addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('drop').style.display='none'}});addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;$('drop').style.display='none';if(!readOnly&&e.dataTransfer.files.length)upload(e.dataTransfer.files)});
+if(token)start();else showLogin();
+</script>
+</body>
+</html>

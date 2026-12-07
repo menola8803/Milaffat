@@ -143,4 +143,22 @@
     <string name="editor_discard">Spara inte</string>
     <string name="editor_replaced">Ersatte %1$d</string>
     <string name="editor_lines">%1$d rader</string>
+    <string name="wifi_title">WiFi-delning</string>
+    <string name="wifi_server">WiFi-server</string>
+    <string name="wifi_on">Server är på</string>
+    <string name="wifi_off">Server är av</string>
+    <string name="wifi_off_sub">Slå på för att öppna filerna från en dator</string>
+    <string name="wifi_clients">%1$d enheter anslutna</string>
+    <string name="wifi_open_in_browser">Öppna i webbläsaren på datorn</string>
+    <string name="wifi_scan">Skanna med en annan telefon · PIN:</string>
+    <string name="wifi_no_network">Anslut telefonen till ett WiFi-nät först.</string>
+    <string name="wifi_readonly">Endast läsbehörighet</string>
+    <string name="wifi_readonly_sub">Gäster kan inte ladda upp eller ta bort filer</string>
+    <string name="wifi_port">Port</string>
+    <string name="wifi_port_change">Ändra port</string>
+    <string name="wifi_activity">Senaste händelser</string>
+    <string name="wifi_notification">Milaffat delar filer på %1$s</string>
+    <string name="wifi_stop">Stoppa</string>
+    <string name="wifi_new_pin">Ny PIN</string>
+    <string name="wifi_failed">Servern kunde inte starta: %1$s</string>
 </resources>

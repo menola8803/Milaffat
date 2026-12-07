@@ -72,6 +72,7 @@ fun FilesScreen(
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenViewer: (ViewerKind, String) -> Unit,
+    onOpenWifi: () -> Unit,
 ) {
     val c = M.colors
     val ctx = LocalContext.current
@@ -154,6 +155,7 @@ fun FilesScreen(
         search = { searchOpen = true },
         refresh = { vm.reloadAll() },
         settings = onOpenSettings,
+        wifi = onOpenWifi,
     )
 
     Scaffold(
@@ -184,6 +186,7 @@ fun FilesScreen(
                     CircleButton(Icons.Outlined.MoreVert, stringResource(R.string.action_more)) { menu = true }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.action_refresh)) }, onClick = { menu = false; vm.reloadAll() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.wifi_title)) }, onClick = { menu = false; onOpenWifi() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.action_settings)) }, onClick = { menu = false; onOpenSettings() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.about_title)) }, onClick = { menu = false; onOpenAbout() })
                     }
@@ -455,6 +458,7 @@ private class ToolbarActions(
     val search: () -> Unit,
     val refresh: () -> Unit,
     val settings: () -> Unit,
+    val wifi: () -> Unit,
 )
 
 @Composable
@@ -483,6 +487,7 @@ private fun Toolbar(a: ToolbarActions, hasSelection: Boolean, showHidden: Boolea
             onClick = a.toggleHidden,
         )
         ToolButton(Icons.AutoMirrored.Outlined.Sort, stringResource(R.string.action_sort), onClick = a.sort)
+        ToolButton(Icons.Outlined.Wifi, stringResource(R.string.wifi_server), onClick = a.wifi)
         ToolButton(Icons.Outlined.Search, stringResource(R.string.action_search), onClick = a.search)
         ToolButton(Icons.Outlined.Refresh, stringResource(R.string.action_refresh), onClick = a.refresh)
         ToolButton(Icons.Outlined.Settings, stringResource(R.string.action_settings), onClick = a.settings)

@@ -17,8 +17,9 @@ Varje bygge finns under fliken **Actions** (artefakten *Milaffat-…*). Versione
 - ZIP: skapa och packa upp
 - Inbyggd bildvisare (svep, zoom, rotera), PDF-läsare (zoom, nattläge) och textredigerare (radnummer, sök och ersätt)
 - Miniatyrer för bilder och video i trädet
+- WiFi-delning: öppna telefonens filer i datorns webbläsare (PIN, QR-kod, ladda upp och ner, endast läsning)
 
-Resten av designen (WiFi-delning, TV, nätverk, lagringskarta m.m.) kommer i kommande versioner.
+Resten av designen (TV, nätverk, lagringskarta m.m.) kommer i kommande versioner.
 
 ## Bygga
 Kotlin + Jetpack Compose, minSdk 26.

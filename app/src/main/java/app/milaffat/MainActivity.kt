@@ -32,8 +32,9 @@ import app.milaffat.ui.viewer.ImageViewerScreen
 import app.milaffat.ui.viewer.PdfViewerScreen
 import app.milaffat.ui.viewer.TextEditorScreen
 import app.milaffat.ui.viewer.ViewerKind
+import app.milaffat.ui.wifi.WifiShareScreen
 
-enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT }
+enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI }
 
 class MainActivity : AppCompatActivity() {
 
@@ -75,6 +76,7 @@ class MainActivity : AppCompatActivity() {
                                     filesVm,
                                     onOpenSettings = { screen = Screen.SETTINGS },
                                     onOpenAbout = { screen = Screen.ABOUT },
+                                    onOpenWifi = { screen = Screen.WIFI },
                                     onOpenViewer = { kind, path ->
                                         viewerPath = path
                                         screen = when (kind) {
@@ -92,6 +94,7 @@ class MainActivity : AppCompatActivity() {
                                 Screen.IMAGE -> ImageViewerScreen(viewerPath) { screen = Screen.FILES }
                                 Screen.PDF -> PdfViewerScreen(viewerPath) { screen = Screen.FILES }
                                 Screen.TEXT -> TextEditorScreen(viewerPath) { screen = Screen.FILES }
+                                Screen.WIFI -> WifiShareScreen { screen = Screen.FILES }
                             }
                         }
                     }

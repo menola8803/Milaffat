@@ -142,4 +142,22 @@
     <string name="editor_discard">Don\'t save</string>
     <string name="editor_replaced">Replaced %1$d</string>
     <string name="editor_lines">%1$d lines</string>
+    <string name="wifi_title">WiFi sharing</string>
+    <string name="wifi_server">WiFi server</string>
+    <string name="wifi_on">Server is on</string>
+    <string name="wifi_off">Server is off</string>
+    <string name="wifi_off_sub">Turn on to open your files from a computer</string>
+    <string name="wifi_clients">%1$d devices connected</string>
+    <string name="wifi_open_in_browser">Open in the browser on your computer</string>
+    <string name="wifi_scan">Scan with another phone · PIN:</string>
+    <string name="wifi_no_network">Connect the phone to a WiFi network first.</string>
+    <string name="wifi_readonly">Read only</string>
+    <string name="wifi_readonly_sub">Guests cannot upload or delete files</string>
+    <string name="wifi_port">Port</string>
+    <string name="wifi_port_change">Change port</string>
+    <string name="wifi_activity">Recent activity</string>
+    <string name="wifi_notification">Milaffat is sharing files at %1$s</string>
+    <string name="wifi_stop">Stop</string>
+    <string name="wifi_new_pin">New PIN</string>
+    <string name="wifi_failed">The server could not start: %1$s</string>
 </resources>
