@@ -25,6 +25,8 @@ data class AppSettings(
     val dualPane: Boolean = true,
     val lastFocus0: String? = null,
     val lastFocus1: String? = null,
+    val wifiPort: Int = 8080,
+    val wifiReadOnly: Boolean = false,
 )
 
 /** Enkla inställningar som sparas i SharedPreferences och exponeras som StateFlow. */
@@ -49,6 +51,8 @@ object Settings {
             dualPane = sp.getBoolean("dualPane", d.dualPane),
             lastFocus0 = sp.getString("lastFocus0", null),
             lastFocus1 = sp.getString("lastFocus1", null),
+            wifiPort = sp.getInt("wifiPort", d.wifiPort),
+            wifiReadOnly = sp.getBoolean("wifiReadOnly", d.wifiReadOnly),
         )
         applyNightMode(_state.value.themeMode)
     }
@@ -70,6 +74,8 @@ object Settings {
             .putBoolean("dualPane", s.dualPane)
             .putString("lastFocus0", s.lastFocus0)
             .putString("lastFocus1", s.lastFocus1)
+            .putInt("wifiPort", s.wifiPort)
+            .putBoolean("wifiReadOnly", s.wifiReadOnly)
             .apply()
         if (old.themeMode != s.themeMode) applyNightMode(s.themeMode)
     }
