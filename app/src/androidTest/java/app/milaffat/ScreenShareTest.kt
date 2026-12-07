@@ -106,7 +106,8 @@ class ScreenShareTest {
         assertNotNull("ingen bild från skärmen", jpeg)
         val bmp = BitmapFactory.decodeByteArray(jpeg, 0, jpeg!!.size)
         assertEquals("720p: kortsidan", 720, minOf(bmp.width, bmp.height))
-        assertArrayEquals(jpeg, get("/skarm.jpg").second.takeIf { it.isNotEmpty() } ?: jpeg)
+        val served = get("/skarm.jpg").second
+        assertNotNull("TV:n får en bild", BitmapFactory.decodeByteArray(served, 0, served.size))
         Thread.sleep(1500)
         rule.waitForText(ctx.getString(R.string.share_live).uppercase(), timeout = 5_000)
         TestSupport.shot(rule, "33-dela-skarm-live")
