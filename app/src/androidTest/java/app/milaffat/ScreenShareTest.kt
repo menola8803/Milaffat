@@ -64,17 +64,20 @@ class ScreenShareTest {
         val c = URL("http://127.0.0.1:${ScreenShare.port}/skarm.mjpg").openConnection() as HttpURLConnection
         c.readTimeout = 5000
         assertTrue(c.contentType.startsWith("multipart/x-mixed-replace"))
+        val prefix = "--milaffat\r\nContent-Type: image/jpeg\r\nContent-Length: 7\r\n\r\n"
         val head = ByteArray(200)
         var n = 0
         c.inputStream.use { s ->
-            while (n < 80 + frame.size) {
+            // Läs bara första bilden: strömmen väntar sedan på nästa
+            while (n < prefix.length + frame.size) {
                 val r = s.read(head, n, head.size - n)
                 if (r < 0) break
                 n += r
             }
         }
         val text = String(head, 0, n, Charsets.ISO_8859_1)
-        assertTrue(text, text.startsWith("--milaffat\r\nContent-Type: image/jpeg\r\nContent-Length: 7\r\n\r\n"))
+        assertTrue(text, text.startsWith(prefix))
+        assertArrayEquals(frame, head.copyOfRange(prefix.length, prefix.length + frame.size))
 
         // Paus: nya bilder tas inte emot
         ScreenShare.setPaused(true)
