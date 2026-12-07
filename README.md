@@ -14,8 +14,11 @@ Varje bygge finns under fliken **Actions** (artefakten *Milaffat-…*). Versione
 - Dag- och nattläge (Auto/På/Av)
 - Svenska, engelska och arabiska med fullt höger-till-vänster-läge
 - Animerad startbild
+- ZIP: skapa och packa upp
+- Inbyggd bildvisare (svep, zoom, rotera), PDF-läsare (zoom, nattläge) och textredigerare (radnummer, sök och ersätt)
+- Miniatyrer för bilder och video i trädet
 
-Resten av designen (ZIP, WiFi-delning, TV, nätverk, lagringskarta m.m.) kommer i kommande versioner.
+Resten av designen (WiFi-delning, TV, nätverk, lagringskarta m.m.) kommer i kommande versioner.
 
 ## Bygga
 Kotlin + Jetpack Compose, minSdk 26.

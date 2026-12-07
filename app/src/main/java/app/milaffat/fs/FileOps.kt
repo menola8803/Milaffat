@@ -182,3 +182,90 @@ object FileOps {
         return out
     }
 }
+
+/** ZIP: packa och packa upp med Javas inbyggda stöd. */
+object Zip {
+    suspend fun pack(
+        sources: List<File>,
+        dest: File,
+        onProgress: (name: String, done: Long, total: Long) -> Unit,
+    ) {
+        val total = sources.sumOf { FileOps.sizeOf(it) }
+        var done = 0L
+        java.util.zip.ZipOutputStream(dest.outputStream().buffered()).use { zos ->
+            suspend fun add(f: File, entryName: String) {
+                currentCoroutineContext().ensureActive()
+                if (f.isDirectory) {
+                    zos.putNextEntry(java.util.zip.ZipEntry("$entryName/").apply { time = f.lastModified() })
+                    zos.closeEntry()
+                    f.listFiles()?.forEach { add(it, "$entryName/${it.name}") }
+                } else {
+                    zos.putNextEntry(java.util.zip.ZipEntry(entryName).apply { time = f.lastModified() })
+                    f.inputStream().use { input ->
+                        val buf = ByteArray(128 * 1024)
+                        while (true) {
+                            currentCoroutineContext().ensureActive()
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            zos.write(buf, 0, n)
+                            done += n
+                            onProgress(f.name, done, total)
+                        }
+                    }
+                    zos.closeEntry()
+                }
+            }
+            for (s in sources) add(s, s.name)
+        }
+    }
+
+    /** Packar upp till en ny mapp med arkivets namn i [targetDir]. Returnerar mappen. */
+    suspend fun unpack(
+        zip: File,
+        targetDir: File,
+        onProgress: (name: String, done: Long, total: Long) -> Unit,
+    ): File {
+        val out = FileOps.uniqueTarget(targetDir, zip.nameWithoutExtension)
+        if (!out.mkdirs()) throw IOException("mkdir ${out.name}")
+        val canonicalOut = out.canonicalPath + File.separator
+        val zf = try {
+            java.util.zip.ZipFile(zip, Charsets.UTF_8)
+        } catch (e: Exception) {
+            java.util.zip.ZipFile(zip, java.nio.charset.Charset.forName("IBM437"))
+        }
+        zf.use { z ->
+            val entries = z.entries().toList()
+            val total = entries.sumOf { it.size.coerceAtLeast(0) }
+            var done = 0L
+            for (e in entries) {
+                currentCoroutineContext().ensureActive()
+                val f = File(out, e.name)
+                // Skydd mot "zip slip": inget får hamna utanför målmappen
+                val cp = f.canonicalPath
+                if (cp != out.canonicalPath && !cp.startsWith(canonicalOut)) {
+                    throw IOException("Ogiltig sökväg i arkivet: ${e.name}")
+                }
+                if (e.isDirectory) {
+                    f.mkdirs()
+                    continue
+                }
+                f.parentFile?.mkdirs()
+                z.getInputStream(e).use { input ->
+                    f.outputStream().use { output ->
+                        val buf = ByteArray(128 * 1024)
+                        while (true) {
+                            currentCoroutineContext().ensureActive()
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            output.write(buf, 0, n)
+                            done += n
+                            onProgress(f.name, done, total)
+                        }
+                    }
+                }
+                if (e.time > 0) f.setLastModified(e.time)
+            }
+        }
+        return out
+    }
+}

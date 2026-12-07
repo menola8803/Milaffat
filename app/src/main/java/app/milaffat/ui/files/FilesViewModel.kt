@@ -405,6 +405,43 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Packar markerade filer till en ZIP i samma mapp. */
+    fun pack() {
+        val a = _active.value
+        val sel = _panels.value[a].selection.map { File(it) }
+        if (sel.isEmpty()) { msg(R.string.select_first); return }
+        val dir = sel.first().parentFile ?: return
+        val base = if (sel.size == 1) sel.first().nameWithoutExtension.ifEmpty { sel.first().name } else dir.name
+        runOp(R.string.packing) {
+            val dest = FileOps.uniqueTarget(dir, "$base.zip")
+            try {
+                app.milaffat.fs.Zip.pack(sel, dest) { name, done, total ->
+                    _progress.value = OpProgress(R.string.packing, name, if (total > 0) done.toFloat() / total else 0f)
+                }
+            } catch (e: Throwable) {
+                dest.delete()
+                throw e
+            }
+            clearSelection(a)
+            updatePanel(a) { it.copy(selection = setOf(dest.absolutePath)) }
+            msg(R.string.done_pack, dest.name, haptic = true)
+        }
+    }
+
+    /** Packar upp en ZIP, antingen bredvid arkivet eller i andra panelens mapp. */
+    fun unpack(path: String, toOther: Boolean) {
+        val zip = File(path)
+        val target = if (toOther) {
+            _panels.value[1 - _active.value].focus?.let { File(it) } ?: run { msg(R.string.no_target); return }
+        } else zip.parentFile ?: return
+        runOp(R.string.unpacking) {
+            val out = app.milaffat.fs.Zip.unpack(zip, target) { name, done, total ->
+                _progress.value = OpProgress(R.string.unpacking, name, if (total > 0) done.toFloat() / total else 0f)
+            }
+            msg(R.string.done_unpack, out.name, haptic = true)
+        }
+    }
+
     fun rename(path: String, newName: String) {
         if (!FileOps.isValidName(newName)) { msg(R.string.invalid_name); return }
         viewModelScope.launch {

@@ -115,4 +115,32 @@
     <string name="about_footer">Ingen reklam · ingen spårning</string>
     <string name="about_made" translatable="false">صُنع بعناية</string>
     <string name="kind_folder">Mapp</string>
+    <string name="action_pack">Skapa ZIP</string>
+    <string name="action_unpack">Packa upp</string>
+    <string name="unpack_here">Packa upp här</string>
+    <string name="unpack_other">Packa upp till andra panelen</string>
+    <string name="archive_title">Arkiv</string>
+    <string name="packing">Packar…</string>
+    <string name="unpacking">Packar upp…</string>
+    <string name="done_pack">Skapade %1$s</string>
+    <string name="done_unpack">Packade upp till %1$s</string>
+    <string name="open_external">Öppna i annan app</string>
+    <string name="viewer_rotate">Rotera</string>
+    <string name="viewer_night">Nattläge</string>
+    <string name="viewer_page">Sida %1$d av %2$d</string>
+    <string name="pdf_error">Kunde inte öppna PDF-filen.</string>
+    <string name="pdf_password">PDF-filen är lösenordsskyddad.</string>
+    <string name="editor_save">Spara</string>
+    <string name="editor_saved">Sparat</string>
+    <string name="editor_find">Sök</string>
+    <string name="editor_replace">Ersätt med</string>
+    <string name="editor_replace_all">Ersätt alla</string>
+    <string name="editor_next">Nästa</string>
+    <string name="editor_wrap">Radbrytning</string>
+    <string name="editor_readonly">Filen är för stor för att redigeras. Visar början.</string>
+    <string name="editor_unsaved_title">Spara ändringarna?</string>
+    <string name="editor_unsaved_text">Du har ändringar som inte är sparade.</string>
+    <string name="editor_discard">Spara inte</string>
+    <string name="editor_replaced">Ersatte %1$d</string>
+    <string name="editor_lines">%1$d rader</string>
 </resources>

@@ -28,8 +28,12 @@ import app.milaffat.ui.settings.AboutScreen
 import app.milaffat.ui.settings.SettingsScreen
 import app.milaffat.ui.splash.SplashScreen
 import app.milaffat.ui.theme.MilaffatTheme
+import app.milaffat.ui.viewer.ImageViewerScreen
+import app.milaffat.ui.viewer.PdfViewerScreen
+import app.milaffat.ui.viewer.TextEditorScreen
+import app.milaffat.ui.viewer.ViewerKind
 
-enum class Screen { FILES, SETTINGS, ABOUT }
+enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT }
 
 class MainActivity : AppCompatActivity() {
 
@@ -50,6 +54,7 @@ class MainActivity : AppCompatActivity() {
                 var showSplash by rememberSaveable { mutableStateOf(savedInstanceState == null) }
                 var granted by rememberSaveable { mutableStateOf(hasStorageAccess(this)) }
                 var screen by rememberSaveable { mutableStateOf(Screen.FILES) }
+                var viewerPath by rememberSaveable { mutableStateOf("") }
 
                 LaunchedEffect(granted) { if (granted) filesVm.start() }
 
@@ -57,7 +62,7 @@ class MainActivity : AppCompatActivity() {
                     showSplash -> SplashScreen { showSplash = false }
                     !granted -> PermissionScreen { granted = true }
                     else -> {
-                        BackHandler(enabled = screen != Screen.FILES) {
+                        BackHandler(enabled = screen != Screen.FILES && screen != Screen.TEXT) {
                             screen = if (screen == Screen.ABOUT) Screen.SETTINGS else Screen.FILES
                         }
                         AnimatedContent(
@@ -70,12 +75,23 @@ class MainActivity : AppCompatActivity() {
                                     filesVm,
                                     onOpenSettings = { screen = Screen.SETTINGS },
                                     onOpenAbout = { screen = Screen.ABOUT },
+                                    onOpenViewer = { kind, path ->
+                                        viewerPath = path
+                                        screen = when (kind) {
+                                            ViewerKind.IMAGE -> Screen.IMAGE
+                                            ViewerKind.PDF -> Screen.PDF
+                                            ViewerKind.TEXT -> Screen.TEXT
+                                        }
+                                    },
                                 )
                                 Screen.SETTINGS -> SettingsScreen(
                                     onBack = { screen = Screen.FILES },
                                     onAbout = { screen = Screen.ABOUT },
                                 )
                                 Screen.ABOUT -> AboutScreen(onBack = { screen = Screen.SETTINGS })
+                                Screen.IMAGE -> ImageViewerScreen(viewerPath) { screen = Screen.FILES }
+                                Screen.PDF -> PdfViewerScreen(viewerPath) { screen = Screen.FILES }
+                                Screen.TEXT -> TextEditorScreen(viewerPath) { screen = Screen.FILES }
                             }
                         }
                     }
