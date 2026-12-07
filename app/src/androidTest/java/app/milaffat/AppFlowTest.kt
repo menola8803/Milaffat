@@ -63,20 +63,22 @@ class AppFlowTest {
         rule.waitForIdle()
     }
 
+    private fun inTree(name: String) = hasText(name) and hasAnyAncestor(hasTestTag("tree0"))
+
     private fun openTestFolder() {
         rule.onNodeWithTag("tree0").performScrollToNode(hasText("MilaffatTest"))
-        rule.onNodeWithText("MilaffatTest").performClick()
+        rule.onNode(inTree("MilaffatTest")).performClick()
         rule.waitForText("anteckning.txt")
     }
 
     private fun tapFile(name: String) {
         rule.onNodeWithTag("tree0").performScrollToNode(hasText(name))
-        rule.onNodeWithText(name).performClick()
+        rule.onNode(inTree(name)).performClick()
     }
 
     private fun longPress(name: String) {
         rule.onNodeWithTag("tree0").performScrollToNode(hasText(name))
-        rule.onNodeWithText(name).performTouchInput { longClick() }
+        rule.onNode(inTree(name)).performTouchInput { longClick() }
         rule.waitForIdle()
     }
 
@@ -150,7 +152,7 @@ class AppFlowTest {
         dialogButton(s(R.string.action_create))
         waitFile(File(root, "Testmapp"))
         rule.onNodeWithTag("tree0").performScrollToNode(hasText("MilaffatTest"))
-        rule.onNodeWithText("MilaffatTest").performClick()
+        rule.onNode(inTree("MilaffatTest")).performClick()
 
         // Byt namn
         longPress("bild.png")
