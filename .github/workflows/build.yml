@@ -35,6 +35,18 @@ jobs:
       - name: Bygg app och tester för emulatorn
         run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
 
+      - name: Starta testservrar (SMB, SFTP, FTP, WebDAV)
+        run: |
+          docker run -d --name smb -p 1445:445 dperson/samba -p -u "test;pass" -s "share;/share;yes;no;no;test"
+          docker run -d --name sftp -p 2222:22 atmoz/sftp test:pass:::upload
+          docker run -d --name ftp -p 2121:21 -p 21000-21010:21000-21010 -e USERS="test|pass" -e ADDRESS=10.0.2.2 delfer/alpine-ftp-server
+          docker run -d --name dav -p 8088:80 -e AUTH_TYPE=Basic -e USERNAME=test -e PASSWORD=pass bytemark/webdav
+          for p in 1445 2222 2121 8088; do
+            for i in $(seq 1 60); do nc -z 127.0.0.1 $p && break; sleep 1; done
+            nc -z 127.0.0.1 $p && echo "port $p ok" || { echo "port $p startade inte"; docker ps -a; exit 1; }
+          done
+          docker ps
+
       - name: Slå på KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -51,7 +63,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: |
-            ./gradlew --no-daemon connectedDebugAndroidTest || (adb pull /sdcard/Download/milaffat-shots shots; adb logcat -d -s MILAFFAT:* | tail -400; exit 1)
+            ./gradlew --no-daemon connectedDebugAndroidTest || (adb pull /sdcard/Download/milaffat-shots shots; adb logcat -d '*:E' | grep -i milaffat -A20 | tail -300; exit 1)
             adb pull /sdcard/Download/milaffat-shots shots || true
 
       - name: Skärmbilder från testet
@@ -65,6 +77,7 @@ jobs:
         run: |
           find app/build -path "*androidTest-results*" -name "*.xml" -exec cat {} \; | grep -E -A15 "<failure" | head -150 || true
           find app/build -path "*test-results*" -name "*.xml" -exec cat {} \; | grep -E -A15 "<failure" | head -100 || true
+          for c in smb sftp ftp dav; do echo "== $c"; docker logs --tail 40 $c 2>&1 || true; done
 
       - uses: actions/upload-artifact@v5
         if: always()
