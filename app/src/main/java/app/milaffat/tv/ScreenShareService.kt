@@ -36,6 +36,8 @@ class ScreenShareService : Service() {
     private var display: VirtualDisplay? = null
     private var reader: ImageReader? = null
     private var thread: HandlerThread? = null
+    private var handler: Handler? = null
+    @Volatile private var closed = false
     private var lastFrame = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -86,6 +88,7 @@ class ScreenShareService : Service() {
         val t = HandlerThread("skarm").also { it.start() }
         thread = t
         val handler = Handler(t.looper)
+        this.handler = handler
         p.registerCallback(object : MediaProjection.Callback() {
             override fun onStop() { stopSelf() }
         }, handler)
@@ -101,6 +104,7 @@ class ScreenShareService : Service() {
         val r = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)
         reader = r
         r.setOnImageAvailableListener({ ir ->
+            if (closed) return@setOnImageAvailableListener
             val img = runCatching { ir.acquireLatestImage() }.getOrNull() ?: return@setOnImageAvailableListener
             try {
                 val now = System.currentTimeMillis()
@@ -127,9 +131,19 @@ class ScreenShareService : Service() {
     }
 
     override fun onDestroy() {
-        runCatching { display?.release() }
-        runCatching { reader?.close() }
-        runCatching { projection?.stop() }
+        closed = true
+        // Stäng på bildtråden, så att ingen bild läses medan den stängs
+        val release = {
+            runCatching { display?.release() }
+            runCatching { reader?.setOnImageAvailableListener(null, null) }
+            runCatching { reader?.close() }
+            runCatching { projection?.stop() }
+        }
+        val h = handler
+        if (h != null && thread?.isAlive == true) {
+            val done = java.util.concurrent.CountDownLatch(1)
+            if (h.post { release(); done.countDown() }) done.await(2, java.util.concurrent.TimeUnit.SECONDS) else release()
+        } else release()
         runCatching { thread?.quitSafely() }
         ScreenShare.stopAll()
         super.onDestroy()
