@@ -85,6 +85,7 @@ fun FilesScreen(
     onOpenTv: (String?) -> Unit = {},
     onOpenStorage: () -> Unit = {},
     onOpenVault: (List<String>) -> Unit = {},
+    onOpenBackup: () -> Unit = {},
 ) {
     val c = M.colors
     val ctx = LocalContext.current
@@ -177,6 +178,7 @@ fun FilesScreen(
         wifi = onOpenWifi,
         network = onOpenNetwork,
         storage = onOpenStorage,
+        backup = onOpenBackup,
         vault = { onOpenVault(activeSel.toList()); if (activeSel.isNotEmpty()) vm.clearSelection() },
         tv = { onOpenTv(vm.selectedEntries().firstOrNull { !it.isDir }?.path) },
     )
@@ -505,6 +507,7 @@ private class ToolbarActions(
     val tv: () -> Unit,
     val storage: () -> Unit,
     val vault: () -> Unit,
+    val backup: () -> Unit,
 )
 
 @Composable
@@ -528,6 +531,7 @@ private fun Toolbar(a: ToolbarActions, hasSelection: Boolean, showHidden: Boolea
         ToolButton(Icons.Outlined.Delete, stringResource(R.string.action_delete), enabled = hasSelection, onClick = a.delete)
         ToolButton(Icons.Outlined.FolderZip, stringResource(R.string.action_pack), enabled = hasSelection, onClick = a.pack)
         ToolButton(Icons.Outlined.Lock, stringResource(R.string.vault_title), onClick = a.vault)
+        ToolButton(Icons.Outlined.Backup, stringResource(R.string.bk_short), onClick = a.backup)
         ToolButton(Icons.Outlined.Info, stringResource(R.string.action_details), enabled = hasSelection, onClick = a.details)
         ToolButton(Icons.Outlined.SelectAll, stringResource(R.string.action_select_all), onClick = a.selectAll)
         ToolButton(
