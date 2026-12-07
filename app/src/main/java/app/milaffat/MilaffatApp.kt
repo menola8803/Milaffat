@@ -8,5 +8,6 @@ class MilaffatApp : Application() {
         super.onCreate()
         Settings.init(this)
         app.milaffat.net.ConnStore.init(this)
+        app.milaffat.backup.BackupStore.init(this)
     }
 }

@@ -47,7 +47,7 @@ import app.milaffat.media.MediaFormats
 import app.milaffat.fs.Intents
 import java.io.File
 
-enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK, TV, SHARE, DIRECT, STORAGE, DUPLICATES, VAULT }
+enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK, TV, SHARE, DIRECT, STORAGE, DUPLICATES, VAULT, BACKUP }
 
 class MainActivity : AppCompatActivity() {
 
@@ -94,7 +94,7 @@ class MainActivity : AppCompatActivity() {
                     showSplash -> SplashScreen { showSplash = false }
                     !granted -> PermissionScreen { granted = true }
                     else -> {
-                        BackHandler(enabled = screen != Screen.FILES && screen != Screen.TEXT && screen != Screen.NETWORK && screen != Screen.VAULT) {
+                        BackHandler(enabled = screen != Screen.FILES && screen != Screen.TEXT && screen != Screen.NETWORK && screen != Screen.VAULT && screen != Screen.BACKUP) {
                             screen = when (screen) {
                                 Screen.ABOUT -> Screen.SETTINGS
                                 Screen.IMAGE, Screen.PDF, Screen.VIDEO, Screen.DOCX -> returnTo
@@ -118,6 +118,7 @@ class MainActivity : AppCompatActivity() {
                                     onOpenTv = { tvPath = it; screen = Screen.TV },
                                     onOpenStorage = { screen = Screen.STORAGE },
                                     onOpenVault = { sel -> vaultVm.setPending(sel); screen = Screen.VAULT },
+                                    onOpenBackup = { screen = Screen.BACKUP },
                                     onOpenViewer = { kind, path -> returnTo = Screen.FILES; openViewer(kind, path) },
                                 )
                                 Screen.NETWORK -> NetworkScreen(
@@ -153,6 +154,7 @@ class MainActivity : AppCompatActivity() {
                                     onDuplicates = { screen = Screen.DUPLICATES },
                                     onShowFile = { p -> filesVm.reveal(filesVm.active.value, p); screen = Screen.FILES },
                                 )
+                                Screen.BACKUP -> app.milaffat.ui.backup.BackupScreen { screen = Screen.FILES }
                                 Screen.VAULT -> app.milaffat.ui.vault.VaultScreen(
                                     vaultVm,
                                     onBack = { filesVm.reloadAll(); screen = Screen.FILES },

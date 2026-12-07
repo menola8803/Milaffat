@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Valvet och sparade lösenord ska inte med i Googles säkerhetskopia: nycklarna finns bara i telefonen -->
+<full-backup-content>
+    <exclude domain="file" path="valv" />
+    <exclude domain="sharedpref" path="vault.xml" />
+    <exclude domain="sharedpref" path="network.xml" />
+</full-backup-content>
