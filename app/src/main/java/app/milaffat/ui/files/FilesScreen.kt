@@ -99,7 +99,9 @@ fun FilesScreen(
         vm.messages.collect { m ->
             if (m.haptic && Settings.state.value.vibrate) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(ctx.getString(m.res, *m.args.toTypedArray()))
+            val text = ctx.getString(m.res, *m.args.toTypedArray())
+            // Visa i egen korutin så att nästa meddelande ersätter det gamla direkt
+            scope.launch { snackbar.showSnackbar(text) }
         }
     }
 
@@ -374,7 +376,10 @@ private fun PanelColumn(
                 }
             }
         }
-        LazyColumn(Modifier.fillMaxSize().testTag("tree$panel").alpha(if (isActive || !header) 1f else 0.85f)) {
+        LazyColumn(
+            Modifier.fillMaxSize().testTag("tree$panel").alpha(if (isActive || !header) 1f else 0.85f),
+            contentPadding = PaddingValues(bottom = 88.dp),
+        ) {
             items(rows, key = { it.key }) { item ->
                 when (item) {
                     is RootItem -> RootRow(

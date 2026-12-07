@@ -76,12 +76,17 @@ class AppFlowTest {
         rule.onNode(inTree(name)).performClick()
     }
 
+    private fun dismissMessages() {
+        val bars = rule.onAllNodes(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.Dismiss))
+        bars.fetchSemanticsNodes().indices.forEach { runCatching { bars[it].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.Dismiss) } }
+        rule.waitForIdle()
+    }
+
     private fun longPress(name: String) {
+        dismissMessages()
         rule.onNodeWithTag("tree0").performScrollToNode(hasText(name))
         rule.onNode(inTree(name)).performTouchInput { longClick() }
         rule.waitForIdle()
-        shot(rule, "dbg-markera-$name")
-        rule.onAllNodes(androidx.compose.ui.test.isRoot()).onFirst().printToLog("MILAFFAT")
         rule.waitUntil(5_000) {
             rule.onAllNodes(hasContentDescription(s(R.string.action_clear_selection))).fetchSemanticsNodes().isNotEmpty()
         }
@@ -178,7 +183,6 @@ class AppFlowTest {
         shot(rule, "10-arkiv")
         rule.onNode(hasText(s(R.string.unpack_here)) and hasAnyAncestor(isDialog())).performClick()
         waitFile(File(root, "anteckning/anteckning.txt"))
-        Thread.sleep(4500) // låt meddelandet längst ner försvinna så att det inte täcker raderna
 
         // Ta bort
         longPress("bild2.png")
