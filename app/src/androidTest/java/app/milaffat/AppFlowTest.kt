@@ -80,6 +80,9 @@ class AppFlowTest {
         rule.onNodeWithTag("tree0").performScrollToNode(hasText(name))
         rule.onNode(inTree(name)).performTouchInput { longClick() }
         rule.waitForIdle()
+        rule.waitUntil(5_000) {
+            rule.onAllNodes(hasContentDescription(s(R.string.action_clear_selection))).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     private fun toolbar(label: String) {
@@ -173,6 +176,7 @@ class AppFlowTest {
         shot(rule, "10-arkiv")
         rule.onNode(hasText(s(R.string.unpack_here)) and hasAnyAncestor(isDialog())).performClick()
         waitFile(File(root, "anteckning/anteckning.txt"))
+        Thread.sleep(4500) // låt meddelandet längst ner försvinna så att det inte täcker raderna
 
         // Ta bort
         longPress("bild2.png")
