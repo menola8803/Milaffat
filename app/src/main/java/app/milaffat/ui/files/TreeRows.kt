@@ -40,6 +40,9 @@ import app.milaffat.ui.components.FolderGlyph
 import app.milaffat.ui.components.GoldRingIcon
 import app.milaffat.ui.theme.Inter
 import app.milaffat.ui.theme.M
+import app.milaffat.ui.viewer.Viewers
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
 
 private val Indent = 16.dp
 
@@ -161,7 +164,20 @@ fun EntryRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (e.isDir) Arrow(item.expanded, onArrow) else Spacer(Modifier.width(30.dp))
-        if (e.isDir) FolderGlyph(iconSize) else FileBadge(e.extension, iconSize)
+        when {
+            e.isDir -> FolderGlyph(iconSize)
+            rowHeight != RowHeight.COMPACT && Viewers.isImageOrVideo(e.extension) -> Box(
+                Modifier.size(iconSize).clip(RoundedCornerShape(4.dp)).background(c.line),
+            ) {
+                AsyncImage(
+                    model = e.file,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            else -> FileBadge(e.extension, iconSize)
+        }
         Spacer(Modifier.width(10.dp))
         val subtitle = if (e.isDir) folderSummary(e) else Format.date(e.modified) + " · " + Format.size(ctx, e.size)
         if (rowHeight == RowHeight.COMPACT) {

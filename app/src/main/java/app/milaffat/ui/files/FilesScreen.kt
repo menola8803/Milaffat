@@ -51,6 +51,8 @@ import app.milaffat.ui.theme.Inter
 import app.milaffat.ui.theme.LabelCaps
 import app.milaffat.ui.theme.M
 import app.milaffat.ui.theme.Serif
+import app.milaffat.ui.viewer.ViewerKind
+import app.milaffat.ui.viewer.Viewers
 import kotlinx.coroutines.delay
 import java.io.File
 
@@ -61,6 +63,7 @@ private sealed interface FileDialog {
     data class Transfer(val move: Boolean, val target: String) : FileDialog
     data object Sort : FileDialog
     data class Details(val entry: FsEntry) : FileDialog
+    data class Archive(val path: String) : FileDialog
 }
 
 @Composable
@@ -68,6 +71,7 @@ fun FilesScreen(
     vm: FilesViewModel,
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenViewer: (ViewerKind, String) -> Unit,
 ) {
     val c = M.colors
     val ctx = LocalContext.current
@@ -110,6 +114,17 @@ fun FilesScreen(
     val crumbs = remember(panels, active, roots) { vm.crumbs(active) }
     val otherCrumbs = remember(panels, active, roots) { vm.crumbs(1 - active) }
 
+    val openFile: (String) -> Unit = { path ->
+        val f = File(path)
+        val ext = f.extension.lowercase()
+        val kind = Viewers.kindFor(ext)
+        when {
+            ext == "zip" -> dialog = FileDialog.Archive(path)
+            kind != null -> onOpenViewer(kind, path)
+            else -> Intents.open(ctx, f)
+        }
+    }
+
     fun requireSelection(): Boolean {
         if (activeSel.isEmpty()) {
             Toast.makeText(ctx, R.string.select_first, Toast.LENGTH_SHORT).show()
@@ -129,6 +144,7 @@ fun FilesScreen(
         move = { vm.transferTarget()?.let { dialog = FileDialog.Transfer(true, it) } },
         share = { if (requireSelection()) Intents.share(ctx, activeSel.map { File(it) }) },
         delete = { if (requireSelection()) dialog = FileDialog.Delete },
+        pack = { if (requireSelection()) vm.pack() },
         selectAll = { vm.selectAll() },
         details = {
             if (requireSelection()) vm.selectedEntries().firstOrNull()?.let { dialog = FileDialog.Details(it) }
@@ -203,7 +219,7 @@ fun FilesScreen(
                             PanelColumn(
                                 vm = vm, panel = i, rows = trees[i], state = panels[i], rowHeight = settings.rowHeight,
                                 header = true, isActive = i == active,
-                                onOpenFile = { Intents.open(ctx, File(it)) },
+                                onOpenFile = openFile,
                                 modifier = Modifier.weight(1f),
                             )
                             if (i == 0) VerticalDivider(color = c.line)
@@ -224,7 +240,7 @@ fun FilesScreen(
                             PanelColumn(
                                 vm = vm, panel = active, rows = trees[active], state = panels[active], rowHeight = settings.rowHeight,
                                 header = false, isActive = true,
-                                onOpenFile = { Intents.open(ctx, File(it)) },
+                                onOpenFile = openFile,
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -290,6 +306,13 @@ fun FilesScreen(
         }
         FileDialog.Sort -> SortDialog(settings) { dialog = null }
         is FileDialog.Details -> DetailsDialog(d.entry) { dialog = null }
+        is FileDialog.Archive -> ArchiveDialog(
+            name = File(d.path).name,
+            onDismiss = { dialog = null },
+            onUnpackHere = { dialog = null; vm.unpack(d.path, toOther = false) },
+            onUnpackOther = { dialog = null; vm.unpack(d.path, toOther = true) },
+            onOpenExternal = { dialog = null; Intents.open(ctx, File(d.path), chooser = true) },
+        )
     }
 }
 
@@ -424,6 +447,7 @@ private class ToolbarActions(
     val move: () -> Unit,
     val share: () -> Unit,
     val delete: () -> Unit,
+    val pack: () -> Unit,
     val selectAll: () -> Unit,
     val details: () -> Unit,
     val toggleHidden: () -> Unit,
@@ -450,6 +474,7 @@ private fun Toolbar(a: ToolbarActions, hasSelection: Boolean, showHidden: Boolea
         ToolButton(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.action_move), enabled = hasSelection, onClick = a.move)
         ToolButton(Icons.Outlined.Share, stringResource(R.string.action_share), enabled = hasSelection, onClick = a.share)
         ToolButton(Icons.Outlined.Delete, stringResource(R.string.action_delete), enabled = hasSelection, onClick = a.delete)
+        ToolButton(Icons.Outlined.FolderZip, stringResource(R.string.action_pack), enabled = hasSelection, onClick = a.pack)
         ToolButton(Icons.Outlined.Info, stringResource(R.string.action_details), enabled = hasSelection, onClick = a.details)
         ToolButton(Icons.Outlined.SelectAll, stringResource(R.string.action_select_all), onClick = a.selectAll)
         ToolButton(

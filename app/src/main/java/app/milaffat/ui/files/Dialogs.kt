@@ -188,3 +188,35 @@ fun ProgressDialog(p: OpProgress, onCancel: () -> Unit) {
         confirmButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
+
+@Composable
+fun ArchiveDialog(
+    name: String,
+    onDismiss: () -> Unit,
+    onUnpackHere: () -> Unit,
+    onUnpackOther: () -> Unit,
+    onOpenExternal: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = M.colors.card,
+        title = { DialogTitle(name) },
+        text = {
+            Column {
+                listOf(
+                    R.string.unpack_here to onUnpackHere,
+                    R.string.unpack_other to onUnpackOther,
+                    R.string.open_external to onOpenExternal,
+                ).forEach { (label, action) ->
+                    Text(
+                        stringResource(label),
+                        color = M.colors.text,
+                        modifier = Modifier.fillMaxWidth().clickable(onClick = action).padding(vertical = 14.dp),
+                    )
+                    HorizontalDivider(color = M.colors.line)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
