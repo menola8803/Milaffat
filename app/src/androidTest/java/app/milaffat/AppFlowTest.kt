@@ -175,6 +175,9 @@ class AppFlowTest {
         // Skapa ZIP och packa upp
         longPress("anteckning.txt")
         toolbar(s(R.string.action_pack))
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("arc_create")).fetchSemanticsNodes().isNotEmpty() }
+        shot(rule, "10a-skapa-arkiv")
+        rule.onNodeWithTag("arc_create").performClick()
         waitFile(File(root, "anteckning.zip"))
         rule.onNodeWithContentDescription(s(R.string.action_clear_selection)).performClick()
         rule.waitForText("anteckning.zip")
