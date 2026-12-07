@@ -1,0 +1,13 @@
+.gradle/
+build/
+/local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.kotlin/
+# Signering: nycklar och lösenord får aldrig hamna i repot
+*.jks
+*.keystore
+*.b64
+keystore.properties
