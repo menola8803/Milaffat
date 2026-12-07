@@ -1,0 +1,573 @@
+package app.milaffat.ui.files
+
+import android.app.Activity
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
+import androidx.compose.material.icons.automirrored.outlined.Sort
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.milaffat.R
+import app.milaffat.data.Settings
+import app.milaffat.fs.FsEntry
+import app.milaffat.fs.Intents
+import app.milaffat.ui.components.CircleButton
+import app.milaffat.ui.components.FileBadge
+import app.milaffat.ui.components.FolderGlyph
+import app.milaffat.ui.theme.Inter
+import app.milaffat.ui.theme.LabelCaps
+import app.milaffat.ui.theme.M
+import app.milaffat.ui.theme.Serif
+import kotlinx.coroutines.delay
+import java.io.File
+
+private sealed interface FileDialog {
+    data object New : FileDialog
+    data class Rename(val path: String) : FileDialog
+    data object Delete : FileDialog
+    data class Transfer(val move: Boolean, val target: String) : FileDialog
+    data object Sort : FileDialog
+    data class Details(val entry: FsEntry) : FileDialog
+}
+
+@Composable
+fun FilesScreen(
+    vm: FilesViewModel,
+    onOpenSettings: () -> Unit,
+    onOpenAbout: () -> Unit,
+) {
+    val c = M.colors
+    val ctx = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val settings by Settings.state.collectAsStateWithLifecycle()
+    val trees by vm.trees.collectAsStateWithLifecycle()
+    val panels by vm.panels.collectAsStateWithLifecycle()
+    val active by vm.active.collectAsStateWithLifecycle()
+    val progress by vm.progress.collectAsStateWithLifecycle()
+    val roots by vm.roots.collectAsStateWithLifecycle()
+    var dialog by remember { mutableStateOf<FileDialog?>(null) }
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        vm.messages.collect { m ->
+            if (m.haptic && Settings.state.value.vibrate) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(ctx.getString(m.res, *m.args.toTypedArray()))
+        }
+    }
+
+    // Bakåt: avmarkera, stäng sök, gå upp, och till sist stäng (ev. efter två tryck)
+    var lastBack by remember { mutableLongStateOf(0L) }
+    BackHandler {
+        val p = panels[active]
+        when {
+            searchOpen -> { searchOpen = false; vm.clearSearch() }
+            p.selection.isNotEmpty() -> vm.clearSelection()
+            p.focus != null -> vm.up()
+            settings.backTwice && System.currentTimeMillis() - lastBack > 2000 -> {
+                lastBack = System.currentTimeMillis()
+                Toast.makeText(ctx, R.string.press_back_again, Toast.LENGTH_SHORT).show()
+            }
+            else -> (ctx as? Activity)?.finish()
+        }
+    }
+
+    val activeSel = panels[active].selection
+    val crumbs = remember(panels, active, roots) { vm.crumbs(active) }
+    val otherCrumbs = remember(panels, active, roots) { vm.crumbs(1 - active) }
+
+    fun requireSelection(): Boolean {
+        if (activeSel.isEmpty()) {
+            Toast.makeText(ctx, R.string.select_first, Toast.LENGTH_SHORT).show()
+            return false
+        }
+        return true
+    }
+
+    val actions = ToolbarActions(
+        up = { vm.up() },
+        new = {
+            if (panels[active].focus == null) Toast.makeText(ctx, R.string.select_folder_first, Toast.LENGTH_SHORT).show()
+            else dialog = FileDialog.New
+        },
+        rename = { if (requireSelection()) dialog = FileDialog.Rename(activeSel.first()) },
+        copy = { vm.transferTarget()?.let { dialog = FileDialog.Transfer(false, it) } },
+        move = { vm.transferTarget()?.let { dialog = FileDialog.Transfer(true, it) } },
+        share = { if (requireSelection()) Intents.share(ctx, activeSel.map { File(it) }) },
+        delete = { if (requireSelection()) dialog = FileDialog.Delete },
+        selectAll = { vm.selectAll() },
+        details = {
+            if (requireSelection()) vm.selectedEntries().firstOrNull()?.let { dialog = FileDialog.Details(it) }
+        },
+        toggleHidden = { Settings.update { it.copy(showHidden = !it.showHidden) } },
+        sort = { dialog = FileDialog.Sort },
+        search = { searchOpen = true },
+        refresh = { vm.reloadAll() },
+        settings = onOpenSettings,
+    )
+
+    Scaffold(
+        containerColor = c.background,
+        contentWindowInsets = WindowInsets(0),
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { pad ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(pad)
+                .systemBarsPadding(),
+        ) {
+            // Rubrik
+            Row(
+                Modifier.fillMaxWidth().padding(start = 18.dp, end = 12.dp, top = 8.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.app_name),
+                    fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = c.text,
+                    modifier = Modifier.weight(1f),
+                )
+                CircleButton(Icons.Outlined.Search, stringResource(R.string.action_search)) { searchOpen = true }
+                Spacer(Modifier.width(8.dp))
+                var menu by remember { mutableStateOf(false) }
+                Box {
+                    CircleButton(Icons.Outlined.MoreVert, stringResource(R.string.action_more)) { menu = true }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.action_refresh)) }, onClick = { menu = false; vm.reloadAll() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.action_settings)) }, onClick = { menu = false; onOpenSettings() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.about_title)) }, onClick = { menu = false; onOpenAbout() })
+                    }
+                }
+            }
+            // Aktiv panel + brödsmulor
+            Row(
+                Modifier.fillMaxWidth().background(c.background).padding(start = 18.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.active_panel).uppercase(), style = LabelCaps, color = c.gold)
+                Spacer(Modifier.width(12.dp))
+                val crumbState = rememberLazyListState()
+                LaunchedEffect(crumbs.size) { if (crumbs.isNotEmpty()) crumbState.scrollToItem(crumbs.size - 1) }
+                LazyRow(
+                    state = crumbState,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    contentPadding = PaddingValues(end = 12.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    itemsIndexed(crumbs, key = { _, cr -> cr.path }) { i, cr ->
+                        BreadcrumbChip(cr.label, i == crumbs.lastIndex) { vm.focus(active, cr.path) }
+                    }
+                }
+            }
+            HorizontalDivider(color = c.line)
+
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val wide = maxWidth >= 600.dp && settings.dualPane
+                Row(Modifier.fillMaxSize()) {
+                    if (wide) {
+                        for (i in 0..1) {
+                            PanelColumn(
+                                vm = vm, panel = i, rows = trees[i], state = panels[i], rowHeight = settings.rowHeight,
+                                header = true, isActive = i == active,
+                                onOpenFile = { Intents.open(ctx, File(it)) },
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (i == 0) VerticalDivider(color = c.line)
+                        }
+                    } else {
+                        OtherPanelTab(
+                            label = stringResource(R.string.other_panel) +
+                                (if (otherCrumbs.isNotEmpty()) " · " + otherCrumbs.joinToString(" › ") { it.label } else ""),
+                            onSwitch = { vm.switchPanel() },
+                        )
+                        if (searchOpen) {
+                            SearchPanel(vm, Modifier.weight(1f)) { path ->
+                                searchOpen = false
+                                vm.clearSearch()
+                                vm.reveal(active, path)
+                            }
+                        } else {
+                            PanelColumn(
+                                vm = vm, panel = active, rows = trees[active], state = panels[active], rowHeight = settings.rowHeight,
+                                header = false, isActive = true,
+                                onOpenFile = { Intents.open(ctx, File(it)) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                    Toolbar(actions, hasSelection = activeSel.isNotEmpty(), showHidden = settings.showHidden)
+                }
+                if (wide && searchOpen) {
+                    Box(Modifier.fillMaxSize().background(c.background)) {
+                        SearchPanel(vm, Modifier.fillMaxSize()) { path ->
+                            searchOpen = false
+                            vm.clearSearch()
+                            vm.reveal(active, path)
+                        }
+                    }
+                }
+            }
+
+            if (activeSel.isNotEmpty()) {
+                SelectionBar(
+                    count = activeSel.size,
+                    bytes = vm.selectedEntries().filter { !it.isDir }.sumOf { it.size },
+                    actions = actions,
+                    onClear = { vm.clearSelection() },
+                )
+            }
+        }
+    }
+
+    progress?.let { ProgressDialog(it) { vm.cancelOp() } }
+
+    when (val d = dialog) {
+        null -> {}
+        FileDialog.New -> NameDialog(
+            title = stringResource(R.string.action_new),
+            initial = stringResource(R.string.new_folder),
+            confirm = stringResource(R.string.action_create),
+            showKindChoice = true,
+            onDismiss = { dialog = null },
+        ) { name, folder -> dialog = null; vm.create(name, folder) }
+        is FileDialog.Rename -> NameDialog(
+            title = stringResource(R.string.action_rename),
+            initial = File(d.path).name,
+            confirm = stringResource(R.string.action_ok),
+            onDismiss = { dialog = null },
+        ) { name, _ -> dialog = null; vm.rename(d.path, name) }
+        FileDialog.Delete -> ConfirmDialog(
+            title = stringResource(R.string.action_delete),
+            text = stringResource(R.string.delete_confirm, activeSel.size),
+            confirm = stringResource(R.string.action_delete),
+            onDismiss = { dialog = null },
+        ) { dialog = null; vm.delete() }
+        is FileDialog.Transfer -> {
+            val targetLabel = vm.rootOf(d.target)?.let { root ->
+                (listOf(root.label) + d.target.removePrefix(root.path).trim('/').split('/').filter { it.isNotEmpty() })
+                    .joinToString(" › ")
+            } ?: d.target
+            ConfirmDialog(
+                title = stringResource(if (d.move) R.string.action_move else R.string.action_copy),
+                text = stringResource(if (d.move) R.string.move_to else R.string.copy_to, activeSel.size, targetLabel),
+                confirm = stringResource(if (d.move) R.string.action_move else R.string.action_copy),
+                onDismiss = { dialog = null },
+            ) { dialog = null; vm.transfer(d.move) }
+        }
+        FileDialog.Sort -> SortDialog(settings) { dialog = null }
+        is FileDialog.Details -> DetailsDialog(d.entry) { dialog = null }
+    }
+}
+
+@Composable
+private fun PanelColumn(
+    vm: FilesViewModel,
+    panel: Int,
+    rows: List<TreeItem>,
+    state: PanelState,
+    rowHeight: app.milaffat.data.RowHeight,
+    header: Boolean,
+    isActive: Boolean,
+    onOpenFile: (String) -> Unit,
+    modifier: Modifier,
+) {
+    val c = M.colors
+    val ctx = LocalContext.current
+    Column(modifier.fillMaxHeight()) {
+        if (header) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .background(if (isActive) c.card else c.background)
+                    .drawBehind {
+                        if (isActive) drawRect(c.gold, size = size.copy(height = 3.dp.toPx()))
+                        drawLine(c.line, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+                    }
+                    .clickable { vm.setActive(panel) }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(if (panel == 0) R.string.left_panel else R.string.right_panel).uppercase(),
+                    style = LabelCaps, color = c.gold, modifier = Modifier.weight(1f),
+                )
+                if (state.selection.isNotEmpty()) {
+                    val bytes = state.selection.mapNotNull { vm.entryFor(it) }.filter { !it.isDir }.sumOf { it.size }
+                    Text(
+                        stringResource(R.string.selected_count, state.selection.size, Format.size(ctx, bytes)).uppercase(),
+                        style = LabelCaps, color = c.gold,
+                    )
+                }
+            }
+        }
+        LazyColumn(Modifier.fillMaxSize().alpha(if (isActive || !header) 1f else 0.85f)) {
+            items(rows, key = { it.key }) { item ->
+                when (item) {
+                    is RootItem -> RootRow(
+                        item,
+                        focused = state.focus == item.root.path,
+                        onTap = { vm.onFolderTap(panel, item.root.path) },
+                        onArrow = { vm.toggleExpand(panel, item.root.path) },
+                    )
+                    is EntryItem -> {
+                        val e = item.entry
+                        val selected = e.path in state.selection
+                        EntryRow(
+                            item = item,
+                            rowHeight = rowHeight,
+                            selected = selected,
+                            focused = e.isDir && state.focus == e.path,
+                            onTap = {
+                                when {
+                                    state.selection.isNotEmpty() && !e.isDir -> vm.toggleSelect(panel, e.path)
+                                    e.isDir -> vm.onFolderTap(panel, e.path)
+                                    else -> { vm.setActive(panel); onOpenFile(e.path) }
+                                }
+                            },
+                            onLongPress = { vm.toggleSelect(panel, e.path) },
+                            onArrow = { vm.toggleExpand(panel, e.path) },
+                            onCheck = { vm.toggleSelect(panel, e.path) },
+                        )
+                    }
+                    is InfoItem -> InfoRow(item)
+                }
+            }
+            item { Spacer(Modifier.height(80.dp)) }
+        }
+    }
+}
+
+/** Den andra panelen som en smal lodrät flik vid kanten, med pil för kopieringsriktningen. */
+@Composable
+private fun OtherPanelTab(label: String, onSwitch: () -> Unit) {
+    val c = M.colors
+    Column(
+        Modifier
+            .width(46.dp)
+            .fillMaxHeight()
+            .background(c.surface)
+            .clickable(onClick = onSwitch)
+            .padding(vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        CircleButton(Icons.AutoMirrored.Outlined.ArrowBack, null, size = 36.dp, gold = true, onClick = onSwitch)
+        Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.TopCenter) {
+            Text(
+                label,
+                fontFamily = Inter,
+                fontWeight = FontWeight.Medium,
+                fontSize = 14.sp,
+                color = c.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.verticalText(),
+            )
+        }
+        CircleButton(Icons.Outlined.SwapHoriz, stringResource(R.string.switch_panel), size = 36.dp, onClick = onSwitch)
+    }
+}
+
+/** Roterar text 90° moturs och byter bredd/höjd så att den ligger lodrätt. */
+private fun Modifier.verticalText() = this
+    .layout { measurable, constraints ->
+        val placeable = measurable.measure(
+            Constraints(maxWidth = if (constraints.hasBoundedHeight) constraints.maxHeight else Constraints.Infinity)
+        )
+        layout(placeable.height, placeable.width) {
+            placeable.place(
+                x = -(placeable.width / 2 - placeable.height / 2),
+                y = placeable.width / 2 - placeable.height / 2,
+            )
+        }
+    }
+    .rotate(-90f)
+
+private class ToolbarActions(
+    val up: () -> Unit,
+    val new: () -> Unit,
+    val rename: () -> Unit,
+    val copy: () -> Unit,
+    val move: () -> Unit,
+    val share: () -> Unit,
+    val delete: () -> Unit,
+    val selectAll: () -> Unit,
+    val details: () -> Unit,
+    val toggleHidden: () -> Unit,
+    val sort: () -> Unit,
+    val search: () -> Unit,
+    val refresh: () -> Unit,
+    val settings: () -> Unit,
+)
+
+@Composable
+private fun Toolbar(a: ToolbarActions, hasSelection: Boolean, showHidden: Boolean) {
+    val c = M.colors
+    Column(
+        Modifier
+            .width(78.dp)
+            .fillMaxHeight()
+            .background(c.surface)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        ToolButton(Icons.Outlined.ArrowUpward, stringResource(R.string.action_up), onClick = a.up)
+        ToolButton(Icons.Outlined.Add, stringResource(R.string.action_new), onClick = a.new)
+        ToolButton(Icons.Outlined.Edit, stringResource(R.string.action_rename), enabled = hasSelection, onClick = a.rename)
+        ToolButton(Icons.Outlined.ContentCopy, stringResource(R.string.action_copy), enabled = hasSelection, onClick = a.copy)
+        ToolButton(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.action_move), enabled = hasSelection, onClick = a.move)
+        ToolButton(Icons.Outlined.Share, stringResource(R.string.action_share), enabled = hasSelection, onClick = a.share)
+        ToolButton(Icons.Outlined.Delete, stringResource(R.string.action_delete), enabled = hasSelection, onClick = a.delete)
+        ToolButton(Icons.Outlined.Info, stringResource(R.string.action_details), enabled = hasSelection, onClick = a.details)
+        ToolButton(Icons.Outlined.SelectAll, stringResource(R.string.action_select_all), onClick = a.selectAll)
+        ToolButton(
+            if (showHidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+            stringResource(if (showHidden) R.string.action_hide_hidden else R.string.action_show_hidden),
+            onClick = a.toggleHidden,
+        )
+        ToolButton(Icons.AutoMirrored.Outlined.Sort, stringResource(R.string.action_sort), onClick = a.sort)
+        ToolButton(Icons.Outlined.Search, stringResource(R.string.action_search), onClick = a.search)
+        ToolButton(Icons.Outlined.Refresh, stringResource(R.string.action_refresh), onClick = a.refresh)
+        ToolButton(Icons.Outlined.Settings, stringResource(R.string.action_settings), onClick = a.settings)
+    }
+}
+
+@Composable
+private fun ToolButton(icon: ImageVector, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    val c = M.colors
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled, onClick = onClick)
+            .drawBehind { drawLine(c.line, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx()) }
+            .padding(vertical = 9.dp, horizontal = 2.dp)
+            .alpha(if (enabled) 1f else 0.4f),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, null, tint = c.gold, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.height(3.dp))
+        Text(label, fontFamily = Inter, fontSize = 11.sp, color = c.text, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 13.sp)
+    }
+}
+
+@Composable
+private fun SelectionBar(count: Int, bytes: Long, actions: ToolbarActions, onClear: () -> Unit) {
+    val c = M.colors
+    val ctx = LocalContext.current
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(c.card)
+            .drawBehind { drawRect(c.gold, size = size.copy(height = 3.dp.toPx())) },
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.selected_count, count, Format.size(ctx, bytes)).uppercase(),
+                style = LabelCaps, color = c.gold, modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = onClear) { Icon(Icons.Outlined.Close, stringResource(R.string.action_clear_selection), tint = c.textMuted) }
+        }
+        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            BarButton(Icons.Outlined.ContentCopy, stringResource(R.string.action_copy), actions.copy)
+            BarButton(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.action_move), actions.move)
+            BarButton(Icons.Outlined.Share, stringResource(R.string.action_share), actions.share)
+            BarButton(Icons.Outlined.Edit, stringResource(R.string.action_rename), actions.rename)
+            BarButton(Icons.Outlined.Delete, stringResource(R.string.action_delete), actions.delete)
+        }
+    }
+}
+
+@Composable
+private fun BarButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+    val c = M.colors
+    Column(
+        Modifier.clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, null, tint = c.gold, modifier = Modifier.size(22.dp))
+        Text(label, fontFamily = Inter, fontSize = 12.sp, color = c.text, maxLines = 1)
+    }
+}
+
+@Composable
+private fun SearchPanel(vm: FilesViewModel, modifier: Modifier, onPick: (String) -> Unit) {
+    val c = M.colors
+    val ctx = LocalContext.current
+    val s by vm.search.collectAsStateWithLifecycle()
+    var query by rememberSaveable { mutableStateOf(s.query) }
+    val base = remember { vm.searchBase() }
+    LaunchedEffect(query) {
+        delay(300)
+        vm.runSearch(query)
+    }
+    Column(modifier.fillMaxHeight().padding(horizontal = 12.dp)) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            singleLine = true,
+            leadingIcon = { Icon(Icons.Outlined.Search, null, tint = c.gold) },
+            placeholder = { Text(stringResource(R.string.search_hint, base?.let { File(it).name } ?: "")) },
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        )
+        when {
+            s.running -> Text(stringResource(R.string.searching), color = c.textMuted, fontFamily = Inter)
+            s.results?.isEmpty() == true -> Text(stringResource(R.string.search_none), color = c.textMuted, fontFamily = Inter)
+            s.results != null -> Text(stringResource(R.string.search_results, s.results!!.size).uppercase(), style = LabelCaps, color = c.gold)
+        }
+        LazyColumn(Modifier.fillMaxSize()) {
+            items(s.results.orEmpty(), key = { it.path }) { e ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { onPick(e.path) }.padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (e.isDir) FolderGlyph(24.dp) else FileBadge(e.extension, 24.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(e.name, fontFamily = Inter, fontSize = 15.sp, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            (base?.let { b -> e.file.parent?.removePrefix(b)?.trimStart('/') } ?: "").ifEmpty { "/" } +
+                                if (e.isDir) "" else " · " + Format.size(ctx, e.size),
+                            fontFamily = Inter, fontSize = 12.sp, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                HorizontalDivider(color = c.line)
+            }
+        }
+    }
+}
