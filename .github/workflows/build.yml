@@ -15,7 +15,68 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Testar allt innan någon APK släpps: enhetstester och hela appen på en Android-emulator
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Enhetstester
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Bygg app och tester för emulatorn
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+
+      - name: Slå på KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Kör appen på emulator (Android 14)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: |
+            ./gradlew --no-daemon connectedDebugAndroidTest || (adb pull /sdcard/Download/milaffat-shots shots; exit 1)
+            adb pull /sdcard/Download/milaffat-shots shots || true
+
+      - name: Skärmbilder från testet
+        if: always()
+        run: |
+          mkdir -p shots
+          for f in shots/*.jpg; do [ -f "$f" ] || continue; echo "SHOT-BEGIN $(basename $f)"; base64 -w0 "$f"; echo; echo "SHOT-END"; done
+
+      - name: Testrapport
+        if: failure()
+        run: |
+          find app/build -path "*androidTest-results*" -name "*.xml" -exec cat {} \; | grep -E -A15 "<failure" | head -150 || true
+          find app/build -path "*test-results*" -name "*.xml" -exec cat {} \; | grep -E -A15 "<failure" | head -100 || true
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: testresultat
+          path: |
+            shots/
+            app/build/reports/
+          if-no-files-found: ignore
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

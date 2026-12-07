@@ -27,6 +27,8 @@ data class AppSettings(
     val lastFocus1: String? = null,
     val wifiPort: Int = 8080,
     val wifiReadOnly: Boolean = false,
+    val autoUpdate: Boolean = true,
+    val lastUpdateCheck: Long = 0L,
 )
 
 /** Enkla inställningar som sparas i SharedPreferences och exponeras som StateFlow. */
@@ -53,6 +55,8 @@ object Settings {
             lastFocus1 = sp.getString("lastFocus1", null),
             wifiPort = sp.getInt("wifiPort", d.wifiPort),
             wifiReadOnly = sp.getBoolean("wifiReadOnly", d.wifiReadOnly),
+            autoUpdate = sp.getBoolean("autoUpdate", d.autoUpdate),
+            lastUpdateCheck = sp.getLong("lastUpdateCheck", 0L),
         )
         applyNightMode(_state.value.themeMode)
     }
@@ -76,6 +80,8 @@ object Settings {
             .putString("lastFocus1", s.lastFocus1)
             .putInt("wifiPort", s.wifiPort)
             .putBoolean("wifiReadOnly", s.wifiReadOnly)
+            .putBoolean("autoUpdate", s.autoUpdate)
+            .putLong("lastUpdateCheck", s.lastUpdateCheck)
             .apply()
         if (old.themeMode != s.themeMode) applyNightMode(s.themeMode)
     }

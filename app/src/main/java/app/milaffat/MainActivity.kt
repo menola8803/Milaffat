@@ -28,14 +28,16 @@ import app.milaffat.ui.settings.AboutScreen
 import app.milaffat.ui.settings.SettingsScreen
 import app.milaffat.ui.splash.SplashScreen
 import app.milaffat.ui.theme.MilaffatTheme
+import app.milaffat.update.UpdateCenter
 import app.milaffat.ui.viewer.ImageViewerScreen
 import app.milaffat.ui.viewer.PdfViewerScreen
 import app.milaffat.ui.viewer.TextEditorScreen
 import app.milaffat.ui.viewer.ViewerKind
+import app.milaffat.ui.viewer.DocxViewerScreen
 import app.milaffat.ui.wifi.WifiShareScreen
 import app.milaffat.ui.player.VideoPlayerScreen
 
-enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO }
+enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX }
 
 class MainActivity : AppCompatActivity() {
 
@@ -59,6 +61,7 @@ class MainActivity : AppCompatActivity() {
                 var viewerPath by rememberSaveable { mutableStateOf("") }
 
                 LaunchedEffect(granted) { if (granted) filesVm.start() }
+                LaunchedEffect(Unit) { if (!BuildConfig.DEBUG) UpdateCenter.autoCheck(this) }
 
                 when {
                     showSplash -> SplashScreen { showSplash = false }
@@ -85,6 +88,7 @@ class MainActivity : AppCompatActivity() {
                                             ViewerKind.PDF -> Screen.PDF
                                             ViewerKind.TEXT -> Screen.TEXT
                                             ViewerKind.VIDEO -> Screen.VIDEO
+                                            ViewerKind.DOCX -> Screen.DOCX
                                         }
                                     },
                                 )
@@ -98,6 +102,7 @@ class MainActivity : AppCompatActivity() {
                                 Screen.TEXT -> TextEditorScreen(viewerPath) { screen = Screen.FILES }
                                 Screen.WIFI -> WifiShareScreen { screen = Screen.FILES }
                                 Screen.VIDEO -> VideoPlayerScreen(viewerPath) { screen = Screen.FILES }
+                                Screen.DOCX -> DocxViewerScreen(viewerPath) { screen = Screen.FILES }
                             }
                         }
                     }

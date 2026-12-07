@@ -172,4 +172,18 @@
     <string name="player_close">إغلاق المشغّل</string>
     <string name="player_error">لا يمكن تشغيل الملف: %1$s</string>
     <string name="player_rotate">ملء الشاشة</string>
+    <string name="storage_used">%1$s مستخدم من %2$s</string>
+    <string name="storage_free">%1$s متاح</string>
+    <string name="update_title">البحث عن تحديث</string>
+    <string name="update_checking">جارٍ البحث…</string>
+    <string name="update_latest">لديك أحدث إصدار</string>
+    <string name="update_available">الإصدار %1$s متاح</string>
+    <string name="update_button">تحديث</string>
+    <string name="update_downloading">جارٍ التنزيل %1$d %%</string>
+    <string name="update_failed">تعذّر البحث عن تحديث</string>
+    <string name="update_allow">اسمح لملفات بتثبيت التطبيقات ثم اضغط تحديث مرة أخرى</string>
+    <string name="update_banner">إصدار جديد %1$s متاح</string>
+    <string name="update_auto">بحث تلقائي</string>
+    <string name="update_auto_sub">مرة يوميًا عند فتح التطبيق</string>
+    <string name="docx_error">تعذّر فتح المستند.</string>
 </resources>
