@@ -51,7 +51,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: |
-            ./gradlew --no-daemon connectedDebugAndroidTest || (adb pull /sdcard/Download/milaffat-shots shots; exit 1)
+            ./gradlew --no-daemon connectedDebugAndroidTest || (adb pull /sdcard/Download/milaffat-shots shots; adb logcat -d -s MILAFFAT:* | tail -400; exit 1)
             adb pull /sdcard/Download/milaffat-shots shots || true
 
       - name: Skärmbilder från testet

@@ -80,6 +80,8 @@ class AppFlowTest {
         rule.onNodeWithTag("tree0").performScrollToNode(hasText(name))
         rule.onNode(inTree(name)).performTouchInput { longClick() }
         rule.waitForIdle()
+        shot(rule, "dbg-markera-$name")
+        rule.onAllNodes(androidx.compose.ui.test.isRoot()).onFirst().printToLog("MILAFFAT")
         rule.waitUntil(5_000) {
             rule.onAllNodes(hasContentDescription(s(R.string.action_clear_selection))).fetchSemanticsNodes().isNotEmpty()
         }
