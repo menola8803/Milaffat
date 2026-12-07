@@ -44,7 +44,7 @@ import app.milaffat.ui.theme.Serif
 private val Navy = Color(0xFF14233A)
 
 @Composable
-private fun PasswordField(value: String, onChange: (String) -> Unit, label: String, tag: String, show: Boolean, onToggle: (() -> Unit)?) {
+internal fun PasswordField(value: String, onChange: (String) -> Unit, label: String, tag: String, show: Boolean, onToggle: (() -> Unit)?) {
     OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) }, singleLine = true,
         visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),

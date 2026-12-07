@@ -133,7 +133,7 @@ fun StorageScreen(vm: StorageViewModel, onBack: () -> Unit, onDuplicates: () -> 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(categoryColor(cat)))
                             Spacer(Modifier.width(8.dp))
-                            Text(stringResource(label(cat)), fontFamily = Inter, fontSize = 15.sp, color = c.text, modifier = Modifier.weight(1f), maxLines = 1)
+                            Text(stringResource(label(cat)), fontFamily = Inter, fontSize = 14.sp, lineHeight = 17.sp, color = c.text, modifier = Modifier.weight(1f).padding(end = 6.dp), maxLines = 2)
                             Text(Format.size(ctx, b), fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = c.text)
                         }
                     }
