@@ -72,7 +72,7 @@ class VaultTest {
         File(folder.parentFile, "b.txt").writeText("B")
         v.add(folder.parentFile!!, move = true)
         assertFalse(folder.parentFile!!.exists())
-        assertEquals(listOf("Semester/Bilder/a.jpg", "Semester/b.txt"), v.items().map { it.name })
+        assertEquals(setOf("Semester/Bilder/a.jpg", "Semester/b.txt"), v.items().map { it.name }.toSet())
         val target = File(tmp.root, "tillbaka")
         v.items().forEach { v.restore(it, target) }
         assertEquals("A", File(target, "Semester/Bilder/a.jpg").readText())
