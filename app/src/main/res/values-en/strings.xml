@@ -322,4 +322,35 @@
     <string name="arc_wrong_password">Wrong password. Try again.</string>
     <string name="arc_unpack">Extract</string>
     <string name="arc_show_password">Show password</string>
+    <string name="vault_title">Vault</string>
+    <string name="vault_intro">Files in the vault are encrypted with AES-256 and only show up here in the app.</string>
+    <string name="vault_create_title">Create vault</string>
+    <string name="vault_forget_warning">If you forget the password the files cannot be recovered. Nobody can unlock them for you.</string>
+    <string name="vault_locked">The vault is locked</string>
+    <string name="vault_unlock">Unlock</string>
+    <string name="vault_wrong">Wrong password</string>
+    <string name="vault_fingerprint">Fingerprint</string>
+    <string name="vault_use_fingerprint">Unlock with fingerprint</string>
+    <string name="vault_bio_prompt">Unlock the vault</string>
+    <string name="vault_lock">Lock the vault</string>
+    <string name="vault_empty">The vault is empty. Select files and tap Vault to move them in.</string>
+    <string name="vault_aes">Encrypted with AES-256</string>
+    <string name="vault_files">Files in the vault</string>
+    <string name="vault_add_title">Move to the vault?</string>
+    <string name="vault_add_text">%1$d items will be encrypted and moved into the vault. The originals are removed.</string>
+    <string name="vault_move">Move in</string>
+    <string name="vault_restore">Restore</string>
+    <string name="vault_restored">Restored to %1$s</string>
+    <string name="vault_delete_title">Delete from the vault?</string>
+    <string name="vault_delete_text">%1$s will be deleted for good.</string>
+    <string name="vault_deleted">%1$s deleted</string>
+    <string name="vault_pw_changed">The password was changed</string>
+    <plurals name="vault_summary">
+        <item quantity="one">%1$d file · %2$s</item>
+        <item quantity="other">%1$d files · %2$s</item>
+    </plurals>
+    <plurals name="vault_added">
+        <item quantity="one">%1$d file is now in the vault</item>
+        <item quantity="other">%1$d files are now in the vault</item>
+    </plurals>
 </resources>
