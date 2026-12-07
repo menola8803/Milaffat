@@ -114,7 +114,7 @@
     <string name="about_source_sub">أبلغ عن خطأ أو اقترح ميزة</string>
     <string name="about_footer">بلا إعلانات · بلا تتبّع</string>
     <string name="kind_folder">مجلد</string>
-    <string name="action_pack">إنشاء ZIP</string>
+    <string name="action_pack">إنشاء أرشيف</string>
     <string name="action_unpack">فك الضغط</string>
     <string name="unpack_here">فك الضغط هنا</string>
     <string name="unpack_other">فك الضغط إلى اللوحة الأخرى</string>
@@ -301,4 +301,25 @@
     <string name="dup_none">لم يُعثر على مكررات</string>
     <string name="dup_deleted">تم حذف %1$d ملفات</string>
     <string name="dup_old_apks">ملفات APK</string>
+    <string name="arc_title">إنشاء أرشيف</string>
+    <string name="arc_selected">%1$d ملفات · %2$s محددة</string>
+    <string name="arc_name">الاسم</string>
+    <string name="arc_format">الصيغة</string>
+    <string name="arc_level">الضغط</string>
+    <string name="arc_fast">سريع</string>
+    <string name="arc_max">أقصى</string>
+    <string name="arc_protect">حماية بكلمة مرور</string>
+    <string name="arc_protect_zip">كلمة المرور متاحة لـ ZIP (AES-256)</string>
+    <string name="arc_password">كلمة المرور</string>
+    <string name="arc_password2">أعد كلمة المرور</string>
+    <string name="arc_mismatch">كلمتا المرور غير متطابقتين</string>
+    <string name="arc_weak">كلمة مرور ضعيفة</string>
+    <string name="arc_ok">كلمة مرور مقبولة</string>
+    <string name="arc_strong">كلمة مرور قوية</string>
+    <string name="arc_info">فك ضغط ZIP و7Z وRAR وTAR وGZ. تُطلب كلمة المرور عند الحاجة.</string>
+    <string name="arc_create">إنشاء أرشيف</string>
+    <string name="arc_need_password">الأرشيف محمي. أدخل كلمة المرور.</string>
+    <string name="arc_wrong_password">كلمة مرور خاطئة. حاول مجددًا.</string>
+    <string name="arc_unpack">فك الضغط</string>
+    <string name="arc_show_password">إظهار كلمة المرور</string>
 </resources>

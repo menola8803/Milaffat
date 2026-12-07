@@ -100,6 +100,10 @@ dependencies {
     implementation(libs.sshj)
     implementation(libs.commons.net)
     implementation(libs.okhttp)
+    implementation(libs.zip4j)
+    implementation(libs.commons.compress)
+    implementation(libs.xz)
+    implementation(libs.junrar)
     implementation(libs.bouncycastle.prov)
     implementation(libs.bouncycastle.pkix)
 

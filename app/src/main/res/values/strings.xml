@@ -115,7 +115,7 @@
     <string name="about_footer">Ingen reklam · ingen spårning</string>
     <string name="about_made" translatable="false">صُنع بعناية</string>
     <string name="kind_folder">Mapp</string>
-    <string name="action_pack">Skapa ZIP</string>
+    <string name="action_pack">Skapa arkiv</string>
     <string name="action_unpack">Packa upp</string>
     <string name="unpack_here">Packa upp här</string>
     <string name="unpack_other">Packa upp till andra panelen</string>
@@ -302,4 +302,25 @@
     <string name="dup_none">Inga dubbletter hittades</string>
     <string name="dup_deleted">%1$d filer borttagna</string>
     <string name="dup_old_apks">APK-filer</string>
+    <string name="arc_title">Skapa arkiv</string>
+    <string name="arc_selected">%1$d filer · %2$s markerade</string>
+    <string name="arc_name">Namn</string>
+    <string name="arc_format">Format</string>
+    <string name="arc_level">Komprimering</string>
+    <string name="arc_fast">Snabb</string>
+    <string name="arc_max">Max</string>
+    <string name="arc_protect">Skydda med lösenord</string>
+    <string name="arc_protect_zip">Lösenord finns för ZIP (AES-256)</string>
+    <string name="arc_password">Lösenord</string>
+    <string name="arc_password2">Upprepa lösenord</string>
+    <string name="arc_mismatch">Lösenorden är inte lika</string>
+    <string name="arc_weak">Svagt lösenord</string>
+    <string name="arc_ok">Okej lösenord</string>
+    <string name="arc_strong">Starkt lösenord</string>
+    <string name="arc_info">Packa upp ZIP, 7Z, RAR, TAR och GZ. Lösenord frågas när det behövs.</string>
+    <string name="arc_create">Skapa arkiv</string>
+    <string name="arc_need_password">Arkivet är skyddat. Skriv lösenordet.</string>
+    <string name="arc_wrong_password">Fel lösenord. Försök igen.</string>
+    <string name="arc_unpack">Packa upp</string>
+    <string name="arc_show_password">Visa lösenord</string>
 </resources>

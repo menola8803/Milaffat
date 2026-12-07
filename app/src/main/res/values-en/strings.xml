@@ -114,7 +114,7 @@
     <string name="about_source_sub">Report bugs, suggest features</string>
     <string name="about_footer">No ads · no tracking</string>
     <string name="kind_folder">Folder</string>
-    <string name="action_pack">Create ZIP</string>
+    <string name="action_pack">Create archive</string>
     <string name="action_unpack">Extract</string>
     <string name="unpack_here">Extract here</string>
     <string name="unpack_other">Extract to other panel</string>
@@ -301,4 +301,25 @@
     <string name="dup_none">No duplicates found</string>
     <string name="dup_deleted">%1$d files deleted</string>
     <string name="dup_old_apks">APK files</string>
+    <string name="arc_title">Create archive</string>
+    <string name="arc_selected">%1$d files · %2$s selected</string>
+    <string name="arc_name">Name</string>
+    <string name="arc_format">Format</string>
+    <string name="arc_level">Compression</string>
+    <string name="arc_fast">Fast</string>
+    <string name="arc_max">Max</string>
+    <string name="arc_protect">Protect with password</string>
+    <string name="arc_protect_zip">Passwords are available for ZIP (AES-256)</string>
+    <string name="arc_password">Password</string>
+    <string name="arc_password2">Repeat password</string>
+    <string name="arc_mismatch">The passwords do not match</string>
+    <string name="arc_weak">Weak password</string>
+    <string name="arc_ok">OK password</string>
+    <string name="arc_strong">Strong password</string>
+    <string name="arc_info">Extract ZIP, 7Z, RAR, TAR and GZ. You are asked for a password when needed.</string>
+    <string name="arc_create">Create archive</string>
+    <string name="arc_need_password">The archive is protected. Enter the password.</string>
+    <string name="arc_wrong_password">Wrong password. Try again.</string>
+    <string name="arc_unpack">Extract</string>
+    <string name="arc_show_password">Show password</string>
 </resources>

@@ -71,6 +71,7 @@ private sealed interface FileDialog {
     data object Sort : FileDialog
     data class Details(val entry: FsEntry) : FileDialog
     data class Archive(val path: String) : FileDialog
+    data object CreateArchive : FileDialog
 }
 
 @Composable
@@ -133,7 +134,7 @@ fun FilesScreen(
         val ext = f.extension.lowercase()
         val kind = Viewers.kindFor(ext)
         when {
-            ext == "zip" -> dialog = FileDialog.Archive(path)
+            app.milaffat.fs.Archives.isArchive(f.name) -> dialog = FileDialog.Archive(path)
             ext in MediaFormats.audio -> scope.launch {
                 val list = withContext(Dispatchers.IO) { MediaFormats.siblings(path, MediaFormats.audio) }
                 AudioPlayer.playFolder(ctx, path, list)
@@ -162,7 +163,7 @@ fun FilesScreen(
         move = { vm.transferTarget()?.let { dialog = FileDialog.Transfer(true, it) } },
         share = { if (requireSelection()) Intents.share(ctx, activeSel.map { File(it) }) },
         delete = { if (requireSelection()) dialog = FileDialog.Delete },
-        pack = { if (requireSelection()) vm.pack() },
+        pack = { if (requireSelection()) dialog = FileDialog.CreateArchive },
         selectAll = { vm.selectAll() },
         details = {
             if (requireSelection()) vm.selectedEntries().firstOrNull()?.let { dialog = FileDialog.Details(it) }
@@ -339,6 +340,19 @@ fun FilesScreen(
             onUnpackOther = { dialog = null; vm.unpack(d.path, toOther = true) },
             onOpenExternal = { dialog = null; Intents.open(ctx, File(d.path), chooser = true) },
         )
+        FileDialog.CreateArchive -> {
+            val sel = vm.selectedEntries()
+            CreateArchiveDialog(
+                defaultName = vm.packDefaultName(),
+                count = sel.size,
+                bytes = Format.size(ctx, sel.sumOf { if (it.isDir) app.milaffat.fs.FileOps.sizeOf(File(it.path)) else it.size }),
+                onDismiss = { dialog = null },
+            ) { name, format, level, pw -> dialog = null; vm.pack(name, format, level, pw) }
+        }
+    }
+    val pwReq by vm.passwordRequest.collectAsStateWithLifecycle()
+    pwReq?.let { r ->
+        ArchivePasswordDialog(File(r.path).name, r.wrong, onDismiss = { vm.dismissPassword() }) { pw -> vm.unpack(r.path, r.toOther, pw) }
     }
 }
 

@@ -405,22 +405,36 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Packar markerade filer till en ZIP i samma mapp. */
-    fun pack() {
+    /** Förslag på namn för ett nytt arkiv av markeringen. */
+    fun packDefaultName(): String {
+        val sel = _panels.value[_active.value].selection.map { File(it) }
+        val dir = sel.firstOrNull()?.parentFile
+        return if (sel.size == 1) sel.first().nameWithoutExtension.ifEmpty { sel.first().name } else dir?.name ?: "arkiv"
+    }
+
+    /** Packar markerade filer till ett arkiv i samma mapp. */
+    fun pack(
+        name: String = packDefaultName(),
+        format: app.milaffat.fs.ArchiveFormat = app.milaffat.fs.ArchiveFormat.ZIP,
+        level: Int = 5,
+        password: CharArray? = null,
+    ) {
         val a = _active.value
         val sel = _panels.value[a].selection.map { File(it) }
         if (sel.isEmpty()) { msg(R.string.select_first); return }
         val dir = sel.first().parentFile ?: return
-        val base = if (sel.size == 1) sel.first().nameWithoutExtension.ifEmpty { sel.first().name } else dir.name
+        val base = name.trim().ifEmpty { packDefaultName() }.replace('/', '_')
         runOp(R.string.packing) {
-            val dest = FileOps.uniqueTarget(dir, "$base.zip")
+            val dest = FileOps.uniqueTarget(dir, "$base.${format.ext}")
             try {
-                app.milaffat.fs.Zip.pack(sel, dest) { name, done, total ->
-                    _progress.value = OpProgress(R.string.packing, name, if (total > 0) done.toFloat() / total else 0f)
+                app.milaffat.fs.Archives.pack(sel, dest, format, level, password?.takeIf { format.supportsPassword && it.isNotEmpty() }) { n, done, total ->
+                    _progress.value = OpProgress(R.string.packing, n, if (total > 0) done.toFloat() / total else 0f)
                 }
             } catch (e: Throwable) {
                 dest.delete()
                 throw e
+            } finally {
+                password?.fill(' ')
             }
             clearSelection(a)
             updatePanel(a) { it.copy(selection = setOf(dest.absolutePath)) }
@@ -428,17 +442,30 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Packar upp en ZIP, antingen bredvid arkivet eller i andra panelens mapp. */
-    fun unpack(path: String, toOther: Boolean) {
-        val zip = File(path)
+    /** Arkiv som väntar på lösenord. */
+    data class PasswordRequest(val path: String, val toOther: Boolean, val wrong: Boolean)
+    private val _passwordRequest = MutableStateFlow<PasswordRequest?>(null)
+    val passwordRequest: StateFlow<PasswordRequest?> = _passwordRequest.asStateFlow()
+    fun dismissPassword() { _passwordRequest.value = null }
+
+    /** Packar upp ett arkiv, antingen bredvid det eller i andra panelens mapp. */
+    fun unpack(path: String, toOther: Boolean, password: CharArray? = null) {
+        val archive = File(path)
         val target = if (toOther) {
             _panels.value[1 - _active.value].focus?.let { File(it) } ?: run { msg(R.string.no_target); return }
-        } else zip.parentFile ?: return
+        } else archive.parentFile ?: return
+        _passwordRequest.value = null
         runOp(R.string.unpacking) {
-            val out = app.milaffat.fs.Zip.unpack(zip, target) { name, done, total ->
-                _progress.value = OpProgress(R.string.unpacking, name, if (total > 0) done.toFloat() / total else 0f)
+            try {
+                val out = app.milaffat.fs.Archives.unpack(archive, target, password) { n, done, total ->
+                    _progress.value = OpProgress(R.string.unpacking, n, if (total > 0) done.toFloat() / total else 0f)
+                }
+                msg(R.string.done_unpack, out.name, haptic = true)
+            } catch (e: app.milaffat.fs.PasswordNeededException) {
+                _passwordRequest.value = PasswordRequest(path, toOther, e.wrong)
+            } finally {
+                password?.fill(' ')
             }
-            msg(R.string.done_unpack, out.name, haptic = true)
         }
     }
 
