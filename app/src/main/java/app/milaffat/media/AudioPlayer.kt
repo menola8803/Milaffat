@@ -82,11 +82,16 @@ object AudioPlayer {
         }
     }
 
-    fun pause() {
-        _controller.value?.pause()
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** MediaController får bara användas från huvudtråden. */
+    private fun onMain(block: () -> Unit) {
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) block() else main.post(block)
     }
 
-    fun close() {
+    fun pause() = onMain { _controller.value?.pause() }
+
+    fun close() = onMain {
         _controller.value?.run {
             stop()
             clearMediaItems()

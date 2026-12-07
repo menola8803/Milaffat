@@ -10,7 +10,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onLast
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.io.FileInputStream
@@ -91,7 +91,7 @@ object TestSupport {
     fun shot(rule: ComposeTestRule, name: String) {
         rule.waitForIdle()
         runCatching {
-            val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
+            val bmp = rule.onAllNodes(androidx.compose.ui.test.isRoot()).onLast().captureToImage().asAndroidBitmap()
             val small = Bitmap.createScaledBitmap(bmp, bmp.width / 2, bmp.height / 2, true)
             shots.mkdirs()
             File(shots, "$name.jpg").outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 70, it) }
