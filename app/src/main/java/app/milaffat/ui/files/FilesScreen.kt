@@ -176,7 +176,7 @@ fun FilesScreen(
         },
         toggleHidden = { Settings.update { it.copy(showHidden = !it.showHidden) } },
         sort = { dialog = FileDialog.Sort },
-        search = { searchOpen = true },
+        search = { if (searchOpen) { searchOpen = false; vm.clearSearch() } else searchOpen = true },
         refresh = { vm.reloadAll() },
         settings = onOpenSettings,
         wifi = onOpenWifi,
@@ -208,7 +208,11 @@ fun FilesScreen(
                     fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = c.text,
                     modifier = Modifier.weight(1f),
                 )
-                CircleButton(Icons.Outlined.Search, stringResource(R.string.action_search)) { searchOpen = true }
+                // Samma knapp öppnar och stänger sökningen
+                CircleButton(
+                    if (searchOpen) Icons.Outlined.SearchOff else Icons.Outlined.Search,
+                    stringResource(if (searchOpen) R.string.search_close else R.string.action_search),
+                ) { if (searchOpen) { searchOpen = false; vm.clearSearch() } else searchOpen = true }
                 Spacer(Modifier.width(8.dp))
                 var menu by remember { mutableStateOf(false) }
                 Box {
@@ -265,7 +269,7 @@ fun FilesScreen(
                             onSwitch = { vm.switchPanel() },
                         )
                         if (searchOpen) {
-                            SearchPanel(vm, Modifier.weight(1f)) { path ->
+                            SearchPanel(vm, Modifier.weight(1f), onClose = { searchOpen = false; vm.clearSearch() }) { path ->
                                 searchOpen = false
                                 vm.clearSearch()
                                 vm.reveal(active, path)
@@ -283,7 +287,7 @@ fun FilesScreen(
                 }
                 if (wide && searchOpen) {
                     Box(Modifier.fillMaxSize().background(c.background)) {
-                        SearchPanel(vm, Modifier.fillMaxSize()) { path ->
+                        SearchPanel(vm, Modifier.fillMaxSize(), onClose = { searchOpen = false; vm.clearSearch() }) { path ->
                             searchOpen = false
                             vm.clearSearch()
                             vm.reveal(active, path)
@@ -616,7 +620,7 @@ private fun BarButton(icon: ImageVector, label: String, onClick: () -> Unit, tag
 }
 
 @Composable
-private fun SearchPanel(vm: FilesViewModel, modifier: Modifier, onPick: (String) -> Unit) {
+private fun SearchPanel(vm: FilesViewModel, modifier: Modifier, onClose: () -> Unit, onPick: (String) -> Unit) {
     val c = M.colors
     val ctx = LocalContext.current
     val s by vm.search.collectAsStateWithLifecycle()
@@ -635,6 +639,11 @@ private fun SearchPanel(vm: FilesViewModel, modifier: Modifier, onPick: (String)
             onValueChange = { query = it },
             singleLine = true,
             leadingIcon = { Icon(Icons.Outlined.Search, null, tint = c.gold) },
+            trailingIcon = {
+                IconButton(onClick = onClose, modifier = Modifier.testTag("search_close")) {
+                    Icon(Icons.Outlined.Close, stringResource(R.string.search_close), tint = c.textMuted)
+                }
+            },
             placeholder = { Text(stringResource(R.string.search_hint, base?.let { File(it).name } ?: "")) },
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("search_field"),
         )

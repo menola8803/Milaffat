@@ -84,4 +84,33 @@ class SearchUiTest {
         rule.onNodeWithTag("search_field").performTextReplacement("anteckning-sok")
         rule.waitUntil(30_000) { has("anteckning-sok.txt") && !has("rapport-sok.docx") }
     }
+
+    private fun searchShown() = rule.onAllNodes(hasTestTag("search_field")).fetchSemanticsNodes().isNotEmpty()
+
+    @Test fun searchOpensAndClosesThreeWays() {
+        fun open() {
+            rule.onAllNodesWithContentDescription(s(R.string.action_search))[0].performClick()
+            rule.waitUntil(5_000) { searchShown() }
+        }
+        // 1. Samma knapp högst upp stänger
+        open()
+        TestSupport.shot(rule, "11d-sok-oppen")
+        rule.onNodeWithContentDescription(s(R.string.search_close)).performClick()
+        rule.waitUntil(5_000) { !searchShown() }
+        rule.waitForText(s(R.string.active_panel))
+        // 2. Krysset i sökrutan stänger
+        open()
+        rule.onNodeWithTag("search_close").performClick()
+        rule.waitUntil(5_000) { !searchShown() }
+        // 3. Telefonens bakåtknapp stänger, och appen ligger kvar
+        open()
+        androidx.test.uiautomator.UiDevice.getInstance(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()).pressBack()
+        rule.waitUntil(5_000) { !searchShown() }
+        rule.waitForText(s(R.string.active_panel))
+        // Sök i listan till höger växlar också
+        rule.onNode(hasText(s(R.string.action_search)) and hasAnyAncestor(hasTestTag("toolbar"))).performScrollTo().performClick()
+        rule.waitUntil(5_000) { searchShown() }
+        rule.onNode(hasText(s(R.string.action_search)) and hasAnyAncestor(hasTestTag("toolbar"))).performScrollTo().performClick()
+        rule.waitUntil(5_000) { !searchShown() }
+    }
 }

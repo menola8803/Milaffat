@@ -461,7 +461,7 @@
         <item>Press and hold files or folders and tap Lock. Type a password twice and tap Lock. Your selection is packed into a ZIP file encrypted with AES-256, and the originals are removed (you can turn this off). To open it: tap the ZIP file, choose Unpack and type the password. If you forget the password, the files cannot be recovered.</item>
         <item>Select files and tap Create archive in the list on the right to pack them as ZIP, 7Z, TAR or GZ. Tap an archive to unpack it. ZIP, 7Z, RAR, TAR and GZ can be unpacked.</item>
         <item>The vault is a locked place inside the app. Select files and tap Vault in the list on the right. Choose a password the first time and tap Move in. Open the vault with Vault, type the password or use your fingerprint, and tap a file to view it. Restore puts the file back. The vault locks when you leave the app.</item>
-        <item>Tap the magnifier. Choose whether to search the open folder or all storage. Type part of the name, for example invoice. A star means anything: *.pdf finds all PDF files, *trade* every name containing trade. Several words must all be in the name, and quotes keep a phrase together: \"my report\". Sort and show hidden files are in the list on the right.</item>
+        <item>Tap the magnifier. Choose whether to search the open folder or all storage. Type part of the name, for example invoice. A star means anything: *.pdf finds all PDF files, *trade* every name containing trade. Several words must all be in the name, and quotes keep a phrase together: \"my report\". Tap the magnifier again, the cross or back to close the search. Sort and show hidden files are in the list on the right.</item>
         <item>Select a folder and tap Details in the list on the right. You see the number of subfolders and files directly in the folder, the total including all subfolders, the size, and how many files each subfolder holds. If you select several items, you see the total for all of them. Next to each folder in the list, a folder icon shows the number of subfolders and a file icon the number of files.</item>
         <item>The Wi-Fi server lets a computer on the same Wi-Fi reach the phone\'s files. Start the server and type the address and PIN in the computer\'s browser.</item>
         <item>Under Network you add shared folders (SMB, SFTP, FTP, WebDAV). Turn on Google Drive in Settings, Cloud, then add it under Network.</item>
@@ -479,4 +479,5 @@
     <string name="details_items">Selected</string>
     <string name="search_everywhere">All storage</string>
     <string name="search_tip">Tip: *.docx finds all Word files. Several words must all be in the name.</string>
+    <string name="search_close">Close search</string>
 </resources>
