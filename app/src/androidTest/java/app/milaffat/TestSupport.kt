@@ -127,6 +127,19 @@ object TestSupport {
         }
     }
 
+    /** Väntar tills noden ligger still (listan har slutat ladda och flytta på sig). */
+    fun ComposeTestRule.waitStable(matcher: SemanticsMatcher, timeout: Long = 10_000) {
+        var last: androidx.compose.ui.geometry.Rect? = null
+        var still = 0
+        waitUntil(timeout) {
+            val b = onAllNodes(matcher).fetchSemanticsNodes().singleOrNull()?.boundsInRoot
+            if (b != null && b == last) still++ else still = 0
+            last = b
+            Thread.sleep(150)
+            still >= 3
+        }
+    }
+
     fun ComposeTestRule.waitGone(matcher: SemanticsMatcher, timeout: Long = 10_000) {
         waitUntil(timeout) { onAllNodes(matcher).fetchSemanticsNodes().isEmpty() }
     }

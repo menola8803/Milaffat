@@ -8,6 +8,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.milaffat.TestSupport.waitForText
+import app.milaffat.TestSupport.waitStable
 import app.milaffat.data.AppSettings
 import app.milaffat.data.RowHeight
 import app.milaffat.data.Settings
@@ -59,11 +60,20 @@ class DetailsUiTest {
         rule.onNodeWithTag("tree0").performScrollToNode(hasText("MilaffatDetaljer"))
         // Kompakt rad visar mappar och filer var för sig
         org.junit.Assert.assertTrue(rule.onAllNodes(hasContentDescription(counts(2, 1))).fetchSemanticsNodes().isNotEmpty())
+        // Listan laddar fortfarande när appen just startat: vänta tills raden ligger still innan den markeras
+        rule.waitStable(inTree("MilaffatDetaljer"))
         rule.onNode(inTree("MilaffatDetaljer")).performTouchInput { longClick() }
         rule.waitUntil(5_000) { rule.onAllNodes(hasContentDescription(s(R.string.action_clear_selection))).fetchSemanticsNodes().isNotEmpty() }
         openDetails()
         rule.waitUntil(10_000) { rule.onAllNodes(hasTestTag("details")).fetchSemanticsNodes().isNotEmpty() }
-        rule.waitForText(counts(2, 1))            // direkt i mappen
+        try {
+            // Rätt mapp är vald
+            rule.waitUntil(5_000) { rule.onAllNodes(hasText("MilaffatDetaljer") and hasAnyAncestor(hasTestTag("details"))).fetchSemanticsNodes().isNotEmpty() }
+            rule.waitForText(counts(2, 1))            // direkt i mappen
+        } catch (e: Throwable) {
+            TestSupport.shot(rule, "45x-detaljer-fel")
+            throw e
+        }
         rule.waitForText(counts(3, 5))            // totalt: Kvitton, 2025, Bilder · 5 filer
         rule.waitForText(s(R.string.details_per_folder), substring = true)
         rule.waitForText("Kvitton")
@@ -74,6 +84,7 @@ class DetailsUiTest {
         // Två markerade: mappen och en fil i en annan mapp på samma nivå
         rule.onNode(inTree("MilaffatDetaljer")).performClick()
         rule.waitForText("a.txt")
+        rule.waitStable(inTree("a.txt"))
         rule.onNode(inTree("a.txt")).performTouchInput { longClick() }
         rule.onNode(inTree("Kvitton")).performTouchInput { longClick() }
         openDetails()
