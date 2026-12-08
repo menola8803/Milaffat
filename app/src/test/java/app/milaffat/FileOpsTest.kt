@@ -152,7 +152,7 @@ class FileOpsTest {
         make(d, "Trade-2025.pdf"); make(d, "x/mytrade.xlsx"); make(d, "trade"); make(d, "tra-de.txt")
         assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx", "trade"), names("*trade*"))
         assertEquals(listOf("Trade-2025.pdf", "trade"), names("trade*"))
-        assertEquals(listOf("mytrade.xlsx", "trade"), names("*trade"))
+        assertEquals(listOf("trade"), names("*trade")) // måste sluta på trade
         assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx"), names("*trade*.*"))
         // Citattecken runt mönstret, även mobilens typografiska “ ”
         assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx", "trade"), names("\"*trade*\""))
