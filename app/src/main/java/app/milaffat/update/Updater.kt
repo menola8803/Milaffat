@@ -13,8 +13,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
+import okhttp3.Request
 
 data class Release(val version: String, val apkUrl: String, val notes: String)
 
@@ -58,7 +57,7 @@ object Updater {
                 errors.add(e.message ?: e.javaClass.simpleName)
             }
         }
-        throw java.io.IOException(errors.first())
+        throw java.io.IOException(errors.distinct().joinToString(" · "))
     }
 
     /**
@@ -66,19 +65,11 @@ object Updater {
      * /releases/latest → /releases/tag/vX, eller /releases/latest/download/Milaffat.apk → /releases/download/vX/Milaffat.apk.
      */
     internal fun latestFromWeb(url: String = WEB_LATEST): Release {
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            instanceFollowRedirects = false
-            connectTimeout = 10_000
-            readTimeout = 15_000
-            requestMethod = "HEAD"
-            setRequestProperty("User-Agent", "Milaffat")
-        }
-        try {
-            val loc = conn.getHeaderField("Location") ?: throw java.io.IOException("HTTP ${conn.responseCode}")
+        val req = Request.Builder().url(url).head().header("User-Agent", "Milaffat").build()
+        UpdateNet.noRedirect.newCall(req).execute().use { resp ->
+            val loc = resp.header("Location") ?: throw java.io.IOException("HTTP ${resp.code}")
             val tag = tagFromLocation(loc) ?: throw java.io.IOException("Okänd adress: $loc")
             return Release(tag.removePrefix("v"), "https://github.com/$REPO/releases/download/$tag/Milaffat.apk", "")
-        } finally {
-            conn.disconnect()
         }
     }
 
@@ -92,15 +83,12 @@ object Updater {
     }
 
     private fun latestFromApi(): Release {
-        val conn = (URL(apiUrl).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 10_000
-            readTimeout = 15_000
-            setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "Milaffat")
-        }
-        return try {
-            if (conn.responseCode != 200) throw java.io.IOException("HTTP ${conn.responseCode}")
-            val json = JSONObject(conn.inputStream.bufferedReader().readText())
+        val req = Request.Builder().url(apiUrl)
+            .header("Accept", "application/vnd.github+json")
+            .header("User-Agent", "Milaffat").build()
+        UpdateNet.client.newCall(req).execute().use { resp ->
+            if (resp.code != 200) throw java.io.IOException("HTTP ${resp.code}")
+            val json = JSONObject(resp.body!!.string())
             val assets = json.getJSONArray("assets")
             var url: String? = null
             for (i in 0 until assets.length()) {
@@ -113,36 +101,25 @@ object Updater {
                     if (a.getString("name").endsWith(".apk")) url = a.getString("browser_download_url")
                 }
             }
-            Release(
+            return Release(
                 version = json.getString("tag_name").removePrefix("v"),
                 apkUrl = url ?: throw java.io.IOException("Ingen APK i releasen"),
                 notes = json.optString("body", ""),
             )
-        } finally {
-            conn.disconnect()
         }
     }
 
     suspend fun download(context: Context, release: Release, onProgress: (Int) -> Unit): File = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "update").apply { mkdirs() }
         val out = File(dir, "Milaffat.apk")
-        var conn = URL(release.apkUrl).openConnection() as HttpURLConnection
-        conn.instanceFollowRedirects = true
-        conn.setRequestProperty("User-Agent", "Milaffat")
-        // Följ omdirigeringar manuellt (GitHub skickar vidare till en annan värd)
-        var hops = 0
-        while (conn.responseCode in 300..399 && hops < 5) {
-            val next = conn.getHeaderField("Location") ?: break
-            conn.disconnect()
-            conn = URL(next).openConnection() as HttpURLConnection
-            conn.setRequestProperty("User-Agent", "Milaffat")
-            hops++
-        }
-        try {
-            if (conn.responseCode != 200) throw java.io.IOException("HTTP ${conn.responseCode}")
-            val total = conn.contentLengthLong
+        // OkHttp följer GitHubs omdirigering till nedladdningsvärden själv
+        val req = Request.Builder().url(release.apkUrl).header("User-Agent", "Milaffat").build()
+        UpdateNet.client.newCall(req).execute().use { resp ->
+            if (resp.code != 200) throw java.io.IOException("HTTP ${resp.code}")
+            val body = resp.body ?: throw java.io.IOException("Tomt svar")
+            val total = body.contentLength()
             var done = 0L
-            conn.inputStream.use { input ->
+            body.byteStream().use { input ->
                 out.outputStream().use { output ->
                     val buf = ByteArray(128 * 1024)
                     while (true) {
@@ -155,10 +132,8 @@ object Updater {
                     }
                 }
             }
-            out
-        } finally {
-            conn.disconnect()
         }
+        out
     }
 
     fun canInstall(context: Context): Boolean =

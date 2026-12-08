@@ -103,6 +103,7 @@ dependencies {
     implementation(libs.sshj)
     implementation(libs.commons.net)
     implementation(libs.okhttp)
+    implementation(libs.okhttp.doh)
     implementation(libs.zip4j)
     implementation(libs.commons.compress)
     implementation(libs.xz)
