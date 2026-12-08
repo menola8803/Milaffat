@@ -172,25 +172,26 @@ object FileOps {
      * annars ska namnet innehålla varje ord (t.ex. "docx" eller "semester 2025").
      */
     fun nameMatcher(query: String): (String) -> Boolean {
+        // Citattecken (även mobilens “ ” och ‘ ’) håller ihop en fras med mellanslag: "min rapport"
         val q = query.trim().lowercase()
-        if (q.isEmpty()) return { false }
-        if ('*' in q || '?' in q) {
-            val rx = Regex(
-                q.split(Regex("\\s+")).joinToString("|") { part ->
-                    part.map { ch ->
-                        when (ch) {
-                            '*' -> ".*"
-                            '?' -> "."
-                            else -> Regex.escape(ch.toString())
-                        }
-                    }.joinToString("")
-                },
-                RegexOption.IGNORE_CASE,
-            )
-            return { name -> rx.matches(name) }
+            .replace('\u201C', '"').replace('\u201D', '"').replace('\u201E', '"')
+            .replace('\u2018', '\'').replace('\u2019', '\'')
+        val tokens = Regex("\"([^\"]*)\"?|'([^']*)'|(\\S+)").findAll(q)
+            .map { m -> m.groupValues[1].ifEmpty { m.groupValues[2] }.ifEmpty { m.groupValues[3] } }
+            .map { it.trim('"') }
+            .filter { it.isNotEmpty() }
+            .toList()
+        if (tokens.isEmpty()) return { false }
+        fun glob(t: String) = Regex(
+            t.map { ch -> when (ch) { '*' -> ".*"; '?' -> "."; else -> Regex.escape(ch.toString()) } }.joinToString(""),
+            RegexOption.IGNORE_CASE,
+        )
+        val patterns = tokens.filter { '*' in it || '?' in it }.map { glob(it) }
+        val words = tokens.filter { '*' !in it && '?' !in it }
+        return { name ->
+            val n = name.lowercase()
+            (patterns.isEmpty() || patterns.any { it.matches(name) }) && words.all { n.contains(it) }
         }
-        val words = q.split(Regex("\\s+"))
-        return { name -> val n = name.lowercase(); words.all { n.contains(it) } }
     }
 
     suspend fun search(root: File, query: String, showHidden: Boolean, limit: Int = 500): List<FsEntry> {

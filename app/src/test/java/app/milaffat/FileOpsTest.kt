@@ -146,7 +146,7 @@ class FileOpsTest {
         assertEquals(listOf("Rapport.DOCX", "brev.docx", "rapport1.pdf", "rapport12.pdf"), names("*.docx *.pdf"))
         // Specialtecken i namn tolkas som vanliga tecken
         make(d, "a+b (1).txt")
-        assertEquals(listOf("a+b (1).txt"), names("a+b (*).txt"))
+        assertEquals(listOf("a+b (1).txt"), names("\"a+b (*).txt\""))
         assertEquals(emptyList<String>(), names(""))
         // Stjärna på båda sidor: texten var som helst i namnet
         make(d, "Trade-2025.pdf"); make(d, "x/mytrade.xlsx"); make(d, "trade"); make(d, "tra-de.txt")
@@ -154,6 +154,17 @@ class FileOpsTest {
         assertEquals(listOf("Trade-2025.pdf", "trade"), names("trade*"))
         assertEquals(listOf("mytrade.xlsx", "trade"), names("*trade"))
         assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx"), names("*trade*.*"))
+        // Citattecken runt mönstret, även mobilens typografiska “ ”
+        assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx", "trade"), names("\"*trade*\""))
+        assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx", "trade"), names("“*trade*”"))
+        assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx", "trade"), names("'*trade*'"))
+        assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx", "trade"), names("\"*trade*"))
+        // Fras med mellanslag inom citattecken
+        make(d, "min rapport.docx"); make(d, "rapport min.docx")
+        assertEquals(listOf("min rapport.docx"), names("\"min rapport\""))
+        assertEquals(listOf("min rapport.docx", "rapport min.docx"), names("min rapport"))
+        // Mönster plus ord: Word-filer som innehåller "rapport"
+        assertEquals(listOf("Rapport.DOCX", "min rapport.docx", "rapport min.docx"), names("*.docx rapport"))
     }
 
     @Test fun searchEveryExtension() = runBlocking {

@@ -76,6 +76,10 @@ class SearchUiTest {
         rule.onNodeWithTag("search_field").performTextReplacement("*ktura*")
         rule.waitUntil(30_000) { has("faktura-sok.PDF") && !has("anteckning-sok.txt") }
 
+        // Med citattecken, som mobilens tangentbord skriver dem
+        rule.onNodeWithTag("search_field").performTextReplacement("“*ktura*”")
+        rule.waitUntil(30_000) { has("faktura-sok.PDF") && !has("anteckning-sok.txt") }
+
         // Vanlig text
         rule.onNodeWithTag("search_field").performTextReplacement("anteckning-sok")
         rule.waitUntil(30_000) { has("anteckning-sok.txt") && !has("rapport-sok.docx") }
