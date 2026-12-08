@@ -85,6 +85,8 @@ class MainActivity : AppCompatActivity() {
                 // Skärmen som visarna går tillbaka till
                 var tvPath by rememberSaveable { mutableStateOf<String?>(null) }
                 var returnTo by rememberSaveable { mutableStateOf(Screen.FILES) }
+                // Dubbletter kan öppnas från Lagring eller direkt från listan till höger
+                var dupReturn by rememberSaveable { mutableStateOf(Screen.STORAGE) }
                 val openViewer: (ViewerKind, String) -> Unit = { kind, path ->
                     viewerPath = path
                     screen = when (kind) {
@@ -146,7 +148,7 @@ class MainActivity : AppCompatActivity() {
                                 Screen.ABOUT, Screen.MANUAL -> Screen.SETTINGS
                                 Screen.IMAGE, Screen.PDF, Screen.VIDEO, Screen.DOCX -> returnTo
                                 Screen.SHARE, Screen.DIRECT -> Screen.TV
-                                Screen.DUPLICATES -> Screen.STORAGE
+                                Screen.DUPLICATES -> dupReturn
                                 else -> Screen.FILES
                             }
                         }
@@ -164,6 +166,7 @@ class MainActivity : AppCompatActivity() {
                                     onOpenNetwork = { screen = Screen.NETWORK },
                                     onOpenTv = { tvPath = it; screen = Screen.TV },
                                     onOpenStorage = { screen = Screen.STORAGE },
+                                    onOpenDuplicates = { dupReturn = Screen.FILES; screen = Screen.DUPLICATES },
                                     onOpenVault = { sel -> vaultVm.setPending(sel); screen = Screen.VAULT },
                                     onOpenBackup = { screen = Screen.BACKUP },
                                     onOpenViewer = { kind, path -> returnTo = Screen.FILES; openViewer(kind, path) },
@@ -200,7 +203,7 @@ class MainActivity : AppCompatActivity() {
                                 Screen.STORAGE -> app.milaffat.ui.storage.StorageScreen(
                                     storageVm,
                                     onBack = { screen = Screen.FILES },
-                                    onDuplicates = { screen = Screen.DUPLICATES },
+                                    onDuplicates = { dupReturn = Screen.STORAGE; screen = Screen.DUPLICATES },
                                     onShowFile = { p -> filesVm.reveal(filesVm.active.value, p); screen = Screen.FILES },
                                 )
                                 Screen.BACKUP -> app.milaffat.ui.backup.BackupScreen { screen = Screen.FILES }
@@ -217,7 +220,7 @@ class MainActivity : AppCompatActivity() {
                                         }
                                     },
                                 )
-                                Screen.DUPLICATES -> app.milaffat.ui.storage.DuplicatesScreen(storageVm) { screen = Screen.STORAGE }
+                                Screen.DUPLICATES -> app.milaffat.ui.storage.DuplicatesScreen(storageVm) { screen = dupReturn }
                                 Screen.SHARE -> ScreenShareScreen { screen = Screen.TV }
                                 Screen.DIRECT -> DirectTvScreen(onBack = { screen = Screen.TV }, onPickFile = { screen = Screen.FILES })
                                 Screen.VIDEO -> VideoPlayerScreen(viewerPath) { back() }

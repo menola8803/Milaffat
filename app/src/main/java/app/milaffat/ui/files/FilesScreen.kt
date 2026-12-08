@@ -87,6 +87,7 @@ fun FilesScreen(
     onOpenNetwork: () -> Unit = {},
     onOpenTv: (String?) -> Unit = {},
     onOpenStorage: () -> Unit = {},
+    onOpenDuplicates: () -> Unit = {},
     onOpenVault: (List<String>) -> Unit = {},
     onOpenBackup: () -> Unit = {},
 ) {
@@ -182,6 +183,7 @@ fun FilesScreen(
         wifi = onOpenWifi,
         network = onOpenNetwork,
         storage = onOpenStorage,
+        duplicates = onOpenDuplicates,
         backup = onOpenBackup,
         vault = { onOpenVault(activeSel.toList()); if (activeSel.isNotEmpty()) vm.clearSelection() },
         tv = { onOpenTv(vm.selectedEntries().firstOrNull { !it.isDir }?.path) },
@@ -516,6 +518,7 @@ private class ToolbarActions(
     val network: () -> Unit,
     val tv: () -> Unit,
     val storage: () -> Unit,
+    val duplicates: () -> Unit,
     val vault: () -> Unit,
     val backup: () -> Unit,
 )
@@ -533,6 +536,7 @@ private fun Toolbar(a: ToolbarActions, hasSelection: Boolean, showHidden: Boolea
     ) {
         ToolButton(Icons.Outlined.ArrowUpward, stringResource(R.string.action_up), onClick = a.up)
         ToolButton(Icons.Outlined.PieChart, stringResource(R.string.st_title), onClick = a.storage)
+        ToolButton(Icons.Outlined.FileCopy, stringResource(R.string.dup_title), onClick = a.duplicates)
         ToolButton(Icons.Outlined.Add, stringResource(R.string.action_new), onClick = a.new)
         ToolButton(Icons.Outlined.Edit, stringResource(R.string.action_rename), enabled = hasSelection, onClick = a.rename)
         ToolButton(Icons.Outlined.ContentCopy, stringResource(R.string.action_copy), enabled = hasSelection, onClick = a.copy)
