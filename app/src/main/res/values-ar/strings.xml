@@ -483,4 +483,6 @@
     <string name="details_per_folder">الملفات في كل مجلد فرعي</string>
     <string name="details_location">الموقع</string>
     <string name="details_items">المحدد</string>
+    <string name="search_everywhere">كل التخزين</string>
+    <string name="search_tip">تلميح: ‎*.docx يجد كل ملفات Word. يجب أن تكون كل الكلمات في الاسم.</string>
 </resources>

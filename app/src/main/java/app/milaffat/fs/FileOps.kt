@@ -166,15 +166,42 @@ object FileOps {
     fun sizeOf(f: File): Long =
         if (f.isDirectory) f.walkTopDown().filter { it.isFile }.sumOf { it.length() } else f.length()
 
-    suspend fun search(root: File, query: String, showHidden: Boolean, limit: Int = 500): List<FsEntry> {
+    /**
+     * Hur ett filnamn jämförs med sökningen, utan hänsyn till stora/små bokstäver:
+     * med * eller ? som jokertecken (t.ex. "*.docx", "rapport?.pdf") ska hela namnet passa;
+     * annars ska namnet innehålla varje ord (t.ex. "docx" eller "semester 2025").
+     */
+    fun nameMatcher(query: String): (String) -> Boolean {
         val q = query.trim().lowercase()
+        if (q.isEmpty()) return { false }
+        if ('*' in q || '?' in q) {
+            val rx = Regex(
+                q.split(Regex("\\s+")).joinToString("|") { part ->
+                    part.map { ch ->
+                        when (ch) {
+                            '*' -> ".*"
+                            '?' -> "."
+                            else -> Regex.escape(ch.toString())
+                        }
+                    }.joinToString("")
+                },
+                RegexOption.IGNORE_CASE,
+            )
+            return { name -> rx.matches(name) }
+        }
+        val words = q.split(Regex("\\s+"))
+        return { name -> val n = name.lowercase(); words.all { n.contains(it) } }
+    }
+
+    suspend fun search(root: File, query: String, showHidden: Boolean, limit: Int = 500): List<FsEntry> {
+        val match = nameMatcher(query)
         val out = ArrayList<FsEntry>()
         val walk = root.walkTopDown().onEnter { showHidden || !it.name.startsWith(".") || it == root }
         for (f in walk) {
             currentCoroutineContext().ensureActive()
             if (f == root) continue
             if (!showHidden && f.name.startsWith(".")) continue
-            if (f.name.lowercase().contains(q)) {
+            if (match(f.name)) {
                 out.add(toEntry(f))
                 if (out.size >= limit) break
             }

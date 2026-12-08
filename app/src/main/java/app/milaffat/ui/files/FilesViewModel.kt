@@ -554,8 +554,11 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
         return p.focus ?: _roots.value.firstOrNull()?.path
     }
 
-    fun runSearch(query: String) {
-        val base = searchBase() ?: return
+    /** Hela lagringen (första roten), för att söka överallt. */
+    fun storageRoot(): String? = _roots.value.firstOrNull()?.path
+
+    fun runSearch(query: String, where: String? = null) {
+        val base = where ?: searchBase() ?: return
         searchJob?.cancel()
         if (query.isBlank()) {
             _search.value = SearchState(query, base)

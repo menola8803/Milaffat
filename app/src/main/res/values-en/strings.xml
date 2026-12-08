@@ -475,4 +475,6 @@
     <string name="details_per_folder">Files per subfolder</string>
     <string name="details_location">Location</string>
     <string name="details_items">Selected</string>
+    <string name="search_everywhere">All storage</string>
+    <string name="search_tip">Tip: *.docx finds all Word files. Several words must all be in the name.</string>
 </resources>

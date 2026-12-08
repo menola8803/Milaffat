@@ -476,4 +476,6 @@
     <string name="details_per_folder">Filer per undermapp</string>
     <string name="details_location">Plats</string>
     <string name="details_items">Markerade</string>
+    <string name="search_everywhere">Hela lagringen</string>
+    <string name="search_tip">Tips: *.docx hittar alla Word-filer. Flera ord måste alla finnas i namnet.</string>
 </resources>

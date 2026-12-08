@@ -4,6 +4,9 @@ import android.app.Activity
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -618,10 +621,13 @@ private fun SearchPanel(vm: FilesViewModel, modifier: Modifier, onPick: (String)
     val ctx = LocalContext.current
     val s by vm.search.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(s.query) }
-    val base = remember { vm.searchBase() }
-    LaunchedEffect(query) {
+    val folder = remember { vm.searchBase() }
+    val storage = remember { vm.storageRoot() }
+    var everywhere by rememberSaveable { mutableStateOf(false) }
+    val base = if (everywhere) storage ?: folder else folder
+    LaunchedEffect(query, everywhere) {
         delay(300)
-        vm.runSearch(query)
+        vm.runSearch(query, base)
     }
     Column(modifier.fillMaxHeight().padding(horizontal = 12.dp)) {
         OutlinedTextField(
@@ -630,8 +636,23 @@ private fun SearchPanel(vm: FilesViewModel, modifier: Modifier, onPick: (String)
             singleLine = true,
             leadingIcon = { Icon(Icons.Outlined.Search, null, tint = c.gold) },
             placeholder = { Text(stringResource(R.string.search_hint, base?.let { File(it).name } ?: "")) },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("search_field"),
         )
+        // Var sökningen görs: mappen som är öppen eller hela lagringen
+        if (storage != null && folder != null && storage != folder) {
+            Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(false to File(folder).name, true to stringResource(R.string.search_everywhere)).forEach { (all, label) ->
+                    val sel = everywhere == all
+                    Box(
+                        Modifier.clip(RoundedCornerShape(16.dp)).background(if (sel) c.selection else c.background)
+                            .border(1.dp, if (sel) c.gold else c.line, RoundedCornerShape(16.dp))
+                            .clickable { everywhere = all }.padding(horizontal = 12.dp, vertical = 6.dp)
+                            .testTag(if (all) "search_all" else "search_here"),
+                    ) { Text(label, fontFamily = Inter, fontSize = 13.sp, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                }
+            }
+        }
+        Text(stringResource(R.string.search_tip), fontFamily = Inter, fontSize = 12.sp, color = c.textMuted, modifier = Modifier.padding(bottom = 6.dp))
         when {
             s.running -> Text(stringResource(R.string.searching), color = c.textMuted, fontFamily = Inter)
             s.results?.isEmpty() == true -> Text(stringResource(R.string.search_none), color = c.textMuted, fontFamily = Inter)

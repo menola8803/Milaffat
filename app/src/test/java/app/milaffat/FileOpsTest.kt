@@ -130,6 +130,26 @@ class FileOpsTest {
         assertEquals(listOf("Semester.jpg", "semester-2.mp4"), hits)
     }
 
+    @Test fun searchWithWildcards() = runBlocking {
+        val d = tmp.newFolder("jokrar")
+        make(d, "Rapport.DOCX"); make(d, "a/b/brev.docx"); make(d, "brev.docx.bak"); make(d, "docx-lista.txt")
+        make(d, "rapport1.pdf"); make(d, "rapport12.pdf")
+        fun names(q: String) = runBlocking { FileOps.search(d, q, showHidden = false).map { it.name }.sorted() }
+        assertEquals(listOf("Rapport.DOCX", "brev.docx"), names("*.docx"))
+        assertEquals(listOf("Rapport.DOCX", "brev.docx"), names("  *.DocX "))
+        assertEquals(listOf("rapport1.pdf"), names("rapport?.pdf"))
+        assertEquals(listOf("rapport1.pdf", "rapport12.pdf"), names("rapport*.pdf"))
+        // Utan jokertecken: namnet ska innehålla texten
+        assertEquals(listOf("Rapport.DOCX", "brev.docx", "brev.docx.bak", "docx-lista.txt"), names("docx"))
+        assertEquals(listOf("brev.docx", "brev.docx.bak"), names("brev docx"))
+        // Två mönster samtidigt
+        assertEquals(listOf("Rapport.DOCX", "brev.docx", "rapport1.pdf", "rapport12.pdf"), names("*.docx *.pdf"))
+        // Specialtecken i namn tolkas som vanliga tecken
+        make(d, "a+b (1).txt")
+        assertEquals(listOf("a+b (1).txt"), names("a+b (*).txt"))
+        assertEquals(emptyList<String>(), names(""))
+    }
+
     @Test fun zipRoundTrip() = runBlocking {
         val d = tmp.newFolder("z")
         val folder = File(d, "Bilder").apply { mkdir() }
