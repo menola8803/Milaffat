@@ -477,4 +477,10 @@
         <item>اضغط مطولاً على الشاشة الرئيسية واختر الأدوات لإضافة ملفات: المفضلة أو التخزين أو خادم الواي فاي.</item>
         <item>من الإعدادات، حول التطبيق، تبحث عن إصدارات جديدة. إذا لم يُسمح للتطبيق باستخدام الإنترنت يظهر ذلك مع زر سماح. فعّل عندها بيانات الجوال والواي فاي لملفات في إعدادات الهاتف.</item>
     </string-array>
+    <string name="details_selected">%1$d محدد</string>
+    <string name="details_direct">داخل المجلد مباشرة</string>
+    <string name="details_total">الإجمالي مع المجلدات الفرعية</string>
+    <string name="details_per_folder">الملفات في كل مجلد فرعي</string>
+    <string name="details_location">الموقع</string>
+    <string name="details_items">المحدد</string>
 </resources>

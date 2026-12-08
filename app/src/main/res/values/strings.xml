@@ -470,4 +470,10 @@
         <item>Håll inne på hemskärmen och välj Widgets för att lägga till Milaffat: favoriter, lagring eller WiFi-server.</item>
         <item>Under Inställningar, Om appen söker du efter nya versioner. Om appen inte får använda internet visas det med knappen Tillåt. Slå då på Mobildata och wifi för Milaffat i telefonens inställningar.</item>
     </string-array>
+    <string name="details_selected">%1$d markerade</string>
+    <string name="details_direct">Direkt i mappen</string>
+    <string name="details_total">Totalt, med undermappar</string>
+    <string name="details_per_folder">Filer per undermapp</string>
+    <string name="details_location">Plats</string>
+    <string name="details_items">Markerade</string>
 </resources>

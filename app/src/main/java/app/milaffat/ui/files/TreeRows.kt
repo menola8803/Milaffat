@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.automirrored.filled.ArrowRight
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
@@ -188,10 +192,7 @@ fun EntryRow(
                 e.name, fontFamily = Inter, fontSize = 14.sp, color = c.text, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
-            Text(
-                if (e.isDir) folderShort(e) else Format.size(ctx, e.size),
-                fontFamily = Inter, fontSize = 12.sp, color = c.textMuted, maxLines = 1,
-            )
+            if (e.isDir) FolderCounts(e) else Text(Format.size(ctx, e.size), fontFamily = Inter, fontSize = 12.sp, color = c.textMuted, maxLines = 1)
         } else {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -249,7 +250,27 @@ fun folderSummary(e: FsEntry): String {
     return if (parts.isEmpty()) stringResource(R.string.empty_folder) else parts.joinToString(" · ")
 }
 
-private fun folderShort(e: FsEntry): String = (e.folderCount + e.fileCount).toString()
+/** Kompakt rad: antal undermappar och filer, var för sig med en liten ikon. */
+@Composable
+private fun FolderCounts(e: FsEntry) {
+    val c = M.colors
+    val desc = folderSummary(e)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = desc }) {
+        if (e.folderCount == 0 && e.fileCount == 0) {
+            Text("0", fontFamily = Inter, fontSize = 12.sp, color = c.textMuted)
+            return@Row
+        }
+        if (e.folderCount > 0) {
+            Icon(Icons.Outlined.Folder, null, tint = c.textMuted, modifier = Modifier.size(12.dp))
+            Text(" ${e.folderCount}", fontFamily = Inter, fontSize = 12.sp, color = c.textMuted)
+        }
+        if (e.folderCount > 0 && e.fileCount > 0) Spacer(Modifier.width(8.dp))
+        if (e.fileCount > 0) {
+            Icon(Icons.Outlined.Description, null, tint = c.textMuted, modifier = Modifier.size(12.dp))
+            Text(" ${e.fileCount}", fontFamily = Inter, fontSize = 12.sp, color = c.textMuted)
+        }
+    }
+}
 
 @Composable
 fun BreadcrumbChip(label: String, last: Boolean, onClick: () -> Unit) {

@@ -9,6 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -136,22 +139,67 @@ fun SortDialog(settings: AppSettings, onDismiss: () -> Unit) {
 }
 
 @Composable
-fun DetailsDialog(entry: FsEntry, onDismiss: () -> Unit) {
+fun DetailsDialog(entries: List<FsEntry>, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
-    var size by remember { mutableStateOf<Long?>(if (entry.isDir) null else entry.size) }
-    LaunchedEffect(entry.path) {
-        if (entry.isDir) size = withContext(Dispatchers.IO) { FileOps.sizeOf(entry.file) }
+    val single = entries.singleOrNull()
+    var stats by remember { mutableStateOf<app.milaffat.fs.FolderStats?>(null) }
+    LaunchedEffect(entries.map { it.path }) {
+        stats = withContext(Dispatchers.IO) {
+            if (single != null && single.isDir) app.milaffat.fs.FolderStats.of(single.file)
+            else app.milaffat.fs.FolderStats.ofSelection(entries.map { it.file })
+        }
+    }
+    @Composable
+    fun counts(folders: Int, files: Int): String {
+        val parts = ArrayList<String>()
+        parts += if (folders == 1) stringResource(R.string.one_folder) else stringResource(R.string.folders_count, folders)
+        parts += if (files == 1) stringResource(R.string.one_file) else stringResource(R.string.files_count, files)
+        return parts.joinToString(" · ")
     }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = M.colors.card,
-        title = { DialogTitle(entry.name) },
+        modifier = Modifier.testTag("details"),
+        title = { DialogTitle(single?.name ?: stringResource(R.string.details_selected, entries.size)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                DetailLine(stringResource(R.string.details_path), entry.path)
-                DetailLine(stringResource(R.string.details_size), size?.let { Format.size(ctx, it) } ?: "…")
-                DetailLine(stringResource(R.string.details_modified), Format.fullDate(entry.modified))
-                if (entry.isDir) DetailLine(stringResource(R.string.details_contents), folderSummary(entry))
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val st = stats
+                if (single != null) {
+                    DetailLine(stringResource(R.string.details_path), single.path)
+                    DetailLine(stringResource(R.string.details_size), if (single.isDir) st?.let { Format.size(ctx, it.bytes) } ?: "…" else Format.size(ctx, single.size))
+                    DetailLine(stringResource(R.string.details_modified), Format.fullDate(single.modified))
+                    if (single.isDir) {
+                        DetailLine(stringResource(R.string.details_direct), st?.let { counts(it.directFolders, it.directFiles) } ?: "…", "details_direct")
+                        DetailLine(stringResource(R.string.details_total), st?.let { counts(it.folders, it.files) } ?: "…", "details_total")
+                        if (st != null && st.perFolder.isNotEmpty()) {
+                            Text(stringResource(R.string.details_per_folder).uppercase(), style = app.milaffat.ui.theme.LabelCaps, color = M.colors.gold)
+                            st.perFolder.take(30).forEach { (name, s) ->
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(name, color = M.colors.text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        (if (s.files == 1) stringResource(R.string.one_file) else stringResource(R.string.files_count, s.files)) + " · " + Format.size(ctx, s.bytes),
+                                        color = M.colors.textMuted, style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            }
+                            if (st.perFolder.size > 30) Text("+${st.perFolder.size - 30}", color = M.colors.textMuted)
+                        }
+                    }
+                } else {
+                    DetailLine(stringResource(R.string.details_size), st?.let { Format.size(ctx, it.bytes) } ?: "…")
+                    DetailLine(stringResource(R.string.details_total), st?.let { counts(it.folders, it.files) } ?: "…", "details_total")
+                    DetailLine(stringResource(R.string.details_location), entries.first().file.parent ?: "")
+                    Text(stringResource(R.string.details_items).uppercase(), style = app.milaffat.ui.theme.LabelCaps, color = M.colors.gold)
+                    entries.take(30).forEach { e ->
+                        Row(Modifier.fillMaxWidth()) {
+                            Text(e.name, color = M.colors.text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            Spacer(Modifier.width(8.dp))
+                            Text(if (e.isDir) folderSummary(e) else Format.size(ctx, e.size), color = M.colors.textMuted, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    if (entries.size > 30) Text("+${entries.size - 30}", color = M.colors.textMuted)
+                }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_ok)) } },
@@ -159,8 +207,8 @@ fun DetailsDialog(entry: FsEntry, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun DetailLine(label: String, value: String) {
-    Column {
+private fun DetailLine(label: String, value: String, tag: String = "") {
+    Column(if (tag.isNotEmpty()) Modifier.testTag(tag) else Modifier) {
         Text(label.uppercase(), style = app.milaffat.ui.theme.LabelCaps, color = M.colors.gold)
         Text(value, color = M.colors.text)
     }

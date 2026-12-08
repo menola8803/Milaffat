@@ -69,7 +69,7 @@ private sealed interface FileDialog {
     data object Delete : FileDialog
     data class Transfer(val move: Boolean, val target: String) : FileDialog
     data object Sort : FileDialog
-    data class Details(val entry: FsEntry) : FileDialog
+    data class Details(val entries: List<FsEntry>) : FileDialog
     data class Archive(val path: String) : FileDialog
     data class CreateArchive(val locked: Boolean = false) : FileDialog
 }
@@ -169,7 +169,7 @@ fun FilesScreen(
         lock = { if (requireSelection()) dialog = FileDialog.CreateArchive(locked = true) },
         selectAll = { vm.selectAll() },
         details = {
-            if (requireSelection()) vm.selectedEntries().firstOrNull()?.let { dialog = FileDialog.Details(it) }
+            if (requireSelection()) vm.selectedEntries().takeIf { it.isNotEmpty() }?.let { dialog = FileDialog.Details(it) }
         },
         toggleHidden = { Settings.update { it.copy(showHidden = !it.showHidden) } },
         sort = { dialog = FileDialog.Sort },
@@ -337,7 +337,7 @@ fun FilesScreen(
             ) { dialog = null; vm.transfer(d.move) }
         }
         FileDialog.Sort -> SortDialog(settings) { dialog = null }
-        is FileDialog.Details -> DetailsDialog(d.entry) { dialog = null }
+        is FileDialog.Details -> DetailsDialog(d.entries) { dialog = null }
         is FileDialog.Archive -> ArchiveDialog(
             name = File(d.path).name,
             onDismiss = { dialog = null },

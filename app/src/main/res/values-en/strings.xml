@@ -469,4 +469,10 @@
         <item>Press and hold the home screen and choose Widgets to add Milaffat: favorites, storage or Wi-Fi server.</item>
         <item>In Settings, About, you check for new versions. If the app may not use the internet, it says so with an Allow button. Then turn on mobile data and Wi-Fi for Milaffat in the phone\'s settings.</item>
     </string-array>
+    <string name="details_selected">%1$d selected</string>
+    <string name="details_direct">Directly in the folder</string>
+    <string name="details_total">Total, including subfolders</string>
+    <string name="details_per_folder">Files per subfolder</string>
+    <string name="details_location">Location</string>
+    <string name="details_items">Selected</string>
 </resources>
