@@ -11,7 +11,8 @@ enum class Proto(val label: String, val defaultPort: Int, val group: Group) {
     FTP("FTP", 21, Group.SERVER),
     FTPS("FTPS", 21, Group.SERVER),
     WEBDAV("WebDAV", 80, Group.CLOUD),
-    WEBDAVS("WebDAV (https)", 443, Group.CLOUD);
+    WEBDAVS("WebDAV (https)", 443, Group.CLOUD),
+    GDRIVE("Google Drive", 443, Group.CLOUD);
 
     enum class Group { LAN, SERVER, CLOUD }
 }
@@ -61,6 +62,7 @@ interface RemoteFs : AutoCloseable {
             Proto.SFTP -> SftpFs(conn, onHostKey)
             Proto.FTP, Proto.FTPS -> FtpFs(conn)
             Proto.WEBDAV, Proto.WEBDAVS -> WebDavFs(conn)
+            Proto.GDRIVE -> DriveFs(conn)
         }
     }
 }

@@ -418,4 +418,12 @@
     <string name="wg_favorites_desc">Snabbknappar till Kamera, Download, Dokument, server, Musik och Valv</string>
     <string name="wg_storage_desc">Visar hur mycket plats som är ledig</string>
     <string name="wg_wifi_desc">Starta och stoppa WiFi-servern</string>
+    <string name="settings_cloud">Moln</string>
+    <string name="settings_gdrive">Google Drive</string>
+    <string name="settings_gdrive_sub">Visa Google Drive under Nätverk</string>
+    <string name="drive_account">Google-konto (e-post)</string>
+    <string name="drive_sign_in">Logga in med Google</string>
+    <string name="drive_info">Google frågar om lov att visa och ändra dina filer i Drive. Inget lösenord sparas i appen.</string>
+    <string name="drive_signed_in">Inloggad</string>
+    <string name="drive_not_signed_in">Inloggningen avbröts</string>
 </resources>

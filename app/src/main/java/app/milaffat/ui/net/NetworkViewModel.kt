@@ -43,6 +43,11 @@ class NetworkViewModel(app: Application) : AndroidViewModel(app) {
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val messages: SharedFlow<String> = _messages
 
+    /** Google Drive vill att användaren godkänner i en ruta innan anslutningen öppnas. */
+    data class Consent(val intent: android.app.PendingIntent, val conn: RemoteConn)
+    private val _consent = MutableSharedFlow<Consent>(extraBufferCapacity = 1)
+    val consent: SharedFlow<Consent> = _consent
+
     private fun say(res: Int, vararg args: Any) { _messages.tryEmit(ctx.getString(res, *args)) }
 
     private fun reason(e: Throwable): String =
@@ -70,7 +75,8 @@ class NetworkViewModel(app: Application) : AndroidViewModel(app) {
                 _ui.value = RemoteUi(conn = c, path = "", entries = list)
             }.onFailure {
                 _ui.value = _ui.value.copy(connecting = null)
-                say(R.string.net_error, reason(it))
+                val need = generateSequence(it) { e -> e.cause }.filterIsInstance<app.milaffat.net.DriveAuth.ConsentNeeded>().firstOrNull()
+                if (need != null) _consent.tryEmit(Consent(need.intent, conn)) else say(R.string.net_error, reason(it))
             }
         }
     }

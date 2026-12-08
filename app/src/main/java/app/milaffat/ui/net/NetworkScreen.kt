@@ -1,6 +1,8 @@
 package app.milaffat.ui.net
 
 import androidx.activity.compose.BackHandler
+import kotlinx.coroutines.withContext
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -72,6 +74,18 @@ fun NetworkScreen(vm: NetworkViewModel, onBack: () -> Unit, onOpenFile: (String)
             scope.launch { snackbar.showSnackbar(m) }
         }
     }
+    var consentFor by remember { mutableStateOf<RemoteConn?>(null) }
+    val consentLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
+        val c = consentFor
+        consentFor = null
+        if (r.resultCode == android.app.Activity.RESULT_OK && c != null) vm.open(c)
+    }
+    LaunchedEffect(Unit) {
+        vm.consent.collect { cn ->
+            consentFor = cn.conn
+            consentLauncher.launch(IntentSenderRequest.Builder(cn.intent).build())
+        }
+    }
     BackHandler {
         when {
             ui.conn == null -> onBack()
@@ -101,7 +115,8 @@ private fun ConnectionList(vm: NetworkViewModel, ui: RemoteUi, onBack: () -> Uni
     var editing by remember { mutableStateOf<RemoteConn?>(null) }
     var adding by remember { mutableStateOf(false) }
 
-    val shown = conns.filter {
+    val driveOn = app.milaffat.data.Settings.state.collectAsStateWithLifecycle().value.googleDrive
+    val shown = conns.filter { driveOn || it.proto != Proto.GDRIVE }.filter {
         when (filter) {
             Filter.ALL -> true
             Filter.LAN -> it.proto.group == Proto.Group.LAN
@@ -274,8 +289,48 @@ private fun ConnDialog(
     var testing by remember { mutableStateOf(false) }
     val okText = stringResource(R.string.net_test_ok)
     val required = stringResource(R.string.net_required)
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val driveOn = app.milaffat.data.Settings.state.collectAsStateWithLifecycle().value.googleDrive
+    val signedIn = stringResource(R.string.drive_signed_in)
+    val signIn = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
+        val res = runCatching { com.google.android.gms.auth.api.identity.Identity.getAuthorizationClient(ctx).getAuthorizationResultFromIntent(r.data) }.getOrNull()
+        @Suppress("DEPRECATION")
+        val mail = res?.toGoogleSignInAccount()?.email
+        if (res?.accessToken != null) {
+            if (mail != null) host = mail
+            if (name.isBlank()) name = "Google Drive"
+            testState = signedIn
+        } else testState = ctx.getString(R.string.drive_not_signed_in)
+    }
+    fun googleSignIn() {
+        testing = true; testState = null
+        scope.launch {
+            val r = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    com.google.android.gms.tasks.Tasks.await(
+                        com.google.android.gms.auth.api.identity.Identity.getAuthorizationClient(ctx)
+                            .authorize(app.milaffat.net.DriveAuth.request(host.ifBlank { null })),
+                    )
+                }
+            }
+            testing = false
+            r.onSuccess { res ->
+                if (res.hasResolution()) signIn.launch(IntentSenderRequest.Builder(res.pendingIntent!!).build())
+                else {
+                    @Suppress("DEPRECATION")
+                    res.toGoogleSignInAccount()?.email?.let { host = it }
+                    if (name.isBlank()) name = "Google Drive"
+                    testState = signedIn
+                }
+            }.onFailure { testState = (it.message ?: it.javaClass.simpleName).take(160) }
+        }
+    }
 
     fun build(): RemoteConn? {
+        if (proto == Proto.GDRIVE) {
+            if (name.isBlank() || host.isBlank()) return null
+            return RemoteConn(id = initial?.id ?: ConnStore.newId(), name = name.trim(), proto = proto, host = host.trim(), user = host.trim())
+        }
         if (name.isBlank() || host.isBlank()) return null
         return RemoteConn(
             id = initial?.id ?: ConnStore.newId(),
@@ -302,7 +357,7 @@ private fun ConnDialog(
                         Text(stringResource(R.string.net_type) + ": " + proto.label, color = c.text)
                     }
                     DropdownMenu(expanded = typeMenu, onDismissRequest = { typeMenu = false }) {
-                        Proto.entries.forEach { p ->
+                        Proto.entries.filter { driveOn || it != Proto.GDRIVE || initial?.proto == Proto.GDRIVE }.forEach { p ->
                             DropdownMenuItem(text = { Text(p.label) }, onClick = {
                                 if (port == proto.defaultPort.toString()) port = p.defaultPort.toString()
                                 proto = p
@@ -312,6 +367,17 @@ private fun ConnDialog(
                     }
                 }
                 Field(name, { name = it }, stringResource(R.string.net_name), "f_name")
+                if (proto == Proto.GDRIVE) {
+                    Field(host, { host = it }, stringResource(R.string.drive_account), "f_account", KeyboardType.Email)
+                    Button(
+                        onClick = { googleSignIn() }, enabled = !testing,
+                        modifier = Modifier.fillMaxWidth().testTag("f_google"),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF14233A)),
+                    ) { Text(stringResource(R.string.drive_sign_in), color = Color.White) }
+                    Text(stringResource(R.string.drive_info), fontSize = 13.sp, color = c.textMuted)
+                    if (testing) CircularProgressIndicator(Modifier.size(18.dp), color = c.gold, strokeWidth = 2.dp)
+                    testState?.let { Text(it, fontSize = 13.sp, color = if (it == signedIn) Color(0xFF2E9E5B) else MaterialTheme.colorScheme.error, modifier = Modifier.testTag("f_test_result")) }
+                } else {
                 Field(host, { host = it }, stringResource(R.string.net_host), "f_host", KeyboardType.Uri)
                 Field(port, { port = it.filter(Char::isDigit).take(5) }, stringResource(R.string.net_port), "f_port", KeyboardType.Number)
                 Field(
@@ -342,6 +408,7 @@ private fun ConnDialog(
                             modifier = Modifier.padding(start = 6.dp).testTag("f_test_result"),
                         )
                     }
+                }
                 }
                 if (initial != null) {
                     TextButton(onClick = { onDelete(initial) }) {

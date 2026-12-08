@@ -29,6 +29,8 @@ data class AppSettings(
     val wifiReadOnly: Boolean = false,
     val autoUpdate: Boolean = true,
     val lastUpdateCheck: Long = 0L,
+    /** Google Drive under Nätverk. Av från början. */
+    val googleDrive: Boolean = false,
 )
 
 /** Enkla inställningar som sparas i SharedPreferences och exponeras som StateFlow. */
@@ -56,6 +58,7 @@ object Settings {
             wifiPort = sp.getInt("wifiPort", d.wifiPort),
             wifiReadOnly = sp.getBoolean("wifiReadOnly", d.wifiReadOnly),
             autoUpdate = sp.getBoolean("autoUpdate", d.autoUpdate),
+            googleDrive = sp.getBoolean("googleDrive", d.googleDrive),
             lastUpdateCheck = sp.getLong("lastUpdateCheck", 0L),
         )
         applyNightMode(_state.value.themeMode)
@@ -81,6 +84,7 @@ object Settings {
             .putInt("wifiPort", s.wifiPort)
             .putBoolean("wifiReadOnly", s.wifiReadOnly)
             .putBoolean("autoUpdate", s.autoUpdate)
+            .putBoolean("googleDrive", s.googleDrive)
             .putLong("lastUpdateCheck", s.lastUpdateCheck)
             .apply()
         if (old.themeMode != s.themeMode) applyNightMode(s.themeMode)

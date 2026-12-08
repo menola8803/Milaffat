@@ -105,6 +105,12 @@ fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit) {
                 ) { v -> Settings.update { it.copy(rowHeight = v) } }
             }
 
+            SettingsCard(stringResource(R.string.settings_cloud)) {
+                SwitchRow(
+                    stringResource(R.string.settings_gdrive), stringResource(R.string.settings_gdrive_sub), checked = s.googleDrive,
+                ) { v -> Settings.update { it.copy(googleDrive = v) } }
+            }
+
             SettingsCard(stringResource(R.string.settings_sorting)) {
                 DropdownRow(
                     stringResource(R.string.sort_by),

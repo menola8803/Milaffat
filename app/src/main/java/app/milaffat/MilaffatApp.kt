@@ -9,6 +9,7 @@ class MilaffatApp : Application() {
         super.onCreate()
         Settings.init(this)
         app.milaffat.net.ConnStore.init(this)
+        app.milaffat.net.DriveAuth.init(this)
         app.milaffat.backup.BackupStore.init(this)
         // Widgetarna visar WiFi-serverns läge och första servern
         val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)

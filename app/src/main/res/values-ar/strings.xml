@@ -425,4 +425,12 @@
     <string name="wg_favorites_desc">اختصارات إلى الكاميرا والتنزيلات والمستندات والخادم والموسيقى والخزنة</string>
     <string name="wg_storage_desc">تعرض المساحة المتاحة</string>
     <string name="wg_wifi_desc">تشغيل وإيقاف خادم WiFi</string>
+    <string name="settings_cloud">السحابة</string>
+    <string name="settings_gdrive">Google Drive</string>
+    <string name="settings_gdrive_sub">إظهار Google Drive ضمن الشبكة</string>
+    <string name="drive_account">حساب Google (البريد)</string>
+    <string name="drive_sign_in">تسجيل الدخول عبر Google</string>
+    <string name="drive_info">ستطلب Google الإذن لعرض ملفاتك في Drive وتعديلها. لا تُحفظ أي كلمة مرور في التطبيق.</string>
+    <string name="drive_signed_in">تم تسجيل الدخول</string>
+    <string name="drive_not_signed_in">أُلغي تسجيل الدخول</string>
 </resources>

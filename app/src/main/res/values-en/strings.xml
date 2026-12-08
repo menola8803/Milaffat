@@ -417,4 +417,12 @@
     <string name="wg_favorites_desc">Shortcuts to Camera, Download, Documents, server, Music and Vault</string>
     <string name="wg_storage_desc">Shows how much space is free</string>
     <string name="wg_wifi_desc">Start and stop the WiFi server</string>
+    <string name="settings_cloud">Cloud</string>
+    <string name="settings_gdrive">Google Drive</string>
+    <string name="settings_gdrive_sub">Show Google Drive under Network</string>
+    <string name="drive_account">Google account (email)</string>
+    <string name="drive_sign_in">Sign in with Google</string>
+    <string name="drive_info">Google asks for permission to see and change your files in Drive. No password is stored in the app.</string>
+    <string name="drive_signed_in">Signed in</string>
+    <string name="drive_not_signed_in">Sign-in was cancelled</string>
 </resources>
