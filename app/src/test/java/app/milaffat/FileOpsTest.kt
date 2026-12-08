@@ -148,6 +148,12 @@ class FileOpsTest {
         make(d, "a+b (1).txt")
         assertEquals(listOf("a+b (1).txt"), names("a+b (*).txt"))
         assertEquals(emptyList<String>(), names(""))
+        // Stjärna på båda sidor: texten var som helst i namnet
+        make(d, "Trade-2025.pdf"); make(d, "x/mytrade.xlsx"); make(d, "trade"); make(d, "tra-de.txt")
+        assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx", "trade"), names("*trade*"))
+        assertEquals(listOf("Trade-2025.pdf", "trade"), names("trade*"))
+        assertEquals(listOf("mytrade.xlsx", "trade"), names("*trade"))
+        assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx"), names("*trade*.*"))
     }
 
     @Test fun searchEveryExtension() = runBlocking {
