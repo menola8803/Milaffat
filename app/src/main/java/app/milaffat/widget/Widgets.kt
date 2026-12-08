@@ -83,7 +83,7 @@ object Widgets {
         v.setImageViewResource(R.id.wg_toggle, if (st.running) R.drawable.wg_toggle_on else R.drawable.wg_toggle_off)
         v.setTextViewText(
             R.id.wg_addr,
-            if (st.running) (st.url ?: "").removePrefix("http://") + " · PIN " + st.pin else ctx.getString(R.string.wg_wifi_off),
+            if (st.running) (st.url ?: "").removePrefix("http://") + "\nPIN " + st.pin else ctx.getString(R.string.wg_wifi_off),
         )
         val toggle = Intent(ctx, WifiServerService::class.java)
             .setAction(if (st.running) WifiServerService.ACTION_STOP else WifiServerService.ACTION_START)

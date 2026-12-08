@@ -9,5 +9,5 @@
     </LinearLayout>
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/wifi_server"
         android:fontFamily="serif" android:textColor="#F4EFE6" android:textSize="22sp" android:maxLines="1" />
-    <TextView android:id="@+id/wg_addr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#C9CED6" android:textSize="14sp" android:maxLines="1" />
+    <TextView android:id="@+id/wg_addr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#C9CED6" android:textSize="14sp" android:maxLines="2" />
 </LinearLayout>

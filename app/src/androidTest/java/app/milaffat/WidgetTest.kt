@@ -65,7 +65,7 @@ class WidgetTest {
     @Test fun widgetsInflateAndShowState() {
         TestSupport.grantPermissions()
         val d = ctx.resources.displayMetrics.density
-        val fav = render(Widgets.favorites(ctx), (360 * d).toInt(), (210 * d).toInt(), "80-widget-favoriter")
+        val fav = render(Widgets.favorites(ctx), (340 * d).toInt(), (180 * d).toInt(), "80-widget-favoriter")
         val t = texts(fav)
         assertTrue(t.toString(), t.contains(ctx.getString(R.string.vault_title)) && t.contains(ctx.getString(R.string.bk_src_camera)))
 
