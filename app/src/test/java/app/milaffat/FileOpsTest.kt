@@ -150,6 +150,26 @@ class FileOpsTest {
         assertEquals(emptyList<String>(), names(""))
     }
 
+    @Test fun searchEveryExtension() = runBlocking {
+        val d = tmp.newFolder("andelser")
+        val exts = listOf("pdf", "docx", "doc", "xlsx", "xls", "pptx", "odt", "txt", "csv", "jpg", "jpeg", "png", "heic", "gif",
+            "webp", "mp4", "mkv", "mov", "mp3", "m4a", "wav", "flac", "zip", "7z", "rar", "apk", "html", "json", "epub")
+        exts.forEachIndexed { i, e ->
+            make(d, "fil$i.$e")                  // direkt i mappen
+            make(d, "under/djupt/Stor$i.${e.uppercase()}") // djupt ner, versaler
+        }
+        for (e in exts) {
+            val star = FileOps.search(d, "*.$e", showHidden = false).map { it.name.lowercase() }
+            // Exakt de två filerna med just den ändelsen, inget annat (t.ex. inte .doc för *.docx eller tvärtom)
+            assertEquals("*.$e", 2, star.size)
+            assertTrue("*.$e", star.all { it.endsWith(".$e") })
+            val plain = FileOps.search(d, e, showHidden = false).map { it.name.lowercase() }
+            assertTrue("$e", plain.count { it.endsWith(".$e") } == 2)
+            val dot = FileOps.search(d, ".$e", showHidden = false).map { it.name.lowercase() }
+            assertTrue(".$e", dot.count { it.endsWith(".$e") } == 2)
+        }
+    }
+
     @Test fun zipRoundTrip() = runBlocking {
         val d = tmp.newFolder("z")
         val folder = File(d, "Bilder").apply { mkdir() }

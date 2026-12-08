@@ -34,6 +34,7 @@ class SearchUiTest {
         File(dir, "Jobb/2025").mkdirs()
         File(dir, "Jobb/2025/rapport-sok.docx").writeText("x")
         File(dir, "anteckning-sok.txt").writeText("x")
+        File(dir, "Jobb/faktura-sok.PDF").writeText("x")
         other.mkdirs()
         File(other, "langt-bort-sok.docx").writeText("x")
         Settings.update { AppSettings(rememberLocation = false, backTwice = false) }
@@ -66,6 +67,10 @@ class SearchUiTest {
         rule.onNodeWithTag("search_all").performClick()
         rule.waitUntil(30_000) { has("langt-bort-sok.docx") && has("rapport-sok.docx") }
         TestSupport.shot(rule, "11c-sok-hela-lagringen")
+
+        // PDF med versaler i ändelsen
+        rule.onNodeWithTag("search_field").performTextReplacement("*.pdf")
+        rule.waitUntil(30_000) { has("faktura-sok.PDF") && !has("rapport-sok.docx") }
 
         // Vanlig text
         rule.onNodeWithTag("search_field").performTextReplacement("anteckning-sok")
