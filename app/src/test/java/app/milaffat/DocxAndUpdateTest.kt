@@ -31,6 +31,8 @@ class DocxAndUpdateTest {
 
     @Test fun versionCompare() {
         assertTrue(Updater.compareVersions("1.0.10", "1.0.9") > 0)
+        assertEquals("v1.0.46", Updater.tagFromLocation("https://github.com/menola8803/Milaffat/releases/tag/v1.0.46"))
+        assertEquals(null, Updater.tagFromLocation("https://github.com/menola8803/Milaffat/releases"))
         assertTrue(Updater.compareVersions("v1.1", "1.0.99") > 0)
         assertEquals(0, Updater.compareVersions("1.0.9", "v1.0.9"))
         assertTrue(Updater.compareVersions("1.0.9", "1.0.12") < 0)

@@ -38,15 +38,54 @@ object Updater {
 
     fun isNewer(remote: String, installed: String = BuildConfig.VERSION_NAME) = compareVersions(remote, installed) > 0
 
-    /** Läser senaste releasen. Kastar ett fel om nätet inte fungerar. */
+    private const val WEB_LATEST = "https://github.com/$REPO/releases/latest"
+
+    /**
+     * Läser senaste releasen. Först via GitHubs API; om det inte går (t.ex. när mobiloperatören
+     * delar IP-adress med många och API:ets gräns på 60 frågor i timmen är nådd) via vanliga
+     * webbsidan, som skickar vidare till den senaste versionens sida.
+     */
     suspend fun latest(): Release = withContext(Dispatchers.IO) {
+        try {
+            latestFromApi()
+        } catch (e: Exception) {
+            try {
+                latestFromWeb()
+            } catch (e2: Exception) {
+                throw java.io.IOException(e.message ?: e2.message, e2)
+            }
+        }
+    }
+
+    /** Läser versionen ur omdirigeringen /releases/latest → /releases/tag/vX. */
+    internal fun latestFromWeb(): Release {
+        val conn = (URL(WEB_LATEST).openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = false
+            connectTimeout = 10_000
+            readTimeout = 15_000
+            requestMethod = "HEAD"
+            setRequestProperty("User-Agent", "Milaffat")
+        }
+        try {
+            val loc = conn.getHeaderField("Location") ?: throw java.io.IOException("HTTP ${conn.responseCode}")
+            val tag = tagFromLocation(loc) ?: throw java.io.IOException("Okänd adress: $loc")
+            return Release(tag.removePrefix("v"), "https://github.com/$REPO/releases/download/$tag/Milaffat.apk", "")
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    fun tagFromLocation(loc: String): String? =
+        loc.substringAfter("/releases/tag/", "").substringBefore('?').substringBefore('/').ifEmpty { null }
+
+    private fun latestFromApi(): Release {
         val conn = (URL(API).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
             readTimeout = 15_000
             setRequestProperty("Accept", "application/vnd.github+json")
             setRequestProperty("User-Agent", "Milaffat")
         }
-        try {
+        return try {
             if (conn.responseCode != 200) throw java.io.IOException("HTTP ${conn.responseCode}")
             val json = JSONObject(conn.inputStream.bufferedReader().readText())
             val assets = json.getJSONArray("assets")

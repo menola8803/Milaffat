@@ -15,6 +15,8 @@ data class UpdateUi(
     val upToDate: Boolean = false,
     val progress: Int? = null,
     val error: Boolean = false,
+    /** Varför det inte gick, t.ex. "HTTP 403" eller "ingen anslutning". */
+    val reason: String? = null,
     val needPermission: Boolean = false,
 )
 
@@ -30,7 +32,7 @@ object UpdateCenter {
             Settings.update { it.copy(lastUpdateCheck = System.currentTimeMillis()) }
             if (Updater.isNewer(r.version)) UpdateUi(available = r) else UpdateUi(upToDate = true)
         } catch (e: Exception) {
-            UpdateUi(error = true)
+            UpdateUi(error = true, reason = reasonOf(e))
         }
     }
 
@@ -55,9 +57,15 @@ object UpdateCenter {
             _state.update { it.copy(progress = null) }
             Updater.install(context, apk)
         } catch (e: Exception) {
-            _state.update { it.copy(progress = null, error = true) }
+            _state.update { it.copy(progress = null, error = true, reason = reasonOf(e)) }
         }
     }
+
+    private fun reasonOf(e: Exception): String = when (e) {
+        is java.net.UnknownHostException -> "ingen anslutning"
+        is java.net.SocketTimeoutException -> "svarar inte"
+        else -> e.message ?: e.javaClass.simpleName
+    }.take(60)
 
     fun dismiss() {
         _state.update { it.copy(available = null) }
