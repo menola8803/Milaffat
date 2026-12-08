@@ -414,4 +414,15 @@
     <string name="bk_err_target">اختر وجهة النسخ</string>
     <string name="bk_err_inside">لا يمكن أن تكون الوجهة داخل المجلد المنسوخ</string>
     <string name="bk_no_conn">الاتصال لم يعد موجودًا</string>
+    <string name="wg_favorites">المفضلة</string>
+    <string name="wg_storage_caps">التخزين</string>
+    <string name="wg_free">%1$s متاح</string>
+    <string name="wg_of">من %1$s</string>
+    <string name="wg_wifi_off">متوقف · اضغط للتشغيل</string>
+    <string name="wg_favorites_name">مفضلة ملفات</string>
+    <string name="wg_storage_name">تخزين ملفات</string>
+    <string name="wg_wifi_name">خادم WiFi ملفات</string>
+    <string name="wg_favorites_desc">اختصارات إلى الكاميرا والتنزيلات والمستندات والخادم والموسيقى والخزنة</string>
+    <string name="wg_storage_desc">تعرض المساحة المتاحة</string>
+    <string name="wg_wifi_desc">تشغيل وإيقاف خادم WiFi</string>
 </resources>

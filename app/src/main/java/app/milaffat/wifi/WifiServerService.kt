@@ -66,7 +66,8 @@ class WifiServerService : Service() {
 
     companion object {
         private const val CHANNEL = "wifi"
-        private const val ACTION_STOP = "app.milaffat.STOP_WIFI"
+        const val ACTION_STOP = "app.milaffat.STOP_WIFI"
+        const val ACTION_START = "app.milaffat.START_WIFI"
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, Intent(context, WifiServerService::class.java))

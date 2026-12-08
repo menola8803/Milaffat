@@ -134,7 +134,7 @@ private fun UpdateRow() {
         st.progress != null -> stringResource(R.string.update_downloading, st.progress!!)
         st.needPermission -> stringResource(R.string.update_allow)
         st.available != null -> stringResource(R.string.update_available, st.available!!.version)
-        st.error -> stringResource(R.string.update_failed)
+        st.error -> stringResource(R.string.update_failed) + (st.reason?.let { " ($it)" } ?: "")
         st.upToDate -> stringResource(R.string.update_latest)
         else -> stringResource(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
     }

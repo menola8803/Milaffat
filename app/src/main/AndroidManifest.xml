@@ -101,5 +101,17 @@
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
             android:value="app.milaffat.tv.CastOptionsProvider" />
+        <receiver android:name=".widget.FavoritesWidget" android:exported="false" android:label="@string/wg_favorites_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_favorites_info" />
+        </receiver>
+        <receiver android:name=".widget.StorageWidget" android:exported="false" android:label="@string/wg_storage_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_storage_info" />
+        </receiver>
+        <receiver android:name=".widget.WifiWidget" android:exported="false" android:label="@string/wg_wifi_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_wifi_info" />
+        </receiver>
     </application>
 </manifest>
