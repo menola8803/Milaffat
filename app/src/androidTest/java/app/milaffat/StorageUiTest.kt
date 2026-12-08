@@ -114,4 +114,38 @@ class StorageUiTest {
             scenario.close()
         }
     }
+
+    /** Dubbletter i en vald mapp: markera mappen, tryck Dubbletter. Byt sedan till hela lagringen. */
+    @Test fun duplicatesInChosenFolder() {
+        val elsewhere = File(Environment.getExternalStorageDirectory(), "MilaffatDupAnnan").apply { deleteRecursively(); mkdirs() }
+        val bytes = ByteArray(4096) { (it * 7).toByte() }
+        File(elsewhere, "a.bin").writeBytes(bytes)
+        File(elsewhere, "b.bin").writeBytes(bytes)
+        Settings.update { AppSettings(rememberLocation = false, backTwice = false) }
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
+        try {
+            rule.waitForText(s(R.string.active_panel), timeout = 15_000)
+            rule.onNodeWithTag("tree0").performScrollToNode(hasText("MilaffatDup"))
+            rule.onNode(hasText("MilaffatDup") and hasAnyAncestor(hasTestTag("tree0"))).performTouchInput { longClick() }
+            rule.waitUntil(5_000) { rule.onAllNodes(hasContentDescription(s(R.string.action_clear_selection))).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNode(hasText(s(R.string.dup_title)) and hasAnyAncestor(hasTestTag("toolbar"))).performScrollTo().performClick()
+
+            val copy = File(dir, "kopia/foto.png").absolutePath
+            val other = File(elsewhere, "b.bin").absolutePath
+            val otherA = File(elsewhere, "a.bin").absolutePath
+            fun row(p: String) = rule.onAllNodes(hasTestTag("dup_row_$p")).fetchSemanticsNodes().isNotEmpty()
+            rule.waitUntil(30_000) { row(copy) || row(File(dir, "foto.png").absolutePath) }
+            rule.onNodeWithTag("dup_folder").assertExists()
+            org.junit.Assert.assertFalse("filer utanför mappen ska inte visas", row(other) || row(otherA))
+            TestSupport.shot(rule, "44-dubbletter-i-mapp")
+
+            rule.onNodeWithTag("dup_all").performClick()
+            // Listan kan vara lång: skrolla fram raden
+            fun found(p: String) = runCatching { rule.onNodeWithTag("dup_list").performScrollToNode(hasTestTag("dup_row_$p")); true }.getOrDefault(false)
+            rule.waitUntil(60_000) { found(other) || found(otherA) }
+        } finally {
+            scenario.close()
+            elsewhere.deleteRecursively()
+        }
+    }
 }

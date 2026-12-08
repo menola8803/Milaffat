@@ -467,7 +467,7 @@
         <item>Med WiFi-server kommer du åt telefonens filer från en dator på samma wifi. Starta servern och skriv adressen och PIN-koden i datorns webbläsare.</item>
         <item>Under Nätverk lägger du till delade mappar (SMB, SFTP, FTP, WebDAV). Google Drive slås på under Inställningar, Moln, och läggs sedan till under Nätverk.</item>
         <item>Under TV spelar du upp bilder, film och musik på en Chromecast eller smart-TV på samma wifi. Där kan du också dela telefonens skärm.</item>
-        <item>Lagring visar vad som tar plats. Dubbletter finns direkt i listan till höger, och under Lagring, Granska och rensa. Välj om du jämför innehåll, namn, storlek eller liknande bilder. Appen markerar kopiorna och behåller originalet. Tryck på Radera för att ta bort dem.</item>
+        <item>Lagring visar vad som tar plats. Dubbletter finns direkt i listan till höger, och under Lagring, Granska och rensa. Välj om du jämför innehåll, namn, storlek eller liknande bilder. Appen markerar kopiorna och behåller originalet. Tryck på Radera för att ta bort dem. För att söka i en viss mapp: öppna eller markera mappen och tryck på Dubbletter. Högst upp väljer du mappen eller hela lagringen.</item>
         <item>Under Backup skapar du jobb som kopierar mappar till en annan mapp eller en nätverksserver, en gång eller enligt schema.</item>
         <item>Håll inne på hemskärmen och välj Widgets för att lägga till Milaffat: favoriter, lagring eller WiFi-server.</item>
         <item>Under Inställningar, Om appen söker du efter nya versioner. Om appen inte får använda internet visas det med knappen Tillåt. Slå då på Mobildata och wifi för Milaffat i telefonens inställningar.</item>
@@ -481,4 +481,6 @@
     <string name="search_everywhere">Hela lagringen</string>
     <string name="search_tip">Tips: *.docx hittar alla Word-filer. Flera ord måste alla finnas i namnet.</string>
     <string name="search_close">Stäng sökningen</string>
+    <string name="dup_where">Sök i</string>
+    <string name="dup_folder_tip">Vill du söka i en viss mapp? Öppna eller markera mappen och tryck på Dubbletter i listan till höger.</string>
 </resources>

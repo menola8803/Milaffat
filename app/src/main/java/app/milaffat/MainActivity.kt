@@ -166,7 +166,7 @@ class MainActivity : AppCompatActivity() {
                                     onOpenNetwork = { screen = Screen.NETWORK },
                                     onOpenTv = { tvPath = it; screen = Screen.TV },
                                     onOpenStorage = { screen = Screen.STORAGE },
-                                    onOpenDuplicates = { dupReturn = Screen.FILES; screen = Screen.DUPLICATES },
+                                    onOpenDuplicates = { folder -> storageVm.openFor(folder); dupReturn = Screen.FILES; screen = Screen.DUPLICATES },
                                     onOpenVault = { sel -> vaultVm.setPending(sel); screen = Screen.VAULT },
                                     onOpenBackup = { screen = Screen.BACKUP },
                                     onOpenViewer = { kind, path -> returnTo = Screen.FILES; openViewer(kind, path) },
@@ -203,7 +203,7 @@ class MainActivity : AppCompatActivity() {
                                 Screen.STORAGE -> app.milaffat.ui.storage.StorageScreen(
                                     storageVm,
                                     onBack = { screen = Screen.FILES },
-                                    onDuplicates = { dupReturn = Screen.STORAGE; screen = Screen.DUPLICATES },
+                                    onDuplicates = { storageVm.openFor(null); dupReturn = Screen.STORAGE; screen = Screen.DUPLICATES },
                                     onShowFile = { p -> filesVm.reveal(filesVm.active.value, p); screen = Screen.FILES },
                                 )
                                 Screen.BACKUP -> app.milaffat.ui.backup.BackupScreen { screen = Screen.FILES }

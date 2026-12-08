@@ -215,6 +215,31 @@ fun DuplicatesScreen(vm: StorageViewModel, onBack: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(14.dp))
+                // Var det söks: hela lagringen eller mappen som var öppen
+                SectionLabel(stringResource(R.string.dup_where), Modifier.padding(horizontal = 20.dp))
+                Row(
+                    Modifier.padding(horizontal = 16.dp, vertical = 10.dp).horizontalScrollSafe(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val choices = listOfNotNull(null to stringResource(R.string.search_everywhere), st.suggested?.let { it to java.io.File(it).name })
+                    choices.forEach { (path, label) ->
+                        val sel = st.folder == path
+                        Box(
+                            Modifier.clip(RoundedCornerShape(4.dp)).background(if (sel) c.surface else c.background)
+                                .border(1.dp, c.line, RoundedCornerShape(4.dp))
+                                .drawBehind { if (sel) drawRect(c.gold, size = size.copy(height = 3.dp.toPx())) }
+                                .clickable { vm.setFolder(path) }.padding(horizontal = 14.dp, vertical = 10.dp)
+                                .testTag(if (path == null) "dup_all" else "dup_folder"),
+                        ) { Text(label, fontFamily = Inter, fontSize = 14.sp, color = c.text, maxLines = 1) }
+                    }
+                }
+                if (st.suggested == null) {
+                    Text(
+                        stringResource(R.string.dup_folder_tip), fontFamily = Inter, fontSize = 13.sp, color = c.textMuted,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
                 SectionLabel(stringResource(R.string.dup_compare), Modifier.padding(horizontal = 20.dp))
                 Row(
                     Modifier.padding(horizontal = 16.dp, vertical = 10.dp).horizontalScrollSafe(),

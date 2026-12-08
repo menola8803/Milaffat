@@ -466,7 +466,7 @@
         <item>The Wi-Fi server lets a computer on the same Wi-Fi reach the phone\'s files. Start the server and type the address and PIN in the computer\'s browser.</item>
         <item>Under Network you add shared folders (SMB, SFTP, FTP, WebDAV). Turn on Google Drive in Settings, Cloud, then add it under Network.</item>
         <item>Under TV you play photos, videos and music on a Chromecast or smart TV on the same Wi-Fi. You can also share the phone\'s screen there.</item>
-        <item>Storage shows what takes up space. Duplicates is right in the list on the right, and under Storage, Review and clean. Choose to compare content, name, size or similar photos. The app selects the copies and keeps the original. Tap Delete to remove them.</item>
+        <item>Storage shows what takes up space. Duplicates is right in the list on the right, and under Storage, Review and clean. Choose to compare content, name, size or similar photos. The app selects the copies and keeps the original. Tap Delete to remove them. To search one folder: open or select it and tap Duplicates. At the top you choose that folder or all storage.</item>
         <item>Under Backup you create jobs that copy folders to another folder or a network server, once or on a schedule.</item>
         <item>Press and hold the home screen and choose Widgets to add Milaffat: favorites, storage or Wi-Fi server.</item>
         <item>In Settings, About, you check for new versions. If the app may not use the internet, it says so with an Allow button. Then turn on mobile data and Wi-Fi for Milaffat in the phone\'s settings.</item>
@@ -480,4 +480,6 @@
     <string name="search_everywhere">All storage</string>
     <string name="search_tip">Tip: *.docx finds all Word files. Several words must all be in the name.</string>
     <string name="search_close">Close search</string>
+    <string name="dup_where">Search in</string>
+    <string name="dup_folder_tip">Want to search one folder? Open or select the folder and tap Duplicates in the list on the right.</string>
 </resources>

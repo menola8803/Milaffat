@@ -87,7 +87,8 @@ fun FilesScreen(
     onOpenNetwork: () -> Unit = {},
     onOpenTv: (String?) -> Unit = {},
     onOpenStorage: () -> Unit = {},
-    onOpenDuplicates: () -> Unit = {},
+    /** Mappen som är markerad eller öppen, eller null. */
+    onOpenDuplicates: (String?) -> Unit = {},
     onOpenVault: (List<String>) -> Unit = {},
     onOpenBackup: () -> Unit = {},
 ) {
@@ -183,7 +184,10 @@ fun FilesScreen(
         wifi = onOpenWifi,
         network = onOpenNetwork,
         storage = onOpenStorage,
-        duplicates = onOpenDuplicates,
+        duplicates = {
+            val dirSel = vm.selectedEntries().singleOrNull { it.isDir }?.path
+            onOpenDuplicates(dirSel ?: panels[active].focus)
+        },
         backup = onOpenBackup,
         vault = { onOpenVault(activeSel.toList()); if (activeSel.isNotEmpty()) vm.clearSelection() },
         tv = { onOpenTv(vm.selectedEntries().firstOrNull { !it.isDir }?.path) },
