@@ -433,4 +433,41 @@
     <string name="net_dialog_text">Telefonen har nät, men Milaffat får inte använda det. Appen behöver wifi och mobildata (4G/5G) för uppdateringar och nätverksmappar.\n\nTryck på Öppna inställningar, välj Mobildata (eller Dataanvändning) och slå på mobildata och wifi för Milaffat.</string>
     <string name="net_open_settings">Öppna inställningar</string>
     <string name="net_not_now">Inte nu</string>
+    <string name="manual_title">Manual</string>
+    <string name="action_lock">Lås</string>
+    <string name="lock_title">Lås med lösenord</string>
+    <string name="lock_remove">Ta bort originalen</string>
+    <string name="lock_remove_sub">Bara den låsta filen blir kvar</string>
+    <string name="lock_info">Det du markerat packas till en ZIP-fil som krypteras med AES-256. Öppna den genom att trycka på filen och skriva lösenordet. Glömmer du lösenordet går filerna inte att få tillbaka.</string>
+    <string name="done_lock">Låst i %1$s</string>
+    <string-array name="manual_titles">
+        <item>Grunderna</item>
+        <item>Kopiera och flytta</item>
+        <item>Lås filer med lösenord</item>
+        <item>Arkiv</item>
+        <item>Valvet</item>
+        <item>Sök och sortera</item>
+        <item>WiFi-server</item>
+        <item>Nätverk och moln</item>
+        <item>TV</item>
+        <item>Lagring</item>
+        <item>Backup</item>
+        <item>Widgets</item>
+        <item>Uppdatering och internet</item>
+    </string-array>
+    <string-array name="manual_bodies">
+        <item>Milaffat har två paneler. Tryck på en mapp för att öppna den. Håll inne på en fil eller mapp för att markera den, och tryck på ringarna för att markera fler. Då visas en rad längst ner med Kopiera, Flytta, Dela, Lås, Byt namn och Radera. Fler val finns i listan till höger.</item>
+        <item>Markera filer och tryck på Kopiera eller Flytta. De hamnar i mappen som är öppen i den andra panelen. Byt panel med knappen med pilarna längst ner till vänster.</item>
+        <item>Håll inne på filer eller mappar och tryck på Lås. Skriv ett lösenord två gånger och tryck på Lås. Det du markerat packas till en ZIP-fil som krypteras med AES-256, och originalen tas bort (det kan du stänga av). För att öppna: tryck på ZIP-filen, välj Packa upp och skriv lösenordet. Glömmer du lösenordet går filerna inte att få tillbaka.</item>
+        <item>Markera filer och tryck på Skapa arkiv i listan till höger för att packa dem till ZIP, 7Z, TAR eller GZ. Tryck på ett arkiv för att packa upp det. ZIP, 7Z, RAR, TAR och GZ kan packas upp.</item>
+        <item>Valvet är en låst plats inne i appen. Markera filer och tryck på Valv i listan till höger. Välj ett lösenord första gången och tryck på Flytta in. Öppna valvet med Valv, skriv lösenordet eller använd fingeravtrycket, och tryck på en fil för att visa den. Med Återställ läggs filen tillbaka. Valvet låses när du lämnar appen.</item>
+        <item>Tryck på förstoringsglaset för att söka i mappen som är öppen. Sortera och visa dolda filer finns i listan till höger.</item>
+        <item>Med WiFi-server kommer du åt telefonens filer från en dator på samma wifi. Starta servern och skriv adressen och PIN-koden i datorns webbläsare.</item>
+        <item>Under Nätverk lägger du till delade mappar (SMB, SFTP, FTP, WebDAV). Google Drive slås på under Inställningar, Moln, och läggs sedan till under Nätverk.</item>
+        <item>Under TV spelar du upp bilder, film och musik på en Chromecast eller smart-TV på samma wifi. Där kan du också dela telefonens skärm.</item>
+        <item>Lagring visar vad som tar plats och hittar dubbletter som du kan ta bort.</item>
+        <item>Under Backup skapar du jobb som kopierar mappar till en annan mapp eller en nätverksserver, en gång eller enligt schema.</item>
+        <item>Håll inne på hemskärmen och välj Widgets för att lägga till Milaffat: favoriter, lagring eller WiFi-server.</item>
+        <item>Under Inställningar, Om appen söker du efter nya versioner. Om appen inte får använda internet visas det med knappen Tillåt. Slå då på Mobildata och wifi för Milaffat i telefonens inställningar.</item>
+    </string-array>
 </resources>

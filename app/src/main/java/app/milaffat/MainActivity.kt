@@ -48,7 +48,7 @@ import app.milaffat.fs.Intents
 import java.io.File
 import kotlinx.coroutines.flow.first
 
-enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK, TV, SHARE, DIRECT, STORAGE, DUPLICATES, VAULT, BACKUP }
+enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK, TV, SHARE, DIRECT, STORAGE, DUPLICATES, VAULT, BACKUP, MANUAL }
 
 class MainActivity : AppCompatActivity() {
 
@@ -143,7 +143,7 @@ class MainActivity : AppCompatActivity() {
                     else -> {
                         BackHandler(enabled = screen != Screen.FILES && screen != Screen.TEXT && screen != Screen.NETWORK && screen != Screen.VAULT && screen != Screen.BACKUP) {
                             screen = when (screen) {
-                                Screen.ABOUT -> Screen.SETTINGS
+                                Screen.ABOUT, Screen.MANUAL -> Screen.SETTINGS
                                 Screen.IMAGE, Screen.PDF, Screen.VIDEO, Screen.DOCX -> returnTo
                                 Screen.SHARE, Screen.DIRECT -> Screen.TV
                                 Screen.DUPLICATES -> Screen.STORAGE
@@ -184,8 +184,10 @@ class MainActivity : AppCompatActivity() {
                                 Screen.SETTINGS -> SettingsScreen(
                                     onBack = { screen = Screen.FILES },
                                     onAbout = { screen = Screen.ABOUT },
+                                    onManual = { screen = Screen.MANUAL },
                                 )
                                 Screen.ABOUT -> AboutScreen(onBack = { screen = Screen.SETTINGS })
+                                Screen.MANUAL -> app.milaffat.ui.settings.ManualScreen(onBack = { screen = Screen.SETTINGS })
                                 Screen.IMAGE -> ImageViewerScreen(viewerPath) { back() }
                                 Screen.PDF -> PdfViewerScreen(viewerPath) { back() }
                                 Screen.TEXT -> TextEditorScreen(viewerPath) { back() }

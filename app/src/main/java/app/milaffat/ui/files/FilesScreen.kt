@@ -71,7 +71,7 @@ private sealed interface FileDialog {
     data object Sort : FileDialog
     data class Details(val entry: FsEntry) : FileDialog
     data class Archive(val path: String) : FileDialog
-    data object CreateArchive : FileDialog
+    data class CreateArchive(val locked: Boolean = false) : FileDialog
 }
 
 @Composable
@@ -165,7 +165,8 @@ fun FilesScreen(
         move = { vm.transferTarget()?.let { dialog = FileDialog.Transfer(true, it) } },
         share = { if (requireSelection()) Intents.share(ctx, activeSel.map { File(it) }) },
         delete = { if (requireSelection()) dialog = FileDialog.Delete },
-        pack = { if (requireSelection()) dialog = FileDialog.CreateArchive },
+        pack = { if (requireSelection()) dialog = FileDialog.CreateArchive() },
+        lock = { if (requireSelection()) dialog = FileDialog.CreateArchive(locked = true) },
         selectAll = { vm.selectAll() },
         details = {
             if (requireSelection()) vm.selectedEntries().firstOrNull()?.let { dialog = FileDialog.Details(it) }
@@ -344,14 +345,15 @@ fun FilesScreen(
             onUnpackOther = { dialog = null; vm.unpack(d.path, toOther = true) },
             onOpenExternal = { dialog = null; Intents.open(ctx, File(d.path), chooser = true) },
         )
-        FileDialog.CreateArchive -> {
+        is FileDialog.CreateArchive -> {
             val sel = vm.selectedEntries()
             CreateArchiveDialog(
+                locked = d.locked,
                 defaultName = vm.packDefaultName(),
                 count = sel.size,
                 bytes = Format.size(ctx, sel.sumOf { if (it.isDir) app.milaffat.fs.FileOps.sizeOf(File(it.path)) else it.size }),
                 onDismiss = { dialog = null },
-            ) { name, format, level, pw -> dialog = null; vm.pack(name, format, level, pw) }
+            ) { name, format, level, pw, removeOriginals -> dialog = null; vm.pack(name, format, level, pw, removeOriginals) }
         }
     }
     val pwReq by vm.passwordRequest.collectAsStateWithLifecycle()
@@ -495,6 +497,7 @@ private class ToolbarActions(
     val share: () -> Unit,
     val delete: () -> Unit,
     val pack: () -> Unit,
+    val lock: () -> Unit,
     val selectAll: () -> Unit,
     val details: () -> Unit,
     val toggleHidden: () -> Unit,
@@ -590,6 +593,7 @@ private fun SelectionBar(count: Int, bytes: Long, actions: ToolbarActions, onCle
             BarButton(Icons.Outlined.ContentCopy, stringResource(R.string.action_copy), actions.copy)
             BarButton(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.action_move), actions.move)
             BarButton(Icons.Outlined.Share, stringResource(R.string.action_share), actions.share)
+            BarButton(Icons.Outlined.Lock, stringResource(R.string.action_lock), actions.lock, "bar_lock")
             BarButton(Icons.Outlined.Edit, stringResource(R.string.action_rename), actions.rename)
             BarButton(Icons.Outlined.Delete, stringResource(R.string.action_delete), actions.delete)
         }
@@ -597,10 +601,10 @@ private fun SelectionBar(count: Int, bytes: Long, actions: ToolbarActions, onCle
 }
 
 @Composable
-private fun BarButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun BarButton(icon: ImageVector, label: String, onClick: () -> Unit, tag: String = "") {
     val c = M.colors
     Column(
-        Modifier.clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 4.dp),
+        Modifier.clickable(onClick = onClick).then(if (tag.isNotEmpty()) Modifier.testTag(tag) else Modifier).padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(icon, null, tint = c.gold, modifier = Modifier.size(22.dp))

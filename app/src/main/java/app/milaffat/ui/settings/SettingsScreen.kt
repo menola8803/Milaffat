@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -34,7 +35,7 @@ import app.milaffat.ui.theme.Inter
 import app.milaffat.ui.theme.M
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit, onManual: () -> Unit = {}) {
     val c = M.colors
     val s by Settings.state.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().background(c.background).systemBarsPadding()) {
@@ -126,6 +127,22 @@ fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit) {
                 SwitchRow(stringResource(R.string.sort_reverse), checked = s.sortReverse) { v -> Settings.update { it.copy(sortReverse = v) } }
             }
 
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(c.card)
+                    .border(1.dp, c.line, RoundedCornerShape(12.dp))
+                    .clickable(onClick = onManual)
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GoldRingIcon(Icons.AutoMirrored.Outlined.MenuBook, 40.dp)
+                Spacer(Modifier.width(14.dp))
+                Text(stringResource(R.string.manual_title), fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 16.sp, color = c.text, modifier = Modifier.weight(1f))
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = c.textMuted)
+            }
+            Spacer(Modifier.height(12.dp))
             Row(
                 Modifier
                     .fillMaxWidth()

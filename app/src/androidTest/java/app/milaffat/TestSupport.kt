@@ -91,7 +91,9 @@ object TestSupport {
     fun shot(rule: ComposeTestRule, name: String) {
         rule.waitForIdle()
         runCatching {
-            val bmp = rule.onAllNodes(androidx.compose.ui.test.isRoot()).onLast().captureToImage().asAndroidBitmap()
+            // Hela skärmen, så att dialogrutor också syns
+            val bmp = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+                ?: rule.onAllNodes(androidx.compose.ui.test.isRoot()).onLast().captureToImage().asAndroidBitmap()
             val small = Bitmap.createScaledBitmap(bmp, bmp.width / 2, bmp.height / 2, true)
             shots.mkdirs()
             File(shots, "$name.jpg").outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 70, it) }

@@ -432,4 +432,41 @@
     <string name="net_dialog_text">The phone is online, but Milaffat is not allowed to use the connection. The app needs Wi-Fi and mobile data (4G/5G) for updates and network folders.\n\nTap Open settings, choose Mobile data (or Data usage) and turn on mobile data and Wi-Fi for Milaffat.</string>
     <string name="net_open_settings">Open settings</string>
     <string name="net_not_now">Not now</string>
+    <string name="manual_title">Manual</string>
+    <string name="action_lock">Lock</string>
+    <string name="lock_title">Lock with password</string>
+    <string name="lock_remove">Remove the originals</string>
+    <string name="lock_remove_sub">Only the locked file is kept</string>
+    <string name="lock_info">Your selection is packed into a ZIP file encrypted with AES-256. Open it by tapping the file and typing the password. If you forget the password, the files cannot be recovered.</string>
+    <string name="done_lock">Locked in %1$s</string>
+    <string-array name="manual_titles">
+        <item>The basics</item>
+        <item>Copy and move</item>
+        <item>Lock files with a password</item>
+        <item>Archives</item>
+        <item>The vault</item>
+        <item>Search and sort</item>
+        <item>Wi-Fi server</item>
+        <item>Network and cloud</item>
+        <item>TV</item>
+        <item>Storage</item>
+        <item>Backup</item>
+        <item>Widgets</item>
+        <item>Updates and internet</item>
+    </string-array>
+    <string-array name="manual_bodies">
+        <item>Milaffat has two panels. Tap a folder to open it. Press and hold a file or folder to select it, and tap the circles to select more. A bar appears at the bottom with Copy, Move, Share, Lock, Rename and Delete. More options are in the list on the right.</item>
+        <item>Select files and tap Copy or Move. They go to the folder open in the other panel. Switch panels with the arrows button at the bottom left.</item>
+        <item>Press and hold files or folders and tap Lock. Type a password twice and tap Lock. Your selection is packed into a ZIP file encrypted with AES-256, and the originals are removed (you can turn this off). To open it: tap the ZIP file, choose Unpack and type the password. If you forget the password, the files cannot be recovered.</item>
+        <item>Select files and tap Create archive in the list on the right to pack them as ZIP, 7Z, TAR or GZ. Tap an archive to unpack it. ZIP, 7Z, RAR, TAR and GZ can be unpacked.</item>
+        <item>The vault is a locked place inside the app. Select files and tap Vault in the list on the right. Choose a password the first time and tap Move in. Open the vault with Vault, type the password or use your fingerprint, and tap a file to view it. Restore puts the file back. The vault locks when you leave the app.</item>
+        <item>Tap the magnifier to search the open folder. Sort and show hidden files are in the list on the right.</item>
+        <item>The Wi-Fi server lets a computer on the same Wi-Fi reach the phone\'s files. Start the server and type the address and PIN in the computer\'s browser.</item>
+        <item>Under Network you add shared folders (SMB, SFTP, FTP, WebDAV). Turn on Google Drive in Settings, Cloud, then add it under Network.</item>
+        <item>Under TV you play photos, videos and music on a Chromecast or smart TV on the same Wi-Fi. You can also share the phone\'s screen there.</item>
+        <item>Storage shows what takes up space and finds duplicates you can remove.</item>
+        <item>Under Backup you create jobs that copy folders to another folder or a network server, once or on a schedule.</item>
+        <item>Press and hold the home screen and choose Widgets to add Milaffat: favorites, storage or Wi-Fi server.</item>
+        <item>In Settings, About, you check for new versions. If the app may not use the internet, it says so with an Allow button. Then turn on mobile data and Wi-Fi for Milaffat in the phone\'s settings.</item>
+    </string-array>
 </resources>
