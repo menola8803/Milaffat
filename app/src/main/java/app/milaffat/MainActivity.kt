@@ -98,6 +98,20 @@ class MainActivity : AppCompatActivity() {
                 val back: () -> Unit = { screen = returnTo }
 
                 LaunchedEffect(granted) { if (granted) filesVm.start() }
+                // Fråga om internet om telefonen har nät men Milaffat inte får använda det
+                var netBlocked by rememberSaveable { mutableStateOf(false) }
+                var netAsked by rememberSaveable { mutableStateOf(false) }
+                LaunchedEffect(granted, showSplash) {
+                    if (!granted || showSplash || netAsked) return@LaunchedEffect
+                    netAsked = true
+                    netBlocked = app.milaffat.update.NetAccess.check(this@MainActivity) == app.milaffat.update.NetAccess.State.BLOCKED
+                }
+                if (netBlocked && granted && !showSplash) {
+                    app.milaffat.ui.components.NetBlockedDialog(
+                        onOpen = { netBlocked = false; app.milaffat.update.NetAccess.openAppSettings(this@MainActivity) },
+                        onDismiss = { netBlocked = false },
+                    )
+                }
                 val open by widgetOpen.collectAsStateWithLifecycle()
                 LaunchedEffect(open, granted, showSplash) {
                     val w = open ?: return@LaunchedEffect

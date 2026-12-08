@@ -425,4 +425,11 @@
     <string name="drive_info">Google asks for permission to see and change your files in Drive. No password is stored in the app.</string>
     <string name="drive_signed_in">Signed in</string>
     <string name="drive_not_signed_in">Sign-in was cancelled</string>
+    <string name="net_blocked">Milaffat is not allowed to use the internet. Turn on mobile data and Wi-Fi for the app.</string>
+    <string name="net_offline">No connection. Turn on Wi-Fi or mobile data.</string>
+    <string name="net_allow">Allow</string>
+    <string name="net_dialog_title">Allow internet for Milaffat</string>
+    <string name="net_dialog_text">The phone is online, but Milaffat is not allowed to use the connection. The app needs Wi-Fi and mobile data (4G/5G) for updates and network folders.\n\nTap Open settings, choose Mobile data (or Data usage) and turn on mobile data and Wi-Fi for Milaffat.</string>
+    <string name="net_open_settings">Open settings</string>
+    <string name="net_not_now">Not now</string>
 </resources>

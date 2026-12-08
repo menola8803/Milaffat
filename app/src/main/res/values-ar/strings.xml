@@ -433,4 +433,11 @@
     <string name="drive_info">ستطلب Google الإذن لعرض ملفاتك في Drive وتعديلها. لا تُحفظ أي كلمة مرور في التطبيق.</string>
     <string name="drive_signed_in">تم تسجيل الدخول</string>
     <string name="drive_not_signed_in">أُلغي تسجيل الدخول</string>
+    <string name="net_blocked">لا يُسمح لملفات باستخدام الإنترنت. فعّل بيانات الجوال والواي فاي للتطبيق.</string>
+    <string name="net_offline">لا يوجد اتصال. فعّل الواي فاي أو بيانات الجوال.</string>
+    <string name="net_allow">سماح</string>
+    <string name="net_dialog_title">السماح بالإنترنت لملفات</string>
+    <string name="net_dialog_text">الهاتف متصل، لكن لا يُسمح لملفات باستخدام الاتصال. يحتاج التطبيق إلى الواي فاي وبيانات الجوال (4G/5G) للتحديثات ومجلدات الشبكة.\n\nاضغط فتح الإعدادات، واختر بيانات الجوال (أو استخدام البيانات) وفعّل بيانات الجوال والواي فاي لملفات.</string>
+    <string name="net_open_settings">فتح الإعدادات</string>
+    <string name="net_not_now">ليس الآن</string>
 </resources>

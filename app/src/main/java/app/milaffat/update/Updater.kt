@@ -49,15 +49,16 @@ object Updater {
      */
     suspend fun latest(): Release = withContext(Dispatchers.IO) {
         // Samma väg som en webbläsare (github.com) först, API:et sist. Alla fel, även DNS, provar nästa väg.
-        val errors = ArrayList<String>()
+        val errors = ArrayList<Exception>()
         for (way in listOf<() -> Release>({ latestFromWeb(WEB_LATEST) }, { latestFromWeb(WEB_APK) }, { latestFromApi() })) {
             try {
                 return@withContext way()
             } catch (e: Exception) {
-                errors.add(e.message ?: e.javaClass.simpleName)
+                errors.add(e)
             }
         }
-        throw java.io.IOException(errors.distinct().joinToString(" · "))
+        val msg = errors.map { it.message ?: it.javaClass.simpleName }.distinct().joinToString(" · ")
+        throw java.io.IOException(msg, errors.first()).apply { errors.drop(1).forEach { addSuppressed(it) } }
     }
 
     /**

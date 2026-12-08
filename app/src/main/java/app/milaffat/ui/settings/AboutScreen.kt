@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -134,6 +135,8 @@ private fun UpdateRow() {
         st.progress != null -> stringResource(R.string.update_downloading, st.progress!!)
         st.needPermission -> stringResource(R.string.update_allow)
         st.available != null -> stringResource(R.string.update_available, st.available!!.version)
+        st.blocked -> stringResource(R.string.net_blocked)
+        st.offline -> stringResource(R.string.net_offline)
         st.error -> stringResource(R.string.update_failed) + (st.reason?.let { " ($it)" } ?: "")
         st.upToDate -> stringResource(R.string.update_latest)
         else -> stringResource(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
@@ -150,9 +153,19 @@ private fun UpdateRow() {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.update_title), fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 16.sp, color = c.text)
-                Text(subtitle, fontFamily = Inter, fontSize = 13.sp, color = if (st.available != null) c.gold else c.textMuted)
+                Text(subtitle, fontFamily = Inter, fontSize = 13.sp, color = if (st.available != null || st.blocked) c.gold else c.textMuted, modifier = Modifier.testTag("update_status"))
             }
-            if (st.available != null && st.progress == null) {
+            if (st.blocked) {
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(c.surface)
+                        .border(1.dp, c.gold, RoundedCornerShape(20.dp))
+                        .clickable { app.milaffat.update.NetAccess.openAppSettings(ctx) }
+                        .testTag("net_allow")
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) { Text(stringResource(R.string.net_allow), color = c.gold, fontFamily = Inter, fontWeight = FontWeight.SemiBold) }
+            } else if (st.available != null && st.progress == null) {
                 Box(
                     Modifier
                         .clip(RoundedCornerShape(20.dp))

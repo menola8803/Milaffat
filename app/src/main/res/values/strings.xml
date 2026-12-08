@@ -426,4 +426,11 @@
     <string name="drive_info">Google frågar om lov att visa och ändra dina filer i Drive. Inget lösenord sparas i appen.</string>
     <string name="drive_signed_in">Inloggad</string>
     <string name="drive_not_signed_in">Inloggningen avbröts</string>
+    <string name="net_blocked">Milaffat får inte använda internet. Slå på mobildata och wifi för appen.</string>
+    <string name="net_offline">Ingen anslutning. Slå på wifi eller mobildata.</string>
+    <string name="net_allow">Tillåt</string>
+    <string name="net_dialog_title">Tillåt internet för Milaffat</string>
+    <string name="net_dialog_text">Telefonen har nät, men Milaffat får inte använda det. Appen behöver wifi och mobildata (4G/5G) för uppdateringar och nätverksmappar.\n\nTryck på Öppna inställningar, välj Mobildata (eller Dataanvändning) och slå på mobildata och wifi för Milaffat.</string>
+    <string name="net_open_settings">Öppna inställningar</string>
+    <string name="net_not_now">Inte nu</string>
 </resources>
