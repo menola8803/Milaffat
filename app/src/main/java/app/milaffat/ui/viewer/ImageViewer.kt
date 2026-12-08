@@ -115,7 +115,7 @@ fun ImageViewerScreen(path: String, onBack: () -> Unit) {
                 }
             }
         }
-        details?.let { d -> DetailsDialog(FileOps.toEntry(File(d))) { details = null } }
+        details?.let { d -> DetailsDialog(listOf(FileOps.toEntry(File(d)))) { details = null } }
     }
 }
 

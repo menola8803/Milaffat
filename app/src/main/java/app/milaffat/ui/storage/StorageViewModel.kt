@@ -40,6 +40,10 @@ data class DupUi(
     val scanning: Boolean = false,
     val deleting: Boolean = false,
     val lastDeleted: Int? = null,
+    /** Mappen som söks, eller null för hela lagringen. */
+    val folder: String? = null,
+    /** Mappen som var öppen när Dubbletter startades (visas som val). */
+    val suggested: String? = null,
 ) {
     val selectedBytes: Long
         get() = groups.flatMap { it.files }.filter { it.path in selected }.sumOf { it.size }
@@ -68,13 +72,26 @@ class StorageViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Startar Dubbletter för en mapp (eller hela lagringen om [folder] är null). */
+    fun openFor(folder: String?) {
+        val f = folder?.takeIf { p -> roots().none { it.path == p } }
+        _dup.update { it.copy(folder = f, suggested = f) }
+        findDuplicates()
+    }
+
+    fun setFolder(folder: String?) {
+        if (_dup.value.folder == folder) return
+        _dup.update { it.copy(folder = folder) }
+        findDuplicates()
+    }
+
     fun findDuplicates(mode: DupMode = _dup.value.mode) {
         dupJob?.cancel()
         _dup.update { it.copy(mode = mode, scanning = true, groups = emptyList(), selected = emptySet(), checked = 0, lastDeleted = null) }
         dupJob = viewModelScope.launch {
             val groups = withContext(Dispatchers.IO) {
                 Duplicates.find(
-                    roots(), mode,
+                    _dup.value.folder?.let { listOf(File(it)) } ?: roots(), mode,
                     minSize = if (mode == DupMode.CONTENT || mode == DupMode.SIMILAR_IMAGES) 1024 else 1,
                     imageHash = { ImageHash.dHash(it) },
                 ) { n -> _dup.update { it.copy(checked = n) } }

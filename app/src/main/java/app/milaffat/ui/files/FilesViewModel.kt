@@ -418,6 +418,8 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
         format: app.milaffat.fs.ArchiveFormat = app.milaffat.fs.ArchiveFormat.ZIP,
         level: Int = 5,
         password: CharArray? = null,
+        /** Ta bort originalen när arkivet är klart (för Lås: bara den krypterade filen blir kvar). */
+        removeOriginals: Boolean = false,
     ) {
         val a = _active.value
         val sel = _panels.value[a].selection.map { File(it) }
@@ -436,9 +438,19 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
             } finally {
                 password?.fill(' ')
             }
+            if (removeOriginals) {
+                // Kontrollera arkivet innan originalen tas bort
+                if (!dest.isFile || dest.length() == 0L) throw java.io.IOException("Arkivet blev tomt")
+                if (format == app.milaffat.fs.ArchiveFormat.ZIP) {
+                    val z = net.lingala.zip4j.ZipFile(dest)
+                    val names = z.use { if (it.isValidZipFile) it.fileHeaders.map { h -> h.fileName.trimEnd('/') } else emptyList() }
+                    if (sel.any { f -> names.none { it == f.name || it.startsWith(f.name + "/") } }) throw java.io.IOException("Arkivet är ofullständigt")
+                }
+                sel.forEach { FileOps.deleteRecursive(it) }
+            }
             clearSelection(a)
             updatePanel(a) { it.copy(selection = setOf(dest.absolutePath)) }
-            msg(R.string.done_pack, dest.name, haptic = true)
+            msg(if (removeOriginals && password != null) R.string.done_lock else R.string.done_pack, dest.name, haptic = true)
         }
     }
 
@@ -542,8 +554,11 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
         return p.focus ?: _roots.value.firstOrNull()?.path
     }
 
-    fun runSearch(query: String) {
-        val base = searchBase() ?: return
+    /** Hela lagringen (första roten), för att söka överallt. */
+    fun storageRoot(): String? = _roots.value.firstOrNull()?.path
+
+    fun runSearch(query: String, where: String? = null) {
+        val base = where ?: searchBase() ?: return
         searchJob?.cancel()
         if (query.isBlank()) {
             _search.value = SearchState(query, base)

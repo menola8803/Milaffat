@@ -48,7 +48,7 @@ import app.milaffat.fs.Intents
 import java.io.File
 import kotlinx.coroutines.flow.first
 
-enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK, TV, SHARE, DIRECT, STORAGE, DUPLICATES, VAULT, BACKUP }
+enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK, TV, SHARE, DIRECT, STORAGE, DUPLICATES, VAULT, BACKUP, MANUAL }
 
 class MainActivity : AppCompatActivity() {
 
@@ -85,6 +85,8 @@ class MainActivity : AppCompatActivity() {
                 // Skärmen som visarna går tillbaka till
                 var tvPath by rememberSaveable { mutableStateOf<String?>(null) }
                 var returnTo by rememberSaveable { mutableStateOf(Screen.FILES) }
+                // Dubbletter kan öppnas från Lagring eller direkt från listan till höger
+                var dupReturn by rememberSaveable { mutableStateOf(Screen.STORAGE) }
                 val openViewer: (ViewerKind, String) -> Unit = { kind, path ->
                     viewerPath = path
                     screen = when (kind) {
@@ -98,6 +100,20 @@ class MainActivity : AppCompatActivity() {
                 val back: () -> Unit = { screen = returnTo }
 
                 LaunchedEffect(granted) { if (granted) filesVm.start() }
+                // Fråga om internet om telefonen har nät men Milaffat inte får använda det
+                var netBlocked by rememberSaveable { mutableStateOf(false) }
+                var netAsked by rememberSaveable { mutableStateOf(false) }
+                LaunchedEffect(granted, showSplash) {
+                    if (!granted || showSplash || netAsked) return@LaunchedEffect
+                    netAsked = true
+                    netBlocked = app.milaffat.update.NetAccess.check(this@MainActivity) == app.milaffat.update.NetAccess.State.BLOCKED
+                }
+                if (netBlocked && granted && !showSplash) {
+                    app.milaffat.ui.components.NetBlockedDialog(
+                        onOpen = { netBlocked = false; app.milaffat.update.NetAccess.openAppSettings(this@MainActivity) },
+                        onDismiss = { netBlocked = false },
+                    )
+                }
                 val open by widgetOpen.collectAsStateWithLifecycle()
                 LaunchedEffect(open, granted, showSplash) {
                     val w = open ?: return@LaunchedEffect
@@ -129,10 +145,10 @@ class MainActivity : AppCompatActivity() {
                     else -> {
                         BackHandler(enabled = screen != Screen.FILES && screen != Screen.TEXT && screen != Screen.NETWORK && screen != Screen.VAULT && screen != Screen.BACKUP) {
                             screen = when (screen) {
-                                Screen.ABOUT -> Screen.SETTINGS
+                                Screen.ABOUT, Screen.MANUAL -> Screen.SETTINGS
                                 Screen.IMAGE, Screen.PDF, Screen.VIDEO, Screen.DOCX -> returnTo
                                 Screen.SHARE, Screen.DIRECT -> Screen.TV
-                                Screen.DUPLICATES -> Screen.STORAGE
+                                Screen.DUPLICATES -> dupReturn
                                 else -> Screen.FILES
                             }
                         }
@@ -150,6 +166,7 @@ class MainActivity : AppCompatActivity() {
                                     onOpenNetwork = { screen = Screen.NETWORK },
                                     onOpenTv = { tvPath = it; screen = Screen.TV },
                                     onOpenStorage = { screen = Screen.STORAGE },
+                                    onOpenDuplicates = { folder -> storageVm.openFor(folder); dupReturn = Screen.FILES; screen = Screen.DUPLICATES },
                                     onOpenVault = { sel -> vaultVm.setPending(sel); screen = Screen.VAULT },
                                     onOpenBackup = { screen = Screen.BACKUP },
                                     onOpenViewer = { kind, path -> returnTo = Screen.FILES; openViewer(kind, path) },
@@ -170,8 +187,10 @@ class MainActivity : AppCompatActivity() {
                                 Screen.SETTINGS -> SettingsScreen(
                                     onBack = { screen = Screen.FILES },
                                     onAbout = { screen = Screen.ABOUT },
+                                    onManual = { screen = Screen.MANUAL },
                                 )
                                 Screen.ABOUT -> AboutScreen(onBack = { screen = Screen.SETTINGS })
+                                Screen.MANUAL -> app.milaffat.ui.settings.ManualScreen(onBack = { screen = Screen.SETTINGS })
                                 Screen.IMAGE -> ImageViewerScreen(viewerPath) { back() }
                                 Screen.PDF -> PdfViewerScreen(viewerPath) { back() }
                                 Screen.TEXT -> TextEditorScreen(viewerPath) { back() }
@@ -184,7 +203,7 @@ class MainActivity : AppCompatActivity() {
                                 Screen.STORAGE -> app.milaffat.ui.storage.StorageScreen(
                                     storageVm,
                                     onBack = { screen = Screen.FILES },
-                                    onDuplicates = { screen = Screen.DUPLICATES },
+                                    onDuplicates = { storageVm.openFor(null); dupReturn = Screen.STORAGE; screen = Screen.DUPLICATES },
                                     onShowFile = { p -> filesVm.reveal(filesVm.active.value, p); screen = Screen.FILES },
                                 )
                                 Screen.BACKUP -> app.milaffat.ui.backup.BackupScreen { screen = Screen.FILES }
@@ -201,7 +220,7 @@ class MainActivity : AppCompatActivity() {
                                         }
                                     },
                                 )
-                                Screen.DUPLICATES -> app.milaffat.ui.storage.DuplicatesScreen(storageVm) { screen = Screen.STORAGE }
+                                Screen.DUPLICATES -> app.milaffat.ui.storage.DuplicatesScreen(storageVm) { screen = dupReturn }
                                 Screen.SHARE -> ScreenShareScreen { screen = Screen.TV }
                                 Screen.DIRECT -> DirectTvScreen(onBack = { screen = Screen.TV }, onPickFile = { screen = Screen.FILES })
                                 Screen.VIDEO -> VideoPlayerScreen(viewerPath) { back() }

@@ -18,12 +18,31 @@ data class UpdateUi(
     /** Varför det inte gick, t.ex. "HTTP 403" eller "ingen anslutning". */
     val reason: String? = null,
     val needPermission: Boolean = false,
+    /** Telefonen har nät men Milaffat får inte använda det (mobildata/wifi avstängt för appen). */
+    val blocked: Boolean = false,
+    /** Telefonen har inget nät alls. */
+    val offline: Boolean = false,
 )
 
 /** Delat läge för uppdateringen, används av Om-sidan och bannern på startsidan. */
 object UpdateCenter {
     private val _state = MutableStateFlow(UpdateUi())
     val state: StateFlow<UpdateUi> = _state.asStateFlow()
+
+    /** Sätts när appen startar, så att kontrollen kan se om nätet är stängt för appen. */
+    @Volatile var appContext: Context? = null
+
+    private suspend fun failure(e: Exception): UpdateUi {
+        val ctx = appContext
+        if (ctx != null && NetAccess.isNetworkError(e)) {
+            when (NetAccess.check(ctx)) {
+                NetAccess.State.BLOCKED -> return UpdateUi(error = true, blocked = true)
+                NetAccess.State.NO_NETWORK -> return UpdateUi(error = true, offline = true)
+                NetAccess.State.OK -> {}
+            }
+        }
+        return UpdateUi(error = true, reason = reasonOf(e))
+    }
 
     suspend fun check() {
         _state.value = UpdateUi(checking = true)
@@ -32,7 +51,7 @@ object UpdateCenter {
             Settings.update { it.copy(lastUpdateCheck = System.currentTimeMillis()) }
             if (Updater.isNewer(r.version)) UpdateUi(available = r) else UpdateUi(upToDate = true)
         } catch (e: Exception) {
-            UpdateUi(error = true, reason = reasonOf(e))
+            failure(e)
         }
     }
 
@@ -51,13 +70,14 @@ object UpdateCenter {
             Updater.openInstallPermission(context)
             return
         }
-        _state.update { it.copy(progress = 0, needPermission = false, error = false) }
+        _state.update { it.copy(progress = 0, needPermission = false, error = false, blocked = false, offline = false) }
         try {
             val apk = Updater.download(context, r) { p -> _state.update { it.copy(progress = p) } }
             _state.update { it.copy(progress = null) }
             Updater.install(context, apk)
         } catch (e: Exception) {
-            _state.update { it.copy(progress = null, error = true, reason = reasonOf(e)) }
+            val f = failure(e)
+            _state.update { it.copy(progress = null, error = true, reason = f.reason, blocked = f.blocked, offline = f.offline) }
         }
     }
 

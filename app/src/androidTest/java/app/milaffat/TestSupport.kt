@@ -34,6 +34,27 @@ object TestSupport {
         shell("appops set --uid $pkg MANAGE_EXTERNAL_STORAGE allow")
         shell("appops set $pkg MANAGE_EXTERNAL_STORAGE allow")
         shell("pm grant $pkg android.permission.POST_NOTIFICATIONS")
+        // Emulatorns egna "svarar inte"-rutor (t.ex. Pixel Launcher) ska inte ta våra tryck
+        shell("settings put global hide_error_dialogs 1")
+        dismissSystemDialogs()
+    }
+
+    /** Stänger en "… svarar inte"-ruta från systemet om en sådan visas (trycker Vänta). */
+    fun dismissSystemDialogs() {
+        val d = androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        repeat(3) {
+            val wait = d.findObject(androidx.test.uiautomator.By.res("android", "aerr_wait"))
+                ?: d.findObject(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("Wait|Vänta")).pkg("android"))
+                ?: return
+            wait.click()
+            d.waitForIdle()
+        }
+    }
+
+    /** Telefonens bakåtknapp, efter att eventuella systemrutor stängts. */
+    fun pressBack() {
+        dismissSystemDialogs()
+        androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
     }
 
     /** Skapar testfiler: text, bild, pdf, ljud och docx. */
@@ -91,7 +112,9 @@ object TestSupport {
     fun shot(rule: ComposeTestRule, name: String) {
         rule.waitForIdle()
         runCatching {
-            val bmp = rule.onAllNodes(androidx.compose.ui.test.isRoot()).onLast().captureToImage().asAndroidBitmap()
+            // Hela skärmen, så att dialogrutor också syns
+            val bmp = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+                ?: rule.onAllNodes(androidx.compose.ui.test.isRoot()).onLast().captureToImage().asAndroidBitmap()
             val small = Bitmap.createScaledBitmap(bmp, bmp.width / 2, bmp.height / 2, true)
             shots.mkdirs()
             File(shots, "$name.jpg").outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 70, it) }
@@ -101,6 +124,19 @@ object TestSupport {
     fun ComposeTestRule.waitForText(text: String, substring: Boolean = false, timeout: Long = 10_000) {
         waitUntil(timeout) {
             onAllNodes(hasText(text, substring = substring, ignoreCase = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    /** Väntar tills noden ligger still (listan har slutat ladda och flytta på sig). */
+    fun ComposeTestRule.waitStable(matcher: SemanticsMatcher, timeout: Long = 10_000) {
+        var last: androidx.compose.ui.geometry.Rect? = null
+        var still = 0
+        waitUntil(timeout) {
+            val b = onAllNodes(matcher).fetchSemanticsNodes().singleOrNull()?.boundsInRoot
+            if (b != null && b == last) still++ else still = 0
+            last = b
+            Thread.sleep(150)
+            still >= 3
         }
     }
 

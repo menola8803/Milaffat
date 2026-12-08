@@ -81,6 +81,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.work)
+    implementation(libs.play.services.auth)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -102,6 +103,7 @@ dependencies {
     implementation(libs.sshj)
     implementation(libs.commons.net)
     implementation(libs.okhttp)
+    implementation(libs.okhttp.doh)
     implementation(libs.zip4j)
     implementation(libs.commons.compress)
     implementation(libs.xz)
@@ -119,6 +121,8 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+
+    androidTestImplementation(libs.mockwebserver)
 
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.ext.junit)

@@ -4,6 +4,9 @@ import android.app.Activity
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -69,9 +72,9 @@ private sealed interface FileDialog {
     data object Delete : FileDialog
     data class Transfer(val move: Boolean, val target: String) : FileDialog
     data object Sort : FileDialog
-    data class Details(val entry: FsEntry) : FileDialog
+    data class Details(val entries: List<FsEntry>) : FileDialog
     data class Archive(val path: String) : FileDialog
-    data object CreateArchive : FileDialog
+    data class CreateArchive(val locked: Boolean = false) : FileDialog
 }
 
 @Composable
@@ -84,6 +87,8 @@ fun FilesScreen(
     onOpenNetwork: () -> Unit = {},
     onOpenTv: (String?) -> Unit = {},
     onOpenStorage: () -> Unit = {},
+    /** Mappen som är markerad eller öppen, eller null. */
+    onOpenDuplicates: (String?) -> Unit = {},
     onOpenVault: (List<String>) -> Unit = {},
     onOpenBackup: () -> Unit = {},
 ) {
@@ -165,19 +170,24 @@ fun FilesScreen(
         move = { vm.transferTarget()?.let { dialog = FileDialog.Transfer(true, it) } },
         share = { if (requireSelection()) Intents.share(ctx, activeSel.map { File(it) }) },
         delete = { if (requireSelection()) dialog = FileDialog.Delete },
-        pack = { if (requireSelection()) dialog = FileDialog.CreateArchive },
+        pack = { if (requireSelection()) dialog = FileDialog.CreateArchive() },
+        lock = { if (requireSelection()) dialog = FileDialog.CreateArchive(locked = true) },
         selectAll = { vm.selectAll() },
         details = {
-            if (requireSelection()) vm.selectedEntries().firstOrNull()?.let { dialog = FileDialog.Details(it) }
+            if (requireSelection()) vm.selectedEntries().takeIf { it.isNotEmpty() }?.let { dialog = FileDialog.Details(it) }
         },
         toggleHidden = { Settings.update { it.copy(showHidden = !it.showHidden) } },
         sort = { dialog = FileDialog.Sort },
-        search = { searchOpen = true },
+        search = { if (searchOpen) { searchOpen = false; vm.clearSearch() } else searchOpen = true },
         refresh = { vm.reloadAll() },
         settings = onOpenSettings,
         wifi = onOpenWifi,
         network = onOpenNetwork,
         storage = onOpenStorage,
+        duplicates = {
+            val dirSel = vm.selectedEntries().singleOrNull { it.isDir }?.path
+            onOpenDuplicates(dirSel ?: panels[active].focus)
+        },
         backup = onOpenBackup,
         vault = { onOpenVault(activeSel.toList()); if (activeSel.isNotEmpty()) vm.clearSelection() },
         tv = { onOpenTv(vm.selectedEntries().firstOrNull { !it.isDir }?.path) },
@@ -204,7 +214,11 @@ fun FilesScreen(
                     fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = c.text,
                     modifier = Modifier.weight(1f),
                 )
-                CircleButton(Icons.Outlined.Search, stringResource(R.string.action_search)) { searchOpen = true }
+                // Samma knapp öppnar och stänger sökningen
+                CircleButton(
+                    if (searchOpen) Icons.Outlined.SearchOff else Icons.Outlined.Search,
+                    stringResource(if (searchOpen) R.string.search_close else R.string.action_search),
+                ) { if (searchOpen) { searchOpen = false; vm.clearSearch() } else searchOpen = true }
                 Spacer(Modifier.width(8.dp))
                 var menu by remember { mutableStateOf(false) }
                 Box {
@@ -261,7 +275,7 @@ fun FilesScreen(
                             onSwitch = { vm.switchPanel() },
                         )
                         if (searchOpen) {
-                            SearchPanel(vm, Modifier.weight(1f)) { path ->
+                            SearchPanel(vm, Modifier.weight(1f), onClose = { searchOpen = false; vm.clearSearch() }) { path ->
                                 searchOpen = false
                                 vm.clearSearch()
                                 vm.reveal(active, path)
@@ -279,7 +293,7 @@ fun FilesScreen(
                 }
                 if (wide && searchOpen) {
                     Box(Modifier.fillMaxSize().background(c.background)) {
-                        SearchPanel(vm, Modifier.fillMaxSize()) { path ->
+                        SearchPanel(vm, Modifier.fillMaxSize(), onClose = { searchOpen = false; vm.clearSearch() }) { path ->
                             searchOpen = false
                             vm.clearSearch()
                             vm.reveal(active, path)
@@ -336,7 +350,7 @@ fun FilesScreen(
             ) { dialog = null; vm.transfer(d.move) }
         }
         FileDialog.Sort -> SortDialog(settings) { dialog = null }
-        is FileDialog.Details -> DetailsDialog(d.entry) { dialog = null }
+        is FileDialog.Details -> DetailsDialog(d.entries) { dialog = null }
         is FileDialog.Archive -> ArchiveDialog(
             name = File(d.path).name,
             onDismiss = { dialog = null },
@@ -344,14 +358,15 @@ fun FilesScreen(
             onUnpackOther = { dialog = null; vm.unpack(d.path, toOther = true) },
             onOpenExternal = { dialog = null; Intents.open(ctx, File(d.path), chooser = true) },
         )
-        FileDialog.CreateArchive -> {
+        is FileDialog.CreateArchive -> {
             val sel = vm.selectedEntries()
             CreateArchiveDialog(
+                locked = d.locked,
                 defaultName = vm.packDefaultName(),
                 count = sel.size,
                 bytes = Format.size(ctx, sel.sumOf { if (it.isDir) app.milaffat.fs.FileOps.sizeOf(File(it.path)) else it.size }),
                 onDismiss = { dialog = null },
-            ) { name, format, level, pw -> dialog = null; vm.pack(name, format, level, pw) }
+            ) { name, format, level, pw, removeOriginals -> dialog = null; vm.pack(name, format, level, pw, removeOriginals) }
         }
     }
     val pwReq by vm.passwordRequest.collectAsStateWithLifecycle()
@@ -495,6 +510,7 @@ private class ToolbarActions(
     val share: () -> Unit,
     val delete: () -> Unit,
     val pack: () -> Unit,
+    val lock: () -> Unit,
     val selectAll: () -> Unit,
     val details: () -> Unit,
     val toggleHidden: () -> Unit,
@@ -506,6 +522,7 @@ private class ToolbarActions(
     val network: () -> Unit,
     val tv: () -> Unit,
     val storage: () -> Unit,
+    val duplicates: () -> Unit,
     val vault: () -> Unit,
     val backup: () -> Unit,
 )
@@ -523,6 +540,7 @@ private fun Toolbar(a: ToolbarActions, hasSelection: Boolean, showHidden: Boolea
     ) {
         ToolButton(Icons.Outlined.ArrowUpward, stringResource(R.string.action_up), onClick = a.up)
         ToolButton(Icons.Outlined.PieChart, stringResource(R.string.st_title), onClick = a.storage)
+        ToolButton(Icons.Outlined.FileCopy, stringResource(R.string.dup_title), onClick = a.duplicates)
         ToolButton(Icons.Outlined.Add, stringResource(R.string.action_new), onClick = a.new)
         ToolButton(Icons.Outlined.Edit, stringResource(R.string.action_rename), enabled = hasSelection, onClick = a.rename)
         ToolButton(Icons.Outlined.ContentCopy, stringResource(R.string.action_copy), enabled = hasSelection, onClick = a.copy)
@@ -590,6 +608,7 @@ private fun SelectionBar(count: Int, bytes: Long, actions: ToolbarActions, onCle
             BarButton(Icons.Outlined.ContentCopy, stringResource(R.string.action_copy), actions.copy)
             BarButton(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.action_move), actions.move)
             BarButton(Icons.Outlined.Share, stringResource(R.string.action_share), actions.share)
+            BarButton(Icons.Outlined.Lock, stringResource(R.string.action_lock), actions.lock, "bar_lock")
             BarButton(Icons.Outlined.Edit, stringResource(R.string.action_rename), actions.rename)
             BarButton(Icons.Outlined.Delete, stringResource(R.string.action_delete), actions.delete)
         }
@@ -597,10 +616,10 @@ private fun SelectionBar(count: Int, bytes: Long, actions: ToolbarActions, onCle
 }
 
 @Composable
-private fun BarButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun BarButton(icon: ImageVector, label: String, onClick: () -> Unit, tag: String = "") {
     val c = M.colors
     Column(
-        Modifier.clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 4.dp),
+        Modifier.clickable(onClick = onClick).then(if (tag.isNotEmpty()) Modifier.testTag(tag) else Modifier).padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(icon, null, tint = c.gold, modifier = Modifier.size(22.dp))
@@ -609,15 +628,18 @@ private fun BarButton(icon: ImageVector, label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SearchPanel(vm: FilesViewModel, modifier: Modifier, onPick: (String) -> Unit) {
+private fun SearchPanel(vm: FilesViewModel, modifier: Modifier, onClose: () -> Unit, onPick: (String) -> Unit) {
     val c = M.colors
     val ctx = LocalContext.current
     val s by vm.search.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf(s.query) }
-    val base = remember { vm.searchBase() }
-    LaunchedEffect(query) {
+    val folder = remember { vm.searchBase() }
+    val storage = remember { vm.storageRoot() }
+    var everywhere by rememberSaveable { mutableStateOf(false) }
+    val base = if (everywhere) storage ?: folder else folder
+    LaunchedEffect(query, everywhere) {
         delay(300)
-        vm.runSearch(query)
+        vm.runSearch(query, base)
     }
     Column(modifier.fillMaxHeight().padding(horizontal = 12.dp)) {
         OutlinedTextField(
@@ -625,9 +647,29 @@ private fun SearchPanel(vm: FilesViewModel, modifier: Modifier, onPick: (String)
             onValueChange = { query = it },
             singleLine = true,
             leadingIcon = { Icon(Icons.Outlined.Search, null, tint = c.gold) },
+            trailingIcon = {
+                IconButton(onClick = onClose, modifier = Modifier.testTag("search_close")) {
+                    Icon(Icons.Outlined.Close, stringResource(R.string.search_close), tint = c.textMuted)
+                }
+            },
             placeholder = { Text(stringResource(R.string.search_hint, base?.let { File(it).name } ?: "")) },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("search_field"),
         )
+        // Var sökningen görs: mappen som är öppen eller hela lagringen
+        if (storage != null && folder != null && storage != folder) {
+            Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(false to File(folder).name, true to stringResource(R.string.search_everywhere)).forEach { (all, label) ->
+                    val sel = everywhere == all
+                    Box(
+                        Modifier.clip(RoundedCornerShape(16.dp)).background(if (sel) c.selection else c.background)
+                            .border(1.dp, if (sel) c.gold else c.line, RoundedCornerShape(16.dp))
+                            .clickable { everywhere = all }.padding(horizontal = 12.dp, vertical = 6.dp)
+                            .testTag(if (all) "search_all" else "search_here"),
+                    ) { Text(label, fontFamily = Inter, fontSize = 13.sp, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                }
+            }
+        }
+        Text(stringResource(R.string.search_tip), fontFamily = Inter, fontSize = 12.sp, color = c.textMuted, modifier = Modifier.padding(bottom = 6.dp))
         when {
             s.running -> Text(stringResource(R.string.searching), color = c.textMuted, fontFamily = Inter)
             s.results?.isEmpty() == true -> Text(stringResource(R.string.search_none), color = c.textMuted, fontFamily = Inter)

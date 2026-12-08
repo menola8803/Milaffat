@@ -130,6 +130,63 @@ class FileOpsTest {
         assertEquals(listOf("Semester.jpg", "semester-2.mp4"), hits)
     }
 
+    @Test fun searchWithWildcards() = runBlocking {
+        val d = tmp.newFolder("jokrar")
+        make(d, "Rapport.DOCX"); make(d, "a/b/brev.docx"); make(d, "brev.docx.bak"); make(d, "docx-lista.txt")
+        make(d, "rapport1.pdf"); make(d, "rapport12.pdf")
+        fun names(q: String) = runBlocking { FileOps.search(d, q, showHidden = false).map { it.name }.sorted() }
+        assertEquals(listOf("Rapport.DOCX", "brev.docx"), names("*.docx"))
+        assertEquals(listOf("Rapport.DOCX", "brev.docx"), names("  *.DocX "))
+        assertEquals(listOf("rapport1.pdf"), names("rapport?.pdf"))
+        assertEquals(listOf("rapport1.pdf", "rapport12.pdf"), names("rapport*.pdf"))
+        // Utan jokertecken: namnet ska innehålla texten
+        assertEquals(listOf("Rapport.DOCX", "brev.docx", "brev.docx.bak", "docx-lista.txt"), names("docx"))
+        assertEquals(listOf("brev.docx", "brev.docx.bak"), names("brev docx"))
+        // Två mönster samtidigt
+        assertEquals(listOf("Rapport.DOCX", "brev.docx", "rapport1.pdf", "rapport12.pdf"), names("*.docx *.pdf"))
+        // Specialtecken i namn tolkas som vanliga tecken
+        make(d, "a+b (1).txt")
+        assertEquals(listOf("a+b (1).txt"), names("\"a+b (*).txt\""))
+        assertEquals(emptyList<String>(), names(""))
+        // Stjärna på båda sidor: texten var som helst i namnet
+        make(d, "Trade-2025.pdf"); make(d, "x/mytrade.xlsx"); make(d, "trade"); make(d, "tra-de.txt")
+        assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx", "trade"), names("*trade*"))
+        assertEquals(listOf("Trade-2025.pdf", "trade"), names("trade*"))
+        assertEquals(listOf("trade"), names("*trade")) // måste sluta på trade
+        assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx"), names("*trade*.*"))
+        // Citattecken runt mönstret, även mobilens typografiska “ ”
+        assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx", "trade"), names("\"*trade*\""))
+        assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx", "trade"), names("“*trade*”"))
+        assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx", "trade"), names("'*trade*'"))
+        assertEquals(listOf("Trade-2025.pdf", "mytrade.xlsx", "trade"), names("\"*trade*"))
+        // Fras med mellanslag inom citattecken
+        make(d, "min rapport.docx"); make(d, "rapport min.docx")
+        assertEquals(listOf("min rapport.docx"), names("\"min rapport\""))
+        assertEquals(listOf("min rapport.docx", "rapport min.docx"), names("min rapport"))
+        // Mönster plus ord: Word-filer som innehåller "rapport"
+        assertEquals(listOf("Rapport.DOCX", "min rapport.docx", "rapport min.docx"), names("*.docx rapport"))
+    }
+
+    @Test fun searchEveryExtension() = runBlocking {
+        val d = tmp.newFolder("andelser")
+        val exts = listOf("pdf", "docx", "doc", "xlsx", "xls", "pptx", "odt", "txt", "csv", "jpg", "jpeg", "png", "heic", "gif",
+            "webp", "mp4", "mkv", "mov", "mp3", "m4a", "wav", "flac", "zip", "7z", "rar", "apk", "html", "json", "epub")
+        exts.forEachIndexed { i, e ->
+            make(d, "fil$i.$e")                  // direkt i mappen
+            make(d, "under/djupt/Stor$i.${e.uppercase()}") // djupt ner, versaler
+        }
+        for (e in exts) {
+            val star = FileOps.search(d, "*.$e", showHidden = false).map { it.name.lowercase() }
+            // Exakt de två filerna med just den ändelsen, inget annat (t.ex. inte .doc för *.docx eller tvärtom)
+            assertEquals("*.$e", 2, star.size)
+            assertTrue("*.$e", star.all { it.endsWith(".$e") })
+            val plain = FileOps.search(d, e, showHidden = false).map { it.name.lowercase() }
+            assertTrue("$e", plain.count { it.endsWith(".$e") } == 2)
+            val dot = FileOps.search(d, ".$e", showHidden = false).map { it.name.lowercase() }
+            assertTrue(".$e", dot.count { it.endsWith(".$e") } == 2)
+        }
+    }
+
     @Test fun zipRoundTrip() = runBlocking {
         val d = tmp.newFolder("z")
         val folder = File(d, "Bilder").apply { mkdir() }

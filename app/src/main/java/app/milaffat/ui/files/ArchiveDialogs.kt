@@ -59,17 +59,20 @@ internal fun PasswordField(value: String, onChange: (String) -> Unit, label: Str
 /** Skapa arkiv: namn, format, komprimering och lösenord. */
 @Composable
 fun CreateArchiveDialog(
+    /** Öppnad från Lås-knappen: ZIP med lösenord är förvalt. */
+    locked: Boolean = false,
     defaultName: String,
     count: Int,
     bytes: String,
     onDismiss: () -> Unit,
-    onCreate: (name: String, format: ArchiveFormat, level: Int, password: CharArray?) -> Unit,
+    onCreate: (name: String, format: ArchiveFormat, level: Int, password: CharArray?, removeOriginals: Boolean) -> Unit,
 ) {
     val c = M.colors
     var name by remember { mutableStateOf(defaultName) }
     var format by remember { mutableStateOf(ArchiveFormat.ZIP) }
     var level by remember { mutableFloatStateOf(5f) }
-    var protect by remember { mutableStateOf(false) }
+    var protect by remember { mutableStateOf(locked) }
+    var removeOriginals by remember { mutableStateOf(locked) }
     var pw by remember { mutableStateOf("") }
     var pw2 by remember { mutableStateOf("") }
     var show by remember { mutableStateOf(false) }
@@ -81,7 +84,7 @@ fun CreateArchiveDialog(
         Column(Modifier.fillMaxSize().background(c.background).systemBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                    Text(stringResource(R.string.arc_title), fontFamily = Serif, fontSize = 26.sp, color = c.text)
+                    Text(stringResource(if (locked) R.string.lock_title else R.string.arc_title), fontFamily = Serif, fontSize = 26.sp, color = c.text)
                     Text(stringResource(R.string.arc_selected, count, bytes), fontFamily = Inter, fontSize = 14.sp, color = c.textMuted)
                 }
                 CircleButton(Icons.Outlined.Close, stringResource(R.string.action_cancel), onClick = onDismiss)
@@ -153,8 +156,24 @@ fun CreateArchiveDialog(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.card).border(1.dp, c.line, RoundedCornerShape(10.dp))
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.lock_remove), fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = c.text)
+                        Text(stringResource(R.string.lock_remove_sub), fontFamily = Inter, fontSize = 13.sp, color = c.textMuted)
+                    }
+                    Switch(
+                        checked = removeOriginals, onCheckedChange = { removeOriginals = it },
+                        colors = SwitchDefaults.colors(checkedTrackColor = Navy, checkedThumbColor = c.gold),
+                        modifier = Modifier.testTag("arc_remove"),
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
                 Text(
-                    stringResource(R.string.arc_info), fontFamily = Inter, fontSize = 14.sp, color = c.textMuted,
+                    stringResource(if (locked) R.string.lock_info else R.string.arc_info), fontFamily = Inter, fontSize = 14.sp, color = c.textMuted,
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).border(1.dp, c.line, RoundedCornerShape(10.dp)).padding(14.dp),
                 )
             }
@@ -163,10 +182,10 @@ fun CreateArchiveDialog(
                     Text(stringResource(R.string.action_cancel).uppercase(), style = LabelCaps, color = c.text)
                 }
                 Button(
-                    onClick = { onCreate(name, format, level.toInt(), if (protect && canProtect) pw.toCharArray() else null) },
+                    onClick = { onCreate(name, format, level.toInt(), if (protect && canProtect) pw.toCharArray() else null, removeOriginals) },
                     enabled = ok, modifier = Modifier.weight(1f).height(52.dp).testTag("arc_create"), shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(containerColor = Navy),
-                ) { Text(stringResource(R.string.arc_create).uppercase(), style = LabelCaps, color = Color.White) }
+                ) { Text(stringResource(if (locked) R.string.action_lock else R.string.arc_create).uppercase(), style = LabelCaps, color = Color.White) }
             }
         }
     }

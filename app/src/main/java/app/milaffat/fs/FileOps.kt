@@ -166,15 +166,43 @@ object FileOps {
     fun sizeOf(f: File): Long =
         if (f.isDirectory) f.walkTopDown().filter { it.isFile }.sumOf { it.length() } else f.length()
 
-    suspend fun search(root: File, query: String, showHidden: Boolean, limit: Int = 500): List<FsEntry> {
+    /**
+     * Hur ett filnamn jämförs med sökningen, utan hänsyn till stora/små bokstäver:
+     * med * eller ? som jokertecken (t.ex. "*.docx", "rapport?.pdf") ska hela namnet passa;
+     * annars ska namnet innehålla varje ord (t.ex. "docx" eller "semester 2025").
+     */
+    fun nameMatcher(query: String): (String) -> Boolean {
+        // Citattecken (även mobilens “ ” och ‘ ’) håller ihop en fras med mellanslag: "min rapport"
         val q = query.trim().lowercase()
+            .replace('\u201C', '"').replace('\u201D', '"').replace('\u201E', '"')
+            .replace('\u2018', '\'').replace('\u2019', '\'')
+        val tokens = Regex("\"([^\"]*)\"?|'([^']*)'|(\\S+)").findAll(q)
+            .map { m -> m.groupValues[1].ifEmpty { m.groupValues[2] }.ifEmpty { m.groupValues[3] } }
+            .map { it.trim('"') }
+            .filter { it.isNotEmpty() }
+            .toList()
+        if (tokens.isEmpty()) return { false }
+        fun glob(t: String) = Regex(
+            t.map { ch -> when (ch) { '*' -> ".*"; '?' -> "."; else -> Regex.escape(ch.toString()) } }.joinToString(""),
+            RegexOption.IGNORE_CASE,
+        )
+        val patterns = tokens.filter { '*' in it || '?' in it }.map { glob(it) }
+        val words = tokens.filter { '*' !in it && '?' !in it }
+        return { name ->
+            val n = name.lowercase()
+            (patterns.isEmpty() || patterns.any { it.matches(name) }) && words.all { n.contains(it) }
+        }
+    }
+
+    suspend fun search(root: File, query: String, showHidden: Boolean, limit: Int = 500): List<FsEntry> {
+        val match = nameMatcher(query)
         val out = ArrayList<FsEntry>()
         val walk = root.walkTopDown().onEnter { showHidden || !it.name.startsWith(".") || it == root }
         for (f in walk) {
             currentCoroutineContext().ensureActive()
             if (f == root) continue
             if (!showHidden && f.name.startsWith(".")) continue
-            if (f.name.lowercase().contains(q)) {
+            if (match(f.name)) {
                 out.add(toEntry(f))
                 if (out.size >= limit) break
             }
