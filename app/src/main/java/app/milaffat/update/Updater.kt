@@ -22,6 +22,8 @@ data class Release(val version: String, val apkUrl: String, val notes: String)
 object Updater {
     const val REPO = "menola8803/Milaffat"
     private const val API = "https://api.github.com/repos/$REPO/releases/latest"
+    /** Kan bytas i tester för att låtsas att API:et inte svarar. */
+    internal var apiUrl = API
 
     /** Jämför versioner som "1.0.12" och "v1.2". Positivt om [a] är nyare än [b]. */
     fun compareVersions(a: String, b: String): Int {
@@ -39,6 +41,7 @@ object Updater {
     fun isNewer(remote: String, installed: String = BuildConfig.VERSION_NAME) = compareVersions(remote, installed) > 0
 
     private const val WEB_LATEST = "https://github.com/$REPO/releases/latest"
+    private const val WEB_APK = "https://github.com/$REPO/releases/latest/download/Milaffat.apk"
 
     /**
      * Läser senaste releasen. Först via GitHubs API; om det inte går (t.ex. när mobiloperatören
@@ -50,16 +53,23 @@ object Updater {
             latestFromApi()
         } catch (e: Exception) {
             try {
-                latestFromWeb()
+                latestFromWeb(WEB_LATEST)
             } catch (e2: Exception) {
-                throw java.io.IOException(e.message ?: e2.message, e2)
+                try {
+                    latestFromWeb(WEB_APK)
+                } catch (e3: Exception) {
+                    throw java.io.IOException(e.message ?: e3.message, e3)
+                }
             }
         }
     }
 
-    /** Läser versionen ur omdirigeringen /releases/latest → /releases/tag/vX. */
-    internal fun latestFromWeb(): Release {
-        val conn = (URL(WEB_LATEST).openConnection() as HttpURLConnection).apply {
+    /**
+     * Läser versionen ur GitHubs omdirigering, utan API och utan frågegräns:
+     * /releases/latest → /releases/tag/vX, eller /releases/latest/download/Milaffat.apk → /releases/download/vX/Milaffat.apk.
+     */
+    internal fun latestFromWeb(url: String = WEB_LATEST): Release {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             instanceFollowRedirects = false
             connectTimeout = 10_000
             readTimeout = 15_000
@@ -75,11 +85,17 @@ object Updater {
         }
     }
 
-    fun tagFromLocation(loc: String): String? =
-        loc.substringAfter("/releases/tag/", "").substringBefore('?').substringBefore('/').ifEmpty { null }
+    fun tagFromLocation(loc: String): String? {
+        val rest = when {
+            "/releases/tag/" in loc -> loc.substringAfter("/releases/tag/")
+            "/releases/download/" in loc -> loc.substringAfter("/releases/download/")
+            else -> return null
+        }
+        return rest.substringBefore('?').substringBefore('/').ifEmpty { null }
+    }
 
     private fun latestFromApi(): Release {
-        val conn = (URL(API).openConnection() as HttpURLConnection).apply {
+        val conn = (URL(apiUrl).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
             readTimeout = 15_000
             setRequestProperty("Accept", "application/vnd.github+json")
