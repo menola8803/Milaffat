@@ -49,19 +49,16 @@ object Updater {
      * webbsidan, som skickar vidare till den senaste versionens sida.
      */
     suspend fun latest(): Release = withContext(Dispatchers.IO) {
-        try {
-            latestFromApi()
-        } catch (e: Exception) {
+        // Samma väg som en webbläsare (github.com) först, API:et sist. Alla fel, även DNS, provar nästa väg.
+        val errors = ArrayList<String>()
+        for (way in listOf<() -> Release>({ latestFromWeb(WEB_LATEST) }, { latestFromWeb(WEB_APK) }, { latestFromApi() })) {
             try {
-                latestFromWeb(WEB_LATEST)
-            } catch (e2: Exception) {
-                try {
-                    latestFromWeb(WEB_APK)
-                } catch (e3: Exception) {
-                    throw java.io.IOException(e.message ?: e3.message, e3)
-                }
+                return@withContext way()
+            } catch (e: Exception) {
+                errors.add(e.message ?: e.javaClass.simpleName)
             }
         }
+        throw java.io.IOException(errors.first())
     }
 
     /**
