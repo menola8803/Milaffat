@@ -28,19 +28,32 @@ import org.junit.runner.RunWith
 
 /**
  * Som när "Mobildata" är avstängt för Milaffat i telefonens Appinfo: telefonen har nät,
- * men appen får inte använda det. Nätet stängs av på riktigt för appen med Androids eget kommando.
+ * men appen får inte använda det. Se [setAppNetwork] för hur det görs i testet.
  */
 @RunWith(AndroidJUnit4::class)
 class NetAccessTest {
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()
     private fun s(id: Int) = ctx.getString(id)
-    private val pkg get() = InstrumentationRegistry.getInstrumentation().targetContext.packageName
 
+    /**
+     * Stänger nätet för appen. Emulatorn (Android 14) har inget kommando som stänger nätet för en
+     * enda app, så här görs det inne i appen: alla anslutningar nekas med samma fel som Android ger
+     * (EPERM) och namnuppslag misslyckas. Telefonen har fortfarande nät.
+     */
     private fun setAppNetwork(on: Boolean) {
-        val out = TestSupport.shell("cmd connectivity set-package-networking-enabled $on $pkg")
-        println("set-package-networking-enabled $on: $out")
-        assertFalse(out, out.contains("Unknown", ignoreCase = true) || out.contains("Exception"))
+        if (on) {
+            NetAccess.connect = { addr, t -> java.net.Socket().use { it.connect(addr, t) } }
+            UpdateNet.systemDns = okhttp3.Dns.SYSTEM
+            UpdateNet.dohEnabled = true
+        } else {
+            NetAccess.connect = { _, _ -> throw java.net.SocketException("connect failed: EPERM (Operation not permitted)") }
+            UpdateNet.systemDns = object : okhttp3.Dns {
+                override fun lookup(hostname: String): List<java.net.InetAddress> =
+                    throw java.net.UnknownHostException("Unable to resolve host \"$hostname\": No address associated with hostname")
+            }
+            UpdateNet.dohEnabled = false
+        }
         UpdateNet.client.connectionPool.evictAll()
     }
 
@@ -49,10 +62,7 @@ class NetAccessTest {
         Settings.update { AppSettings(rememberLocation = false, backTwice = false) }
     }
 
-    @After fun teardown() {
-        TestSupport.shell("cmd connectivity set-package-networking-enabled true $pkg")
-        UpdateNet.client.connectionPool.evictAll()
-    }
+    @After fun teardown() { setAppNetwork(true) }
 
     @Test fun normalNetworkIsOk() = runBlocking {
         assertEquals(NetAccess.State.OK, NetAccess.check(ctx))

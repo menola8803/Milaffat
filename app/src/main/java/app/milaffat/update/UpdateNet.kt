@@ -18,6 +18,9 @@ object UpdateNet {
     /** Kan bytas i tester för att låtsas att telefonens DNS inte fungerar. */
     internal var systemDns: Dns = Dns.SYSTEM
 
+    /** Kan stängas av i tester (som när appen inte får använda nätet alls). */
+    internal var dohEnabled = true
+
     private val bootstrap = OkHttpClient.Builder()
         .connectTimeout(8, TimeUnit.SECONDS)
         .readTimeout(8, TimeUnit.SECONDS)
@@ -48,6 +51,7 @@ object UpdateNet {
             } catch (e: UnknownHostException) {
                 e
             }
+            if (!dohEnabled) throw first
             for ((i, server) in dohServers.withIndex()) {
                 try {
                     val r = server.lookup(hostname)

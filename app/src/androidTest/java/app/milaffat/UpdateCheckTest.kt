@@ -24,6 +24,7 @@ class UpdateCheckTest {
     @After fun restore() {
         Updater.apiUrl = realApi
         UpdateNet.systemDns = Dns.SYSTEM
+        UpdateNet.dohEnabled = true
     }
 
     /** Som en VPN vars DNS inte svarar: telefonens namnuppslag misslyckas alltid. */
@@ -82,5 +83,6 @@ class UpdateCheckTest {
         val head = apk.inputStream().use { ByteArray(2).also { b -> it.read(b) } }
         assertEquals("PK", String(head))
         apk.delete()
+        Unit
     }
 }

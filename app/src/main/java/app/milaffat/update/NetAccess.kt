@@ -22,6 +22,9 @@ object NetAccess {
     /** Kan bytas i tester. */
     internal var probe: suspend (Context) -> State = { realProbe(it) }
 
+    /** Öppnar en anslutning. Kan bytas i tester för att låtsas att nätet är stängt för appen. */
+    internal var connect: (InetSocketAddress, Int) -> Unit = { addr, timeout -> Socket().use { it.connect(addr, timeout) } }
+
     suspend fun check(context: Context): State = probe(context)
 
     /** Har telefonen något nät alls (wifi, 4G, 5G, VPN)? */
@@ -44,14 +47,14 @@ object NetAccess {
         // Telefonen har nät. Når appen ut? Prova direkt på IP-adress (inget namnuppslag behövs).
         for (ip in listOf("1.1.1.1", "8.8.8.8")) {
             try {
-                Socket().use { it.connect(InetSocketAddress(ip, 443), 4000) }
+                connect(InetSocketAddress(ip, 443), 4000)
                 return@withContext State.OK
             } catch (_: Exception) {
             }
         }
         try {
             val addr = UpdateNet.dns.lookup("github.com").first()
-            Socket().use { it.connect(InetSocketAddress(addr, 443), 4000) }
+            connect(InetSocketAddress(addr, 443), 4000)
             State.OK
         } catch (_: Exception) {
             State.BLOCKED

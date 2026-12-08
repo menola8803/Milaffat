@@ -34,6 +34,27 @@ object TestSupport {
         shell("appops set --uid $pkg MANAGE_EXTERNAL_STORAGE allow")
         shell("appops set $pkg MANAGE_EXTERNAL_STORAGE allow")
         shell("pm grant $pkg android.permission.POST_NOTIFICATIONS")
+        // Emulatorns egna "svarar inte"-rutor (t.ex. Pixel Launcher) ska inte ta våra tryck
+        shell("settings put global hide_error_dialogs 1")
+        dismissSystemDialogs()
+    }
+
+    /** Stänger en "… svarar inte"-ruta från systemet om en sådan visas (trycker Vänta). */
+    fun dismissSystemDialogs() {
+        val d = androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        repeat(3) {
+            val wait = d.findObject(androidx.test.uiautomator.By.res("android", "aerr_wait"))
+                ?: d.findObject(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("Wait|Vänta")).pkg("android"))
+                ?: return
+            wait.click()
+            d.waitForIdle()
+        }
+    }
+
+    /** Telefonens bakåtknapp, efter att eventuella systemrutor stängts. */
+    fun pressBack() {
+        dismissSystemDialogs()
+        androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
     }
 
     /** Skapar testfiler: text, bild, pdf, ljud och docx. */

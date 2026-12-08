@@ -95,7 +95,7 @@ class SearchUiTest {
         // 1. Samma knapp högst upp stänger
         open()
         TestSupport.shot(rule, "11d-sok-oppen")
-        rule.onNodeWithContentDescription(s(R.string.search_close)).performClick()
+        rule.onAllNodesWithContentDescription(s(R.string.search_close))[0].performClick() // knappen högst upp
         rule.waitUntil(5_000) { !searchShown() }
         rule.waitForText(s(R.string.active_panel))
         // 2. Krysset i sökrutan stänger
@@ -104,7 +104,7 @@ class SearchUiTest {
         rule.waitUntil(5_000) { !searchShown() }
         // 3. Telefonens bakåtknapp stänger, och appen ligger kvar
         open()
-        androidx.test.uiautomator.UiDevice.getInstance(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()).pressBack()
+        TestSupport.pressBack()
         rule.waitUntil(5_000) { !searchShown() }
         rule.waitForText(s(R.string.active_panel))
         // Sök i listan till höger växlar också

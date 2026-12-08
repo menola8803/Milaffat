@@ -107,7 +107,7 @@ class StorageUiTest {
             val copy = File(dir, "kopia/foto.png").absolutePath
             rule.waitUntil(30_000) { rule.onAllNodes(hasTestTag("dup_row_$copy")).fetchSemanticsNodes().isNotEmpty() }
             TestSupport.shot(rule, "43-dubbletter-fran-listan")
-            androidx.test.uiautomator.UiDevice.getInstance(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()).pressBack()
+            TestSupport.pressBack()
             rule.waitForText(s(R.string.active_panel), timeout = 10_000)
             assertTrue(File(copy).exists()) // inget raderat utan att man ber om det
         } finally {
