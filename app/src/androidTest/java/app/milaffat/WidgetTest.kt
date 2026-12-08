@@ -96,17 +96,17 @@ class WidgetTest {
     @Test fun widgetOpensFolder() {
         TestSupport.grantPermissions()
         Settings.update { AppSettings(rememberLocation = false, backTwice = false) }
-        val dir = File("/sdcard/MilaffatWidget/inne").apply { mkdirs() }
+        val dir = File(android.os.Environment.getExternalStorageDirectory(), "MilaffatWidget/inne").apply { mkdirs() }
         File(dir, "hittad.txt").writeText("x")
         try {
-            val i = Intent(ctx, MainActivity::class.java).putExtra(WidgetOpen.EXTRA, WidgetOpen.path(dir.parent!!))
+            val i = Intent(ctx, MainActivity::class.java).putExtra(WidgetOpen.EXTRA, WidgetOpen.path("/sdcard/MilaffatWidget"))
             ActivityScenario.launch<MainActivity>(i).use {
                 rule.waitUntil(20_000) {
                     rule.onAllNodes(androidx.compose.ui.test.hasText("inne")).fetchSemanticsNodes().isNotEmpty()
                 }
             }
         } finally {
-            File("/sdcard/MilaffatWidget").deleteRecursively()
+            File(android.os.Environment.getExternalStorageDirectory(), "MilaffatWidget").deleteRecursively()
         }
     }
 }

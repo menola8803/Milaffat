@@ -107,7 +107,7 @@ class MainActivity : AppCompatActivity() {
                     if (screen == Screen.VAULT && w != W.VAULT) vaultVm.close()
                     screen = when {
                         w.startsWith("path:") -> {
-                            val p = w.removePrefix("path:")
+                            val p = runCatching { File(w.removePrefix("path:")).canonicalPath }.getOrDefault(w.removePrefix("path:"))
                             if (File(p).isDirectory) {
                                 kotlinx.coroutines.withTimeoutOrNull(5000) { filesVm.roots.first { it.isNotEmpty() } }
                                 filesVm.reveal(filesVm.active.value, p, select = false)
