@@ -46,7 +46,8 @@ object TestSupport {
             val wait = d.findObject(androidx.test.uiautomator.By.res("android", "aerr_wait"))
                 ?: d.findObject(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("Wait|Vänta")).pkg("android"))
                 ?: return
-            wait.click()
+            // Rutan kan försvinna av sig själv mellan sökning och tryck
+            runCatching { wait.click() }
             d.waitForIdle()
         }
     }

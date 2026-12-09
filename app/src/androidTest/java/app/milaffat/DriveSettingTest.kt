@@ -87,4 +87,27 @@ class DriveSettingTest {
         assertTrue(rule.onAllNodes(hasTestTag("f_host")).fetchSemanticsNodes().isEmpty())
         shot(rule, "91-ny-google-drive")
     }
+
+    /** Drive-kortet under Nätverk: "Slå på" när Drive är av, "Lägg till" öppnar inloggningen, och "Tillagd" när det finns. */
+    @Test fun driveCardOnNetwork() {
+        rule.onNode(hasText(s(R.string.net_short)) and hasAnyAncestor(hasTestTag("toolbar"))).performScrollTo().performClick()
+        rule.waitUntil(10_000) { rule.onAllNodes(hasTestTag("net_drive_enable")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForText(s(R.string.net_drive_off))
+        assertTrue("gamla texten är borta", rule.onAllNodes(hasText("senare version", substring = true)).fetchSemanticsNodes().isEmpty())
+        shot(rule, "92-drive-kort-av")
+        rule.onNodeWithTag("net_drive_enable").performScrollTo().performClick()
+        rule.waitUntil(5_000) { Settings.state.value.googleDrive }
+        rule.waitForText(s(R.string.net_drive_none))
+        rule.onNodeWithTag("net_drive_add").performScrollTo().performClick()
+        // Dialogen öppnas direkt med Google Drive valt
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("f_google")).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(rule.onAllNodes(hasTestTag("f_host")).fetchSemanticsNodes().isEmpty())
+        shot(rule, "93-drive-kort-lagg-till")
+        rule.onNode(hasText(s(R.string.action_cancel)) and hasClickAction()).performClick()
+        ConnStore.save(RemoteConn("t-drive2", "Drive Test", Proto.GDRIVE, "test@example.com", user = "test@example.com"))
+        rule.waitForText(s(R.string.net_drive_ready))
+        rule.waitForText("Drive Test")
+        assertTrue(rule.onAllNodes(hasTestTag("net_drive_add")).fetchSemanticsNodes().isEmpty())
+        shot(rule, "94-drive-kort-tillagd")
+    }
 }

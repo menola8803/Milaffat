@@ -219,7 +219,6 @@
     <string name="net_disconnect">Disconnect</string>
     <string name="net_folder_empty">The folder is empty</string>
     <string name="net_required">Fill in name and address</string>
-    <string name="net_cloud_soon">Google Drive is coming in a later version</string>
     <string name="net_short">Network</string>
     <string name="tv_title">Show on TV</string>
     <string name="tv_short">To TV</string>
@@ -452,6 +451,7 @@
         <item>TV</item>
         <item>Storage</item>
         <item>Backup</item>
+        <item>Restore</item>
         <item>Widgets</item>
         <item>Updates and internet</item>
         <item>View images, text and PDF</item>
@@ -467,10 +467,11 @@
         <item>Tap the magnifier. Choose whether to search the open folder or all storage. Type part of the name, for example invoice. A star means anything: *.pdf finds all PDF files, *trade* every name containing trade. Several words must all be in the name, and quotes keep a phrase together: \"my report\". Tap the magnifier again, the cross or back to close the search. Sort and show hidden files are in the list on the right.</item>
         <item>Select a folder and tap Details in the list on the right. You see the number of subfolders and files directly in the folder, the total including all subfolders, the size, and how many files each subfolder holds. If you select several items, you see the total for all of them. Next to each folder in the list, a folder icon shows the number of subfolders and a file icon the number of files.</item>
         <item>The Wi-Fi server lets a computer on the same Wi-Fi reach the phone\'s files. Start the server and type the address and PIN in the computer\'s browser.</item>
-        <item>Under Network you add shared folders (SMB, SFTP, FTP, WebDAV). Turn on Google Drive in Settings, Cloud, then add it under Network.</item>
+        <item>Under Network you add shared folders (SMB, SFTP, FTP, WebDAV). Google Drive is turned on right on the Drive card under Network (or under Settings, Cloud) and then added with Add.</item>
         <item>Under TV you play photos, videos and music on a Chromecast or smart TV on the same Wi-Fi. You can also share the phone\'s screen there.</item>
         <item>Storage shows what takes up space. Duplicates is right in the list on the right, and under Storage, Review and clean. Choose to compare content, name, size or similar photos. The app selects the copies and keeps the original. Tap Delete to remove them. To search one folder: open or select it and tap Duplicates. At the top you choose that folder or all storage. With Choose folder… you can find any folder and tap Search here. Recent folders are kept as buttons.</item>
-        <item>Under Backup you create jobs that copy folders to another folder or a network server, once or on a schedule.</item>
+        <item>Under Backup you create jobs. Choose the source with Choose folder. The phone, connected USB/OTG disks (SD cards, USB sticks, SSDs) and every server and cloud you added under Network are shown as targets automatically. Tick one or more targets; each gets its own folder and its own time (manual, daily or weekly, set with a clock or keyboard) and becomes its own job. Backup recognises the disk by id, size and a small marker file. If the disk is missing you get a warning and a notification; if another card is connected you are told so and can choose to use it instead. When the original disk is plugged back in, the missed backup can run right away. Each job shows the last successful backup, next run and history.</item>
+        <item>Tap a backup job and then Restore. Choose which backup (latest or a date), tick folders or files, choose a version for a file, and choose where: original location, a new folder or any folder. Also choose what happens if the file already exists: keep both, overwrite or skip. Deleted files can be restored too.</item>
         <item>Press and hold the home screen and choose Widgets to add Milaffat: favorites, storage or Wi-Fi server.</item>
         <item>In Settings, About, you check for new versions. If the app may not use the internet, it says so with an Allow button. Then turn on mobile data and Wi-Fi for Milaffat in the phone\'s settings.</item>
         <item>Images: pinch with two fingers to zoom where your fingers are, drag with one finger to move, double-tap to zoom in and again to zoom out. Swipe to the next image when it is not zoomed. Text and Word (docx): pinch with two fingers for larger or smaller text. PDF pages are bone white, also in dark mode. The moon button makes the pages dark if you want.</item>
@@ -515,4 +516,47 @@
     <string name="cert_serial">Serial number</string>
     <string name="cert_sha256">SHA-256 fingerprint</string>
     <string name="cert_error">Could not read the certificate: %1$s</string>
+    <string name="bk_alerts">Backup alerts</string>
+    <string name="bk_not_run">Backup %1$s did not run</string>
+    <string name="bk_disk_missing">Disk %1$s is not connected. Backup cannot run until it is plugged in.</string>
+    <string name="bk_disk_other">Wrong disk: %1$s is connected, but backup expects %2$s.</string>
+    <string name="bk_disk_back">%1$s is connected again</string>
+    <string name="bk_run_missed">Missed backup %1$s can run now</string>
+    <string name="bk_phone">Phone</string>
+    <string name="bk_free">%1$s free</string>
+    <string name="bk_no_target">Choose at least one target</string>
+    <string name="bk_to_many">To (one or more)</string>
+    <string name="bk_add_network_hint">More targets: add a server or cloud under Network, or plug in a USB disk.</string>
+    <string name="bk_many_jobs">Creates %1$d jobs, one per target</string>
+    <string name="bk_folder">Folder</string>
+    <string name="pick_this_folder">Choose this folder</string>
+    <string name="bk_time_title">Choose time</string>
+    <string name="bk_time_keyboard">Type time</string>
+    <string name="bk_never">Has not run yet</string>
+    <string name="bk_last_ok">Last success: %1$s</string>
+    <string name="bk_disk_waiting">Waiting for %1$s. Plug in the disk.</string>
+    <string name="bk_disk_present">%1$s is connected. Missed backup can run.</string>
+    <string name="bk_use_this_disk">Use this disk instead</string>
+    <string name="bk_restore">Restore</string>
+    <string name="bk_restore_from_job">Restore from %1$s</string>
+    <string name="bk_restore_from">From which backup</string>
+    <string name="bk_latest">Latest</string>
+    <string name="bk_restore_what">Selected: %1$d files, %2$s</string>
+    <string name="bk_deleted">deleted</string>
+    <string name="bk_versions_n">%1$d versions</string>
+    <string name="bk_restore_to">Restore to</string>
+    <string name="bk_to_original">Original location</string>
+    <string name="bk_to_new">New folder</string>
+    <string name="bk_if_exists">If the file already exists</string>
+    <string name="bk_keep_both">Keep both</string>
+    <string name="bk_overwrite">Overwrite</string>
+    <string name="bk_skip">Skip</string>
+    <string name="bk_restored">Done: %1$d restored, %2$d skipped</string>
+    <string name="bk_restore_go">Restore %1$d files</string>
+    <string name="bk_restored_folder">%1$s restored %2$s</string>
+    <string name="net_drive_off">Off. Turn on to use Drive as a folder and backup target.</string>
+    <string name="net_drive_none">On. Sign in to add your Drive.</string>
+    <string name="net_drive_ready">Added. Shown above and in Backup.</string>
+    <string name="net_drive_enable">Turn on</string>
+    <string name="net_drive_add">Add</string>
 </resources>

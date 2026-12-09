@@ -45,6 +45,13 @@ import app.milaffat.backup.BackupStore
 import app.milaffat.backup.Backups
 import app.milaffat.backup.Repeat
 import app.milaffat.backup.Schedule
+import app.milaffat.backup.BackupAlerts
+import app.milaffat.backup.DiskMatch
+import app.milaffat.backup.DiskMatcher
+import app.milaffat.backup.Disks
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import app.milaffat.net.ConnStore
 import app.milaffat.ui.components.CircleButton
 import app.milaffat.ui.components.SectionLabel
@@ -73,9 +80,7 @@ private fun iconFor(source: String): ImageVector {
     }
 }
 
-private fun hm(h: Int) = "%02d:00".format(h)
-
-private fun dayName(day: Int): String {
+internal fun dayName(day: Int): String {
     val c = Calendar.getInstance().apply { set(Calendar.DAY_OF_WEEK, day) }
     return SimpleDateFormat("EEEE", Locale.getDefault()).format(c.time)
 }
@@ -83,12 +88,13 @@ private fun dayName(day: Int): String {
 @Composable
 private fun scheduleText(j: BackupJob): String = when (j.repeat) {
     Repeat.MANUAL -> stringResource(R.string.bk_manual)
-    Repeat.DAILY -> stringResource(R.string.bk_daily_at, hm(j.hour))
-    Repeat.WEEKLY -> stringResource(R.string.bk_weekly_at, dayName(j.day), hm(j.hour))
+    Repeat.DAILY -> stringResource(R.string.bk_daily_at, timeText(j.hour, j.minute))
+    Repeat.WEEKLY -> stringResource(R.string.bk_weekly_at, dayName(j.day), timeText(j.hour, j.minute))
 }
 
 @Composable
 private fun targetText(j: BackupJob): String {
+    if (j.onDisk) return j.disk.label + " › " + j.diskRel.replace("/", " › ")
     if (!j.isRemote) return j.targetPath.removePrefix(root().path + "/")
     val conn = ConnStore.get(j.connId)
     return (conn?.name ?: "?") + if (j.targetPath.isNotEmpty()) " · /" + j.targetPath.trim('/') else ""
@@ -112,6 +118,18 @@ fun BackupScreen(onBack: () -> Unit) {
     var editing by remember { mutableStateOf<BackupJob?>(null) }
     var adding by remember { mutableStateOf(false) }
     var history by remember { mutableStateOf(false) }
+    var restoring by remember { mutableStateOf<BackupJob?>(null) }
+    // Vilka diskar som sitter i: läses om varannan sekund så att varningar och "Kör nu" stämmer
+    var diskState by remember { mutableStateOf<Map<String, DiskMatch>>(emptyMap()) }
+    LaunchedEffect(jobs) {
+        while (true) {
+            diskState = withContext(Dispatchers.IO) {
+                val disks = Disks.list(ctx)
+                jobs.filter { it.onDisk }.associate { it.id to DiskMatcher.match(it.disk, disks, Disks::readMarker) }
+            }
+            delay(2000)
+        }
+    }
     BackHandler { onBack() }
 
     Column(Modifier.fillMaxSize().background(c.background).systemBarsPadding()) {
@@ -138,7 +156,10 @@ fun BackupScreen(onBack: () -> Unit) {
                 }
             }
             items(jobs, key = { it.id }) { j ->
-                JobCard(j, expanded == j.id, j.id in running, onToggleExpand = { expanded = if (expanded == j.id) null else j.id }, onEdit = { editing = j })
+                JobCard(
+                    j, expanded == j.id, j.id in running, diskState[j.id],
+                    onToggleExpand = { expanded = if (expanded == j.id) null else j.id }, onEdit = { editing = j }, onRestore = { restoring = j },
+                )
                 Spacer(Modifier.height(8.dp))
             }
             if (runs.isNotEmpty()) {
@@ -166,14 +187,17 @@ fun BackupScreen(onBack: () -> Unit) {
     }
 
     if (adding || editing != null) {
-        JobEditor(editing, onDismiss = { adding = false; editing = null }) { job, changedTarget ->
-            if (changedTarget) BackupStore.resetState(job.id)
-            BackupStore.save(job)
-            Backups.schedule(ctx, job)
-            expanded = job.id
+        JobEditor(editing, onDismiss = { adding = false; editing = null }) { list, changedTarget ->
+            list.forEach { job ->
+                if (changedTarget) BackupStore.resetState(job.id)
+                BackupStore.save(job)
+                Backups.schedule(ctx, job)
+            }
+            expanded = list.firstOrNull()?.id
             adding = false; editing = null
         }
     }
+    restoring?.let { j -> RestoreDialog(j) { restoring = null } }
     if (history) {
         Dialog(onDismissRequest = { history = false }) {
             Column(Modifier.clip(RoundedCornerShape(14.dp)).background(c.card).padding(16.dp).heightIn(max = 520.dp)) {
@@ -187,7 +211,7 @@ fun BackupScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun RunRow(r: app.milaffat.backup.BackupRun) {
+private fun RunRow(r: app.milaffat.backup.BackupRun, showName: Boolean = true) {
     val c = M.colors
     val ctx = LocalContext.current
     Column {
@@ -195,7 +219,7 @@ private fun RunRow(r: app.milaffat.backup.BackupRun) {
             Box(Modifier.size(9.dp).clip(CircleShape).background(if (r.error == null) c.gold else Red))
             Spacer(Modifier.width(12.dp))
             Text(
-                r.name + " · " + (r.error ?: stringResource(R.string.bk_files, r.copied, Format.size(ctx, r.bytes))),
+                (if (showName) r.name + " · " else "") + (r.error ?: stringResource(R.string.bk_files, r.copied, Format.size(ctx, r.bytes))),
                 fontFamily = Inter, fontSize = 15.sp, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
             Text(whenText(r.time), fontFamily = Inter, fontSize = 14.sp, color = c.textMuted)
@@ -205,7 +229,10 @@ private fun RunRow(r: app.milaffat.backup.BackupRun) {
 }
 
 @Composable
-private fun JobCard(j: BackupJob, expanded: Boolean, running: Boolean, onToggleExpand: () -> Unit, onEdit: () -> Unit) {
+private fun JobCard(
+    j: BackupJob, expanded: Boolean, running: Boolean, disk: DiskMatch?,
+    onToggleExpand: () -> Unit, onEdit: () -> Unit, onRestore: () -> Unit,
+) {
     val c = M.colors
     val ctx = LocalContext.current
     val status = when {
@@ -213,9 +240,9 @@ private fun JobCard(j: BackupJob, expanded: Boolean, running: Boolean, onToggleE
         !j.enabled -> stringResource(R.string.bk_paused)
         j.lastError != null && j.lastRun > 0 -> j.lastError
         j.lastRun > 0 -> stringResource(R.string.bk_done_at, whenText(j.lastRun), j.lastCopied, Format.size(ctx, j.lastBytes))
-        else -> Schedule.next(j.repeat, j.hour, j.day, System.currentTimeMillis())?.let { stringResource(R.string.bk_next, whenText(it)) }
-            ?: stringResource(R.string.bk_manual)
+        else -> stringResource(R.string.bk_never)
     }
+    val next = if (j.enabled) Schedule.next(j, System.currentTimeMillis()) else null
     val shape = RoundedCornerShape(10.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape)
@@ -235,6 +262,12 @@ private fun JobCard(j: BackupJob, expanded: Boolean, running: Boolean, onToggleE
                     color = if (j.lastError != null && !running && j.enabled) Red else c.gold, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.testTag("bk_status_${j.name}"),
                 )
+                val lastOk = BackupStore.lastOk(j.id)
+                val extra = listOfNotNull(
+                    if (j.lastError != null && lastOk > 0) stringResource(R.string.bk_last_ok, whenText(lastOk)) else null,
+                    next?.let { stringResource(R.string.bk_next, whenText(it)) },
+                ).joinToString(" · ")
+                if (extra.isNotEmpty()) Text(extra, fontFamily = Inter, fontSize = 13.sp, color = c.textMuted, modifier = Modifier.testTag("bk_next_${j.name}"))
             }
             if (running) CircularProgressIndicator(Modifier.size(22.dp), color = c.gold, strokeWidth = 2.dp)
             Spacer(Modifier.width(8.dp))
@@ -244,6 +277,7 @@ private fun JobCard(j: BackupJob, expanded: Boolean, running: Boolean, onToggleE
                 colors = SwitchDefaults.colors(checkedTrackColor = Navy, checkedThumbColor = c.gold),
             )
         }
+        DiskBanner(j, disk, running)
         if (expanded) {
             HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = c.line)
             Column(Modifier.padding(start = 82.dp, end = 14.dp, bottom = 12.dp)) {
@@ -254,8 +288,10 @@ private fun JobCard(j: BackupJob, expanded: Boolean, running: Boolean, onToggleE
                 }
                 Spacer(Modifier.height(10.dp))
                 Conditions(j) { n -> BackupStore.save(n); Backups.schedule(ctx, n) }
+                JobHistory(j)
                 Row(Modifier.padding(top = 6.dp)) {
                     TextButton(onClick = onEdit, modifier = Modifier.testTag("bk_edit")) { Text(stringResource(R.string.action_edit), color = c.gold) }
+                    TextButton(onClick = onRestore, modifier = Modifier.testTag("bk_restore")) { Text(stringResource(R.string.bk_restore), color = c.gold) }
                     TextButton(onClick = { Backups.cancel(ctx, j.id); BackupStore.delete(j.id) }, modifier = Modifier.testTag("bk_delete")) {
                         Text(stringResource(R.string.action_delete), color = c.text)
                     }
@@ -264,6 +300,60 @@ private fun JobCard(j: BackupJob, expanded: Boolean, running: Boolean, onToggleE
         }
         if (!expanded) HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = c.line)
     }
+}
+
+/** Varning när disken saknas eller är fel disk, och "Kör nu" när den är tillbaka efter en missad körning. */
+@Composable
+private fun DiskBanner(j: BackupJob, disk: DiskMatch?, running: Boolean) {
+    if (!j.onDisk || disk == null || running) return
+    val c = M.colors
+    val ctx = LocalContext.current
+    val warn = Color(0xFFE0A040)
+    Column(Modifier.fillMaxWidth().padding(start = 82.dp, end = 14.dp, bottom = 10.dp)) {
+        when (disk) {
+            DiskMatch.Missing -> Text(
+                stringResource(R.string.bk_disk_waiting, j.disk.label), color = warn, fontFamily = Inter, fontSize = 14.sp,
+                modifier = Modifier.testTag("bk_disk_missing_${j.name}"),
+            )
+            is DiskMatch.Other -> {
+                Text(
+                    stringResource(R.string.bk_disk_other, disk.disk.label, j.disk.label), color = warn, fontFamily = Inter, fontSize = 14.sp,
+                    modifier = Modifier.testTag("bk_disk_other_${j.name}"),
+                )
+                TextButton(
+                    onClick = {
+                        // Byt till det här kortet: jobbet hör nu till det, och allt kopieras på nytt dit
+                        val n = j.copy(disk = Disks.refFor(disk.disk), targetPath = File(disk.disk.path, j.diskRel).path, missed = false)
+                        BackupStore.resetState(j.id)
+                        BackupStore.save(n)
+                        Backups.schedule(ctx, n)
+                    },
+                    modifier = Modifier.testTag("bk_use_disk_${j.name}"),
+                ) { Text(stringResource(R.string.bk_use_this_disk), color = c.textMuted) }
+            }
+            is DiskMatch.Found -> if (j.missed) {
+                Text(
+                    stringResource(R.string.bk_disk_present, j.disk.label), color = c.gold, fontFamily = Inter, fontSize = 14.sp,
+                    modifier = Modifier.testTag("bk_disk_back_${j.name}"),
+                )
+                TextButton(
+                    onClick = { BackupAlerts.cancel(ctx, j); Backups.runManual(ctx, j) },
+                    modifier = Modifier.testTag("bk_run_missed_${j.name}"),
+                ) { Text(stringResource(R.string.bk_run_now), color = c.gold) }
+            }
+        }
+    }
+}
+
+/** Tidigare körningar för jobbet. */
+@Composable
+private fun JobHistory(j: BackupJob) {
+    val runs = BackupStore.runs.collectAsStateWithLifecycle().value.filter { it.jobId == j.id }.take(10)
+    if (runs.isEmpty()) return
+    val c = M.colors
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.bk_history).uppercase(), style = LabelCaps, color = c.gold)
+    Column(Modifier.testTag("bk_hist_${j.name}")) { runs.forEach { RunRow(it, showName = false) } }
 }
 
 @Composable
@@ -277,7 +367,7 @@ private fun DetailRow(label: String, value: String) {
 }
 
 @Composable
-private fun Chip(text: String, selected: Boolean, tag: String? = null, onClick: () -> Unit) {
+internal fun Chip(text: String, selected: Boolean, tag: String? = null, onClick: () -> Unit) {
     val c = M.colors
     Box(
         Modifier.clip(RoundedCornerShape(4.dp)).background(if (selected) c.surface else c.background)
@@ -298,151 +388,3 @@ private fun Conditions(j: BackupJob, onChange: (BackupJob) -> Unit) {
     }
 }
 
-/** Skapa eller ändra ett jobb. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun JobEditor(existing: BackupJob?, onDismiss: () -> Unit, onSave: (BackupJob, Boolean) -> Unit) {
-    val c = M.colors
-    val conns by ConnStore.conns.collectAsStateWithLifecycle()
-    val r = root()
-    var name by remember { mutableStateOf(existing?.name ?: "") }
-    var source by remember { mutableStateOf(existing?.source ?: File(r, "DCIM").path) }
-    var remote by remember { mutableStateOf(existing?.isRemote ?: false) }
-    var connId by remember { mutableStateOf(existing?.connId?.ifEmpty { null } ?: conns.firstOrNull()?.id ?: "") }
-    var localTarget by remember { mutableStateOf(if (existing != null && !existing.isRemote) existing.targetPath else File(r, "Backup").path) }
-    var remoteTarget by remember { mutableStateOf(if (existing?.isRemote == true) existing.targetPath else "Milaffat/Backup") }
-    var repeat by remember { mutableStateOf(existing?.repeat ?: Repeat.DAILY) }
-    var hour by remember { mutableIntStateOf(existing?.hour ?: 2) }
-    var day by remember { mutableIntStateOf(existing?.day ?: Calendar.SUNDAY) }
-    var mode by remember { mutableStateOf(existing?.mode ?: BackupMode.COPY_NEW) }
-    var keep by remember { mutableIntStateOf(existing?.keepDays ?: 30) }
-
-    val srcFile = File(source.trim())
-    val tgt = if (remote) remoteTarget.trim().trim('/') else localTarget.trim()
-    val inside = !remote && (File(tgt).canonicalPath + "/").startsWith(srcFile.canonicalPath + "/")
-    val err = when {
-        !srcFile.isDirectory -> stringResource(R.string.bk_err_source)
-        remote && conns.none { it.id == connId } -> stringResource(R.string.bk_err_conn)
-        !remote && tgt.isEmpty() -> stringResource(R.string.bk_err_target)
-        inside -> stringResource(R.string.bk_err_inside)
-        else -> null
-    }
-
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(c.background).systemBarsPadding().imePadding()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(if (existing == null) R.string.bk_add else R.string.bk_edit_title),
-                    fontFamily = Serif, fontSize = 26.sp, color = c.text, modifier = Modifier.weight(1f).padding(start = 8.dp),
-                )
-                CircleButton(Icons.Outlined.Close, stringResource(R.string.action_cancel), onClick = onDismiss)
-            }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-                SectionLabel(stringResource(R.string.bk_from))
-                Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("DCIM" to R.string.bk_src_camera, "Pictures" to R.string.bk_src_pictures, "Documents" to R.string.bk_src_documents,
-                        "Download" to R.string.bk_src_download, "Music" to R.string.bk_src_music).forEach { (dir, res) ->
-                        val p = File(r, dir).path
-                        Chip(stringResource(res), source == p, "bk_src_$dir") { source = p }
-                    }
-                }
-                OutlinedTextField(source, { source = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("bk_source"))
-                Spacer(Modifier.height(16.dp))
-                SectionLabel(stringResource(R.string.bk_to))
-                Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(stringResource(R.string.bk_to_folder), !remote, "bk_to_folder") { remote = false }
-                    Chip(stringResource(R.string.bk_to_network), remote, "bk_to_network") { remote = true }
-                }
-                if (!remote) {
-                    OutlinedTextField(localTarget, { localTarget = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("bk_target"))
-                } else {
-                    if (conns.isEmpty()) Text(stringResource(R.string.bk_err_conn), color = c.textMuted, fontSize = 14.sp)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        conns.forEach { cn -> Chip(cn.name, connId == cn.id, "bk_conn_${cn.name}") { connId = cn.id } }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        remoteTarget, { remoteTarget = it }, singleLine = true, label = { Text(stringResource(R.string.bk_remote_folder)) },
-                        modifier = Modifier.fillMaxWidth().testTag("bk_remote_target"),
-                    )
-                }
-                Spacer(Modifier.height(16.dp))
-                SectionLabel(stringResource(R.string.bk_schedule))
-                Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(stringResource(R.string.bk_rep_manual), repeat == Repeat.MANUAL, "bk_rep_manual") { repeat = Repeat.MANUAL }
-                    Chip(stringResource(R.string.bk_rep_daily), repeat == Repeat.DAILY, "bk_rep_daily") { repeat = Repeat.DAILY }
-                    Chip(stringResource(R.string.bk_rep_weekly), repeat == Repeat.WEEKLY, "bk_rep_weekly") { repeat = Repeat.WEEKLY }
-                }
-                if (repeat == Repeat.WEEKLY) {
-                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf(Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY, Calendar.THURSDAY, Calendar.FRIDAY, Calendar.SATURDAY, Calendar.SUNDAY).forEach { d ->
-                            Chip(dayName(d).take(3), day == d) { day = d }
-                        }
-                    }
-                }
-                if (repeat != Repeat.MANUAL) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.bk_time), fontFamily = Inter, color = c.textMuted)
-                        Slider(
-                            value = hour.toFloat(), onValueChange = { hour = it.toInt() }, valueRange = 0f..23f, steps = 22,
-                            colors = SliderDefaults.colors(thumbColor = Navy, activeTrackColor = c.gold, inactiveTrackColor = c.line),
-                            modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
-                        )
-                        Text(hm(hour), fontFamily = Inter, fontWeight = FontWeight.SemiBold, color = c.text)
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                SectionLabel(stringResource(R.string.bk_mode))
-                Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(stringResource(R.string.bk_mode_copy), mode == BackupMode.COPY_NEW, "bk_mode_copy") { mode = BackupMode.COPY_NEW }
-                    Chip(stringResource(R.string.bk_mode_mirror), mode == BackupMode.MIRROR, "bk_mode_mirror") { mode = BackupMode.MIRROR }
-                }
-                if (!remote) {
-                    Spacer(Modifier.height(8.dp))
-                    SectionLabel(stringResource(R.string.bk_versions))
-                    Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(0, 7, 30, 90).forEach { d ->
-                            Chip(if (d == 0) stringResource(R.string.bk_off) else stringResource(R.string.bk_days, d), keep == d) { keep = d }
-                        }
-                    }
-                    Text(stringResource(R.string.bk_versions_info), fontFamily = Inter, fontSize = 13.sp, color = c.textMuted)
-                }
-                Spacer(Modifier.height(12.dp))
-                SectionLabel(stringResource(R.string.bk_name))
-                OutlinedTextField(
-                    name, { name = it }, singleLine = true,
-                    placeholder = { Text(defaultName(srcFile, remote, conns.firstOrNull { it.id == connId }?.name, tgt)) },
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("bk_name"),
-                )
-                if (err != null) Text(err, color = MaterialTheme.colorScheme.error, fontSize = 14.sp, modifier = Modifier.testTag("bk_error"))
-                Spacer(Modifier.height(16.dp))
-            }
-            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f).height(52.dp), shape = RoundedCornerShape(50)) {
-                    Text(stringResource(R.string.action_cancel).uppercase(), style = LabelCaps, color = c.text)
-                }
-                Button(
-                    onClick = {
-                        val cn = if (remote) connId else ""
-                        val base = existing ?: BackupJob(name = "", source = "", targetPath = "")
-                        val job = base.copy(
-                            name = name.trim().ifEmpty { defaultName(srcFile, remote, conns.firstOrNull { it.id == connId }?.name, tgt) },
-                            source = srcFile.path, connId = cn, targetPath = tgt, repeat = repeat, hour = hour, day = day,
-                            mode = mode, keepDays = if (remote) 0 else keep,
-                        )
-                        val changed = existing != null && (existing.source != job.source || existing.connId != job.connId || existing.targetPath != job.targetPath)
-                        onSave(job, changed)
-                    },
-                    enabled = err == null,
-                    modifier = Modifier.weight(1f).height(52.dp).testTag("bk_save"), shape = RoundedCornerShape(50),
-                    colors = ButtonDefaults.buttonColors(containerColor = Navy),
-                ) { Text(stringResource(R.string.action_save).uppercase(), style = LabelCaps, color = Color.White) }
-            }
-        }
-    }
-}
-
-private fun defaultName(src: File, remote: Boolean, connName: String?, tgt: String): String {
-    val to = if (remote) connName ?: "" else File(tgt).name
-    return "${src.name} → $to"
-}

@@ -168,11 +168,13 @@ enum class Repeat { MANUAL, DAILY, WEEKLY }
 
 object Schedule {
     /** Nästa körning efter [now], eller null för manuella jobb. [day] är Calendar.MONDAY..SUNDAY. */
-    fun next(repeat: Repeat, hour: Int, day: Int, now: Long): Long? {
+    fun next(job: BackupJob, now: Long): Long? = next(job.repeat, job.hour, job.day, now, job.minute)
+
+    fun next(repeat: Repeat, hour: Int, day: Int, now: Long, minute: Int = 0): Long? {
         if (repeat == Repeat.MANUAL) return null
         val c = Calendar.getInstance().apply {
             timeInMillis = now
-            set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute.coerceIn(0, 59)); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }
         if (repeat == Repeat.DAILY) {
             if (c.timeInMillis <= now) c.add(Calendar.DAY_OF_YEAR, 1)

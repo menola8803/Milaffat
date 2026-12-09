@@ -30,8 +30,16 @@ data class BackupJob(
     val lastCopied: Int = 0,
     val lastBytes: Long = 0,
     val lastError: String? = null,
+    val minute: Int = 0,
+    /** Disk (SD-kort, USB, SSD) som målet ligger på. Tomt = telefonens minne eller nätverk. */
+    val disk: DiskRef = DiskRef("", 0, "", ""),
+    /** Sökvägen på disken, från diskens rot. */
+    val diskRel: String = "",
+    /** Senaste körningen blev av för att disken saknades eller var fel disk. */
+    val missed: Boolean = false,
 ) {
     val isRemote: Boolean get() = connId.isNotEmpty()
+    val onDisk: Boolean get() = !isRemote && disk.isSet
 }
 
 data class BackupRun(val jobId: String, val name: String, val time: Long, val copied: Int, val bytes: Long, val error: String?)
@@ -58,6 +66,12 @@ object BackupStore {
 
     fun get(id: String) = _jobs.value.firstOrNull { it.id == id }
 
+    /** Körningar för ett jobb, senaste först. */
+    fun runsFor(id: String): List<BackupRun> = _runs.value.filter { it.jobId == id }
+
+    /** Senaste lyckade körning för ett jobb (0 = ingen). */
+    fun lastOk(id: String): Long = runsFor(id).firstOrNull { it.error == null }?.time ?: 0L
+
     @Synchronized
     fun save(job: BackupJob) {
         val list = _jobs.value.toMutableList()
@@ -77,9 +91,9 @@ object BackupStore {
     }
 
     @Synchronized
-    fun record(job: BackupJob, r: BackupResult, time: Long = System.currentTimeMillis()) {
-        get(job.id)?.let { save(it.copy(lastRun = time, lastCopied = r.copied, lastBytes = r.bytes, lastError = r.error)) }
-        val runs = (listOf(BackupRun(job.id, job.name, time, r.copied, r.bytes, r.error)) + _runs.value).take(50)
+    fun record(job: BackupJob, r: BackupResult, time: Long = System.currentTimeMillis(), missed: Boolean = false) {
+        get(job.id)?.let { save(it.copy(lastRun = time, lastCopied = r.copied, lastBytes = r.bytes, lastError = r.error, missed = missed)) }
+        val runs = (listOf(BackupRun(job.id, job.name, time, r.copied, r.bytes, r.error)) + _runs.value).take(200)
         _runs.value = runs
         val a = JSONArray()
         runs.forEach { a.put(JSONObject().put("job", it.jobId).put("name", it.name).put("t", it.time).put("n", it.copied).put("b", it.bytes).put("e", it.error ?: "")) }
@@ -94,7 +108,9 @@ object BackupStore {
                 JSONObject().put("id", j.id).put("name", j.name).put("src", j.source).put("conn", j.connId).put("dst", j.targetPath)
                     .put("rep", j.repeat.name).put("h", j.hour).put("d", j.day).put("mode", j.mode.name).put("keep", j.keepDays)
                     .put("wifi", j.wifiOnly).put("chg", j.chargingOnly).put("bat", j.batteryMin).put("on", j.enabled)
-                    .put("last", j.lastRun).put("ln", j.lastCopied).put("lb", j.lastBytes).put("le", j.lastError ?: ""),
+                    .put("last", j.lastRun).put("ln", j.lastCopied).put("lb", j.lastBytes).put("le", j.lastError ?: "")
+                    .put("m", j.minute).put("du", j.disk.uuid).put("ds", j.disk.size).put("dm", j.disk.marker).put("dl", j.disk.label)
+                    .put("dr", j.diskRel).put("miss", j.missed),
             )
         }
         prefs().edit().putString("jobs", a.toString()).apply()
@@ -113,6 +129,9 @@ object BackupStore {
                 keepDays = o.optInt("keep", 30), wifiOnly = o.optBoolean("wifi", true), chargingOnly = o.optBoolean("chg"),
                 batteryMin = o.optBoolean("bat", true), enabled = o.optBoolean("on", true), lastRun = o.optLong("last"),
                 lastCopied = o.optInt("ln"), lastBytes = o.optLong("lb"), lastError = o.optString("le").ifEmpty { null },
+                minute = o.optInt("m", 0),
+                disk = DiskRef(o.optString("du"), o.optLong("ds"), o.optString("dm"), o.optString("dl")),
+                diskRel = o.optString("dr"), missed = o.optBoolean("miss"),
             )
         }
     }.getOrDefault(emptyList())
