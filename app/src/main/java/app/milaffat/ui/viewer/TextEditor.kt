@@ -164,14 +164,15 @@ fun TextEditorScreen(path: String, onBack: () -> Unit) {
             )
             var textScale by remember { mutableFloatStateOf(1f) }
             TextZoomProbe.value = textScale
-            ScaledText(textScale) {
-            Row(
+            // Nypet ligger utanför den skalade texten: annars startar gesten om varje gång storleken ändras.
+            Box(
                 Modifier
                     .fillMaxSize()
                     .testTag("text_zoom")
-                    .pinchTextZoom({ textScale }, { textScale = it; TextZoomProbe.value = it })
-                    .verticalScroll(vScroll),
+                    .pinchTextZoom({ textScale }, { textScale = it; TextZoomProbe.value = it }),
             ) {
+            ScaledText(textScale) {
+            Row(Modifier.fillMaxSize().verticalScroll(vScroll)) {
                 if (!wrap) {
                     // Radnummer (bara utan radbrytning, då hamnar de rätt)
                     Text(
@@ -191,6 +192,7 @@ fun TextEditorScreen(path: String, onBack: () -> Unit) {
                         modifier = if (wrap) Modifier.fillMaxWidth() else Modifier.widthIn(min = 400.dp),
                     )
                 }
+            }
             }
             }
         }

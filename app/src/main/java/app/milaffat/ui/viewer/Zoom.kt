@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 
@@ -70,13 +71,13 @@ fun Modifier.pinchZoom(state: ZoomState, key: Any?): Modifier = pointerInput(key
         do {
             val event = awaitPointerEvent()
             val pressed = event.changes.count { it.pressed }
-            if (pressed > 1 || state.zoomed) {
+            val focus = event.calculateCentroid(useCurrent = true)
+            // När sista fingret lyfts finns ingen mittpunkt (NaN): gör inget då.
+            if ((pressed > 1 || (pressed == 1 && state.zoomed)) && focus.isSpecified && !focus.x.isNaN()) {
                 val sz = Size(size.width.toFloat(), size.height.toFloat())
-                val (s, o) = ZoomMath.step(
-                    state.scale, state.offset,
-                    event.calculateCentroid(useCurrent = true),
-                    event.calculateZoom(), event.calculatePan(), sz,
-                )
+                val zoom = event.calculateZoom().takeIf { it.isFinite() && it > 0f } ?: 1f
+                val pan = event.calculatePan().takeIf { !it.x.isNaN() && !it.y.isNaN() } ?: Offset.Zero
+                val (s, o) = ZoomMath.step(state.scale, state.offset, focus, zoom, pan, sz)
                 state.scale = s
                 state.offset = o
                 event.changes.forEach { if (it.positionChanged()) it.consume() }
@@ -99,7 +100,7 @@ fun Modifier.pinchTextZoom(get: () -> Float, set: (Float) -> Unit): Modifier = p
             val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
             if (event.changes.count { it.pressed } > 1) {
                 val z = event.calculateZoom()
-                if (z != 1f) set(TextZoom.next(get(), z))
+                if (z.isFinite() && z > 0f && z != 1f) set(TextZoom.next(get(), z))
                 event.changes.forEach { if (it.positionChanged()) it.consume() }
             }
         } while (event.changes.any { it.pressed })

@@ -102,6 +102,11 @@ fun ArchiveBrowser(browse: ArchiveBrowse, onDismiss: () -> Unit, onOpen: (String
         load(password)
     }
 
+    // Toast alltid på huvudtråden (korutinen kan fortsätta på en annan tråd).
+    fun toast(text: String) = androidx.core.content.ContextCompat.getMainExecutor(ctx).execute {
+        Toast.makeText(ctx, text, Toast.LENGTH_LONG).show()
+    }
+
     fun extract(item: ArchiveItem, target: File, then: (File) -> Unit) {
         scope.launch {
             busy = true
@@ -111,7 +116,9 @@ fun ArchiveBrowser(browse: ArchiveBrowse, onDismiss: () -> Unit, onOpen: (String
             } catch (e: PasswordNeededException) {
                 askPw = e.wrong to { p: CharArray -> password = p; extract(item, target, then) }
             } catch (e: Exception) {
-                Toast.makeText(ctx, ctx.getString(R.string.operation_failed, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                android.util.Log.w("Milaffat", "Visa innehåll: ${item.path}", e)
+                toast(ctx.getString(R.string.operation_failed, e.message ?: e.javaClass.simpleName))
             } finally {
                 busy = false
             }
@@ -162,7 +169,7 @@ fun ArchiveBrowser(browse: ArchiveBrowse, onDismiss: () -> Unit, onOpen: (String
                                                 if (!item.isDir) {
                                                     val dest = FileOps.uniqueTarget(archive.parentFile ?: cache, item.name)
                                                     extract(item, dest) {
-                                                        Toast.makeText(ctx, ctx.getString(R.string.arc_extracted_one, it.name), Toast.LENGTH_LONG).show()
+                                                        toast(ctx.getString(R.string.arc_extracted_one, it.name))
                                                     }
                                                 }
                                             },
