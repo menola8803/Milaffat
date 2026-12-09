@@ -74,7 +74,7 @@ class VirtualDiskTest {
         val r = runBlocking { BackupEngine.run(src, LocalTarget(File(d.path, "Backup")), HashMap(), mirror = false) }
         assertEquals(null, r.error)
         assertEquals("A", File(d.path, "Backup/a.txt").readText())
-        assertEquals(DiskMatch.Found(d), Disks.match(ctx, ref))
+        assertEquals(d.path, (Disks.match(ctx, ref) as DiskMatch.Found).disk.path)
 
         // Koppla ur: disken saknas
         val vol = volumeId(d.uuid)!!

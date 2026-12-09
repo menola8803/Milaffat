@@ -83,10 +83,13 @@ fun VideoPlayerScreen(path: String, onBack: () -> Unit) {
         AudioPlayer.pause()
         val list = withContext(Dispatchers.IO) { MediaFormats.siblings(path, MediaFormats.video) }
         playlist = list
-        player.setMediaItems(list.map { MediaFormats.mediaItem(it) }, list.indexOf(path).coerceAtLeast(0), 0L)
-        mode.apply(player)
-        player.prepare()
-        player.play()
+        // Spelaren får bara användas på huvudtråden
+        withContext(Dispatchers.Main.immediate) {
+            player.setMediaItems(list.map { MediaFormats.mediaItem(it) }, list.indexOf(path).coerceAtLeast(0), 0L)
+            mode.apply(player)
+            player.prepare()
+            player.play()
+        }
     }
     DisposableEffect(Unit) {
         onDispose {
