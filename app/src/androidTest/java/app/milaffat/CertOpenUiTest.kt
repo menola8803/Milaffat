@@ -64,8 +64,14 @@ class CertOpenUiTest : UiTestBase("MilaffatCert") {
         openFolder()
         tapFile("server.cer")
         waitTag("open_choice")
+        rule.waitForIdle()
         rule.onNodeWithTag("open_cert").performClick()
-        waitTag("cert_issuer_0", timeout = 15_000)
+        // Ett tryck medan rutan fortfarande öppnas kan gå förlorat: tryck igen om rutan ligger kvar
+        rule.waitUntil(15_000) {
+            val left = rule.onAllNodes(hasTestTag("open_cert")).fetchSemanticsNodes().isNotEmpty()
+            if (left) runCatching { rule.onNodeWithTag("open_cert").performClick() }
+            rule.onAllNodes(hasTestTag("cert_issuer_0")).fetchSemanticsNodes().isNotEmpty()
+        }
         rule.onNodeWithTag("cert_issuer_0").assertTextContains(s(R.string.cert_self_signed), substring = true)
         rule.onNode(hasText(s(R.string.action_ok)) and hasAnyAncestor(isDialog())).performClick()
 
