@@ -77,7 +77,7 @@ object Backups {
     /** Planerar nästa körning enligt schemat (eller tar bort planen). */
     fun schedule(ctx: Context, job: BackupJob) {
         val wm = WorkManager.getInstance(ctx)
-        val next = Schedule.next(job.repeat, job.hour, job.day, System.currentTimeMillis())
+        val next = Schedule.next(job, System.currentTimeMillis())
         if (!job.enabled || next == null) { wm.cancelUniqueWork(workName(job.id)); return }
         scheduleIn(ctx, job, next - System.currentTimeMillis())
     }
@@ -115,8 +115,31 @@ object Backups {
         WorkManager.getInstance(ctx).enqueueUniqueWork("backup-now-${job.id}", ExistingWorkPolicy.KEEP, req)
     }
 
+    /** Mappen på telefonen eller på jobbets disk (där disken sitter just nu). */
+    fun localTargetDir(ctx: Context, job: BackupJob): File {
+        if (!job.onDisk) return File(job.targetPath)
+        return when (val m = Disks.match(ctx, job.disk)) {
+            is DiskMatch.Found -> File(m.disk.path, job.diskRel)
+            is DiskMatch.Other -> throw DiskProblem(ctx.getString(R.string.bk_disk_other, m.disk.label, job.disk.label), other = m.disk)
+            DiskMatch.Missing -> throw DiskProblem(ctx.getString(R.string.bk_disk_missing, job.disk.label), other = null)
+        }
+    }
+
+    /** Disken saknas ([other] = null) eller en annan disk sitter i. */
+    class DiskProblem(message: String, val other: Disk?) : java.io.IOException(message)
+
     /** Kör jobbet direkt i den här tråden och sparar resultatet. */
     suspend fun runNow(ctx: Context, job: BackupJob, progress: (String, Int, Int) -> Unit = { _, _, _ -> }): BackupResult {
+        // Disken måste vara rätt disk innan något kopieras
+        if (job.onDisk) {
+            val problem = runCatching { localTargetDir(ctx, job) }.exceptionOrNull() as? DiskProblem
+            if (problem != null) {
+                val r = BackupResult(error = problem.message)
+                BackupStore.record(job, r, missed = true)
+                BackupAlerts.diskProblem(ctx, job, problem.message ?: "")
+                return r
+            }
+        }
         BackupStore.setRunning(job.id, true)
         val state = BackupStore.loadState(job.id)
         val result = try {
@@ -124,7 +147,7 @@ object Backups {
                 val conn = ConnStore.get(job.connId) ?: throw IllegalStateException(ctx.getString(R.string.bk_no_conn))
                 RemoteTarget(RemoteFs.connect(conn), job.targetPath)
             } else {
-                LocalTarget(File(job.targetPath), job.keepDays)
+                LocalTarget(localTargetDir(ctx, job), job.keepDays)
             }
             target.use { BackupEngine.run(File(job.source), it, state, job.mode == BackupMode.MIRROR, progress = progress) }
         } catch (e: kotlinx.coroutines.CancellationException) {

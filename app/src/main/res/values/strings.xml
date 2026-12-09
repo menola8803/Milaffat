@@ -220,7 +220,6 @@
     <string name="net_disconnect">Koppla från</string>
     <string name="net_folder_empty">Mappen är tom</string>
     <string name="net_required">Fyll i namn och adress</string>
-    <string name="net_cloud_soon">Google Drive kommer i en senare version</string>
     <string name="net_short">Nätverk</string>
     <string name="tv_title">Visa på TV</string>
     <string name="tv_short">Till TV</string>
@@ -453,6 +452,7 @@
         <item>TV</item>
         <item>Lagring</item>
         <item>Backup</item>
+        <item>Återställ</item>
         <item>Widgets</item>
         <item>Uppdatering och internet</item>
         <item>Visa bilder, text och PDF</item>
@@ -468,10 +468,11 @@
         <item>Tryck på förstoringsglaset. Välj om du söker i mappen som är öppen eller i hela lagringen. Skriv en del av namnet, till exempel faktura. Stjärna betyder vad som helst: *.pdf hittar alla PDF-filer, *trade* alla namn som innehåller trade. Flera ord måste alla finnas i namnet, och citattecken håller ihop en fras: \"min rapport\". Tryck på förstoringsglaset igen, på krysset eller på bakåt för att stänga sökningen. Sortera och visa dolda filer finns i listan till höger.</item>
         <item>Markera en mapp och tryck på Detaljer i listan till höger. Du ser antal undermappar och filer direkt i mappen, totalt med alla undermappar, storleken och hur många filer som finns i varje undermapp. Markerar du flera ser du summan av allt. Vid varje mapp i listan visar en mappikon antalet undermappar och en filikon antalet filer.</item>
         <item>Med WiFi-server kommer du åt telefonens filer från en dator på samma wifi. Starta servern och skriv adressen och PIN-koden i datorns webbläsare.</item>
-        <item>Under Nätverk lägger du till delade mappar (SMB, SFTP, FTP, WebDAV). Google Drive slås på under Inställningar, Moln, och läggs sedan till under Nätverk.</item>
+        <item>Under Nätverk lägger du till delade mappar (SMB, SFTP, FTP, WebDAV). Google Drive slås på direkt på Drive-kortet under Nätverk (eller under Inställningar, Moln) och läggs sedan till med Lägg till.</item>
         <item>Under TV spelar du upp bilder, film och musik på en Chromecast eller smart-TV på samma wifi. Där kan du också dela telefonens skärm.</item>
         <item>Lagring visar vad som tar plats. Dubbletter finns direkt i listan till höger, och under Lagring, Granska och rensa. Välj om du jämför innehåll, namn, storlek eller liknande bilder. Appen markerar kopiorna och behåller originalet. Tryck på Radera för att ta bort dem. För att söka i en viss mapp: öppna eller markera mappen och tryck på Dubbletter. Högst upp väljer du mappen eller hela lagringen. Med Välj mapp… letar du upp vilken mapp som helst och trycker Sök här. De senaste mapparna sparas som knappar.</item>
-        <item>Under Backup skapar du jobb som kopierar mappar till en annan mapp eller en nätverksserver, en gång eller enligt schema.</item>
+        <item>Under Backup skapar du jobb. Välj källmapp med Välj mapp. Som mål visas automatiskt telefonen, inkopplade USB/OTG-diskar (SD-kort, USB-minnen, SSD) och alla servrar och moln du lagt till under Nätverk. Bocka i ett eller flera mål; varje mål får egen mapp och egen tid (manuellt, varje dag eller varje vecka, vald med klocka eller tangentbord) och blir ett eget jobb. Backup känner igen disken på id, storlek och en liten märkfil. Saknas disken visas en varning och en avisering; sitter ett annat kort i sägs det, och du kan välja att använda det i stället. När originaldisken sätts tillbaka kan den missade backupen köras direkt. Varje jobb visar senaste lyckade backup, nästa körning och historik.</item>
+        <item>Tryck på ett backupjobb och sedan Återställ. Välj vilken backup (senaste eller ett datum), bocka i mappar eller filer, välj version för en fil, och välj vart: ursprunglig plats, ny mapp eller valfri mapp. Välj också vad som händer om filen redan finns: behåll båda, skriv över eller hoppa över. Raderade filer kan också återställas.</item>
         <item>Håll inne på hemskärmen och välj Widgets för att lägga till Milaffat: favoriter, lagring eller WiFi-server.</item>
         <item>Under Inställningar, Om appen söker du efter nya versioner. Om appen inte får använda internet visas det med knappen Tillåt. Slå då på Mobildata och wifi för Milaffat i telefonens inställningar.</item>
         <item>Bilder: nyp med två fingrar för att zooma där fingrarna är, dra med ett finger för att flytta, dubbeltryck för att zooma in och igen för att zooma ut. Svep till nästa bild när bilden inte är inzoomad. Text och Word (docx): nyp med två fingrar för större eller mindre text. PDF visas på benvita sidor, även i mörkt läge. Månknappen gör sidorna mörka om du vill.</item>
@@ -516,4 +517,47 @@
     <string name="cert_serial">Serienummer</string>
     <string name="cert_sha256">SHA-256 fingeravtryck</string>
     <string name="cert_error">Kunde inte läsa certifikatet: %1$s</string>
+    <string name="bk_alerts">Backup-varningar</string>
+    <string name="bk_not_run">Backup %1$s kördes inte</string>
+    <string name="bk_disk_missing">Disken %1$s är inte inkopplad. Backup kan inte köras förrän den sitter i.</string>
+    <string name="bk_disk_other">Fel disk: %1$s sitter i, men backup väntar på %2$s.</string>
+    <string name="bk_disk_back">%1$s är inkopplad igen</string>
+    <string name="bk_run_missed">Missad backup %1$s kan köras nu</string>
+    <string name="bk_phone">Telefonen</string>
+    <string name="bk_free">%1$s ledigt</string>
+    <string name="bk_no_target">Välj minst ett mål</string>
+    <string name="bk_to_many">Till (ett eller flera)</string>
+    <string name="bk_add_network_hint">Fler mål: lägg till server eller moln under Nätverk, eller koppla in en USB-disk.</string>
+    <string name="bk_many_jobs">Skapar %1$d jobb, ett per mål</string>
+    <string name="bk_folder">Mapp</string>
+    <string name="pick_this_folder">Välj den här mappen</string>
+    <string name="bk_time_title">Välj tid</string>
+    <string name="bk_time_keyboard">Skriv tid</string>
+    <string name="bk_never">Har inte körts än</string>
+    <string name="bk_last_ok">Senast lyckad: %1$s</string>
+    <string name="bk_disk_waiting">Väntar på %1$s. Koppla in disken.</string>
+    <string name="bk_disk_present">%1$s är inkopplad. Missad backup kan köras.</string>
+    <string name="bk_use_this_disk">Använd den här disken i stället</string>
+    <string name="bk_restore">Återställ</string>
+    <string name="bk_restore_from_job">Återställ från %1$s</string>
+    <string name="bk_restore_from">Från vilken backup</string>
+    <string name="bk_latest">Senaste</string>
+    <string name="bk_restore_what">Vald: %1$d filer, %2$s</string>
+    <string name="bk_deleted">raderad</string>
+    <string name="bk_versions_n">%1$d versioner</string>
+    <string name="bk_restore_to">Återställ till</string>
+    <string name="bk_to_original">Ursprunglig plats</string>
+    <string name="bk_to_new">Ny mapp</string>
+    <string name="bk_if_exists">Om filen redan finns</string>
+    <string name="bk_keep_both">Behåll båda</string>
+    <string name="bk_overwrite">Skriv över</string>
+    <string name="bk_skip">Hoppa över</string>
+    <string name="bk_restored">Klart: %1$d återställda, %2$d hoppade över</string>
+    <string name="bk_restore_go">Återställ %1$d filer</string>
+    <string name="bk_restored_folder">%1$s återställd %2$s</string>
+    <string name="net_drive_off">Av. Slå på för att använda Drive som mapp och backupmål.</string>
+    <string name="net_drive_none">På. Logga in för att lägga till ditt Drive.</string>
+    <string name="net_drive_ready">Tillagd. Visas ovan och i Backup.</string>
+    <string name="net_drive_enable">Slå på</string>
+    <string name="net_drive_add">Lägg till</string>
 </resources>

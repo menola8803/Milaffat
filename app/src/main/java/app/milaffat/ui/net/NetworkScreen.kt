@@ -114,6 +114,7 @@ private fun ConnectionList(vm: NetworkViewModel, ui: RemoteUi, onBack: () -> Uni
     var filter by rememberSaveable { mutableStateOf(Filter.ALL) }
     var editing by remember { mutableStateOf<RemoteConn?>(null) }
     var adding by remember { mutableStateOf(false) }
+    var addProto by remember { mutableStateOf(Proto.SMB) }
 
     val driveOn = app.milaffat.data.Settings.state.collectAsStateWithLifecycle().value.googleDrive
     val shown = conns.filter { driveOn || it.proto != Proto.GDRIVE }.filter {
@@ -162,9 +163,31 @@ private fun ConnectionList(vm: NetworkViewModel, ui: RemoteUi, onBack: () -> Uni
                     Row(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         RingIcon(Icons.Outlined.Cloud)
                         Spacer(Modifier.width(14.dp))
-                        Column {
+                        val hasDrive = conns.any { it.proto == Proto.GDRIVE }
+                        Column(Modifier.weight(1f)) {
                             Text("Google Drive", fontFamily = Inter, fontSize = 17.sp, color = c.text)
-                            Text(stringResource(R.string.net_cloud_soon), fontFamily = Inter, fontSize = 13.sp, color = c.textMuted)
+                            Text(
+                                stringResource(
+                                    when {
+                                        !driveOn -> R.string.net_drive_off
+                                        hasDrive -> R.string.net_drive_ready
+                                        else -> R.string.net_drive_none
+                                    },
+                                ),
+                                fontFamily = Inter, fontSize = 13.sp, color = c.textMuted,
+                                modifier = Modifier.testTag("net_drive_state"),
+                            )
+                        }
+                        if (!driveOn) {
+                            androidx.compose.material3.TextButton(
+                                onClick = { app.milaffat.data.Settings.update { it.copy(googleDrive = true) } },
+                                modifier = Modifier.testTag("net_drive_enable"),
+                            ) { Text(stringResource(R.string.net_drive_enable), color = c.gold) }
+                        } else if (!hasDrive) {
+                            androidx.compose.material3.TextButton(
+                                onClick = { addProto = Proto.GDRIVE; adding = true },
+                                modifier = Modifier.testTag("net_drive_add"),
+                            ) { Text(stringResource(R.string.net_drive_add), color = c.gold) }
                         }
                     }
                 }
@@ -179,7 +202,7 @@ private fun ConnectionList(vm: NetworkViewModel, ui: RemoteUi, onBack: () -> Uni
                 .clip(CircleShape)
                 .background(c.card)
                 .border(1.5.dp, c.gold, CircleShape)
-                .clickable { adding = true }
+                .clickable { addProto = Proto.SMB; adding = true }
                 .testTag("net_add"),
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Outlined.Add, stringResource(R.string.net_add), tint = c.gold, modifier = Modifier.size(32.dp)) }
@@ -189,6 +212,7 @@ private fun ConnectionList(vm: NetworkViewModel, ui: RemoteUi, onBack: () -> Uni
         ConnDialog(
             vm = vm,
             initial = editing,
+            startProto = addProto,
             onDismiss = { adding = false; editing = null },
             onSave = { ConnStore.save(it); adding = false; editing = null },
             onDelete = { ConnStore.delete(it.id); editing = null },
@@ -271,13 +295,14 @@ private fun ConnRow(conn: RemoteConn, connecting: Boolean, onOpen: () -> Unit, o
 private fun ConnDialog(
     vm: NetworkViewModel,
     initial: RemoteConn?,
+    startProto: Proto = Proto.SMB,
     onDismiss: () -> Unit,
     onSave: (RemoteConn) -> Unit,
     onDelete: (RemoteConn) -> Unit,
 ) {
     val c = M.colors
     val scope = rememberCoroutineScope()
-    var proto by remember { mutableStateOf(initial?.proto ?: Proto.SMB) }
+    var proto by remember { mutableStateOf(initial?.proto ?: startProto) }
     var name by remember { mutableStateOf(initial?.name ?: "") }
     var host by remember { mutableStateOf(initial?.host ?: "") }
     var port by remember { mutableStateOf((initial?.port ?: Proto.SMB.defaultPort).toString()) }
