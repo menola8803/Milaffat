@@ -36,15 +36,16 @@ object DiskMatcher {
     fun sameSize(a: Long, b: Long): Boolean = a <= 0 || b <= 0 || kotlin.math.abs(a - b) <= maxOf(a, b) * 3 / 100
 
     /**
-     * Hitta jobbets disk bland de inkopplade. Först märkfilen, sedan id och storlek.
+     * Hitta jobbets disk bland de inkopplade: på märkfilen, eller (utan märkfil) på id och storlek.
      * Sitter en annan löstagbar disk i blir svaret [DiskMatch.Other].
      */
     fun match(ref: DiskRef, disks: List<Disk>, markerOf: (Disk) -> String?): DiskMatch {
         val removable = disks.filter { it.removable }
         if (ref.marker.isNotEmpty()) removable.firstOrNull { markerOf(it) == ref.marker }?.let { return DiskMatch.Found(it) }
-        removable.firstOrNull { d ->
-            d.uuid != null && d.uuid.equals(ref.uuid, ignoreCase = true) && sameSize(d.total, ref.size) &&
-                (ref.marker.isEmpty() || markerOf(d).let { it == null || it == ref.marker })
+        // Har jobbet en märkfil måste den finnas: saknas den är kortet formaterat eller ett annat kort.
+        // Id och storlek används bara för diskar där märkfilen inte gick att skriva.
+        if (ref.marker.isEmpty()) removable.firstOrNull { d ->
+            d.uuid != null && d.uuid.equals(ref.uuid, ignoreCase = true) && sameSize(d.total, ref.size)
         }?.let { return DiskMatch.Found(it) }
         return removable.firstOrNull()?.let { DiskMatch.Other(it) } ?: DiskMatch.Missing
     }

@@ -56,6 +56,11 @@ class BackupDiskTest {
         assertEquals(DiskMatch.Other(sandisk), DiskMatcher.match(ref, listOf(sandisk)) { "m-annan" })
     }
 
+    @Test fun formattedCardWithoutMarkerIsAnotherCard() {
+        val ref = DiskRef("1A2B-3C4D", 64_000_000_000, "m-original", "SanDisk")
+        assertEquals(DiskMatch.Other(sandisk), DiskMatcher.match(ref, listOf(sandisk)) { null })
+    }
+
     @Test fun otherCardOrMissing() {
         val ref = DiskRef("1A2B-3C4D", 64_000_000_000, "m-1", "SanDisk")
         assertEquals(DiskMatch.Other(other), DiskMatcher.match(ref, listOf(phone, other)) { null })

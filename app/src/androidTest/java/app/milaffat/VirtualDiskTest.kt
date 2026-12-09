@@ -88,7 +88,12 @@ class VirtualDiskTest {
         // Formaterat kort = ett annat kort
         sh("sm format $vol")
         if (!waitFor(30_000) { removable().any { it.path !in before } }) sh("sm mount $vol")
-        assertTrue("formaterat kort räknas som annat kort", waitFor(60_000) { Disks.match(ctx, ref) is DiskMatch.Other })
+        val ok = waitFor(60_000) { Disks.match(ctx, ref) is DiskMatch.Other }
+        assertTrue(
+            "formaterat kort räknas som annat kort. ref=$ref, nu=${Disks.match(ctx, ref)}, diskar=${removable().map { it to Disks.readMarker(it) }}, " +
+                "volymer=${sh("sm list-volumes public").trim()}",
+            ok,
+        )
         Log.i("VirtualDisk", "efter format: ${removable()}")
     }
 }
