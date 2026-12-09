@@ -29,7 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-private fun DialogTitle(text: String) = Text(text, fontFamily = Serif, color = M.colors.text)
+internal fun DialogTitle(text: String) = Text(text, fontFamily = Serif, color = M.colors.text)
 
 @Composable
 fun NameDialog(
@@ -241,6 +241,7 @@ fun ProgressDialog(p: OpProgress, onCancel: () -> Unit) {
 fun ArchiveDialog(
     name: String,
     onDismiss: () -> Unit,
+    onShowContents: () -> Unit,
     onUnpackHere: () -> Unit,
     onUnpackOther: () -> Unit,
     onOpenExternal: () -> Unit,
@@ -252,6 +253,7 @@ fun ArchiveDialog(
         text = {
             Column {
                 listOf(
+                    R.string.arc_show_contents to onShowContents,
                     R.string.unpack_here to onUnpackHere,
                     R.string.unpack_other to onUnpackOther,
                     R.string.open_external to onOpenExternal,
@@ -259,7 +261,7 @@ fun ArchiveDialog(
                     Text(
                         stringResource(label),
                         color = M.colors.text,
-                        modifier = Modifier.fillMaxWidth().clickable(onClick = action).padding(vertical = 14.dp),
+                        modifier = Modifier.fillMaxWidth().clickable(onClick = action).padding(vertical = 14.dp).testTag("arc_menu_$label"),
                     )
                     HorizontalDivider(color = M.colors.line)
                 }

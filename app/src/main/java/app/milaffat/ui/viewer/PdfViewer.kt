@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.milaffat.R
@@ -41,6 +42,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+
+/** Benvit sidfärg (#FAF6EC), behaglig att läsa i både ljust och mörkt tema. */
+internal val PDF_PAGE_ARGB: Int = 0xFFFAF6EC.toInt()
 
 private class PdfDoc(file: File) : AutoCloseable {
     private val fd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
@@ -57,7 +61,7 @@ private class PdfDoc(file: File) : AutoCloseable {
             val w = widthPx.coerceIn(200, 2400)
             val h = (w * page.height.toFloat() / page.width).toInt().coerceAtLeast(1)
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            bmp.eraseColor(android.graphics.Color.WHITE)
+            bmp.eraseColor(PDF_PAGE_ARGB)
             page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
             bmp
         }
@@ -77,7 +81,7 @@ fun PdfViewerScreen(path: String, onBack: () -> Unit) {
     val file = remember(path) { File(path) }
     var doc by remember { mutableStateOf<PdfDoc?>(null) }
     var error by remember { mutableStateOf<Int?>(null) }
-    var night by remember { mutableStateOf(c.isDark) }
+    var night by remember { mutableStateOf(false) } // benvita sidor som standard, även i mörkt tema
 
     DisposableEffect(path) {
         try {
@@ -168,7 +172,7 @@ private fun PdfPage(doc: PdfDoc, index: Int, widthPx: Int, night: Boolean) {
             }
         }
     }
-    Box(Modifier.fillMaxWidth().aspectRatio(1f / aspect).background(Color.White)) {
+    Box(Modifier.fillMaxWidth().aspectRatio(1f / aspect).background(Color(PDF_PAGE_ARGB)).testTag("pdf_page_$index")) {
         bmp?.let {
             Image(
                 it.asImageBitmap(),

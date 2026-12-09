@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -51,6 +52,8 @@ fun DocxViewerScreen(path: String, onBack: () -> Unit) {
     val file = remember(path) { File(path) }
     var doc by remember { mutableStateOf<DocxDocument?>(null) }
     var failed by remember { mutableStateOf(false) }
+    var docScale by remember { mutableFloatStateOf(1f) }
+    TextZoomProbe.value = docScale
     LaunchedEffect(path) {
         val r = withContext(Dispatchers.IO) { runCatching { DocxParser.parse(file) } }
         r.onSuccess { doc = it }.onFailure { failed = true }
@@ -64,7 +67,14 @@ fun DocxViewerScreen(path: String, onBack: () -> Unit) {
         when {
             failed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.docx_error), color = c.textMuted) }
             d == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = c.gold) }
-            else -> Box(Modifier.fillMaxSize().background(c.surface)) {
+            else -> Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(c.surface)
+                    .testTag("text_zoom")
+                    .pinchTextZoom({ docScale }, { docScale = it; TextZoomProbe.value = it }),
+            ) {
+                ScaledText(docScale) {
                 SelectionContainer {
                     LazyColumn(
                         Modifier.fillMaxSize().padding(horizontal = 12.dp),
@@ -81,6 +91,7 @@ fun DocxViewerScreen(path: String, onBack: () -> Unit) {
                             }
                         }
                     }
+                }
                 }
             }
         }

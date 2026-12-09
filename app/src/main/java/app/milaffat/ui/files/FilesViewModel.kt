@@ -1,5 +1,7 @@
 package app.milaffat.ui.files
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.app.Application
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
@@ -461,6 +463,9 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
     fun dismissPassword() { _passwordRequest.value = null }
 
     /** Packar upp ett arkiv, antingen bredvid det eller i andra panelens mapp. */
+    /** Arkivet som visas med "Visa innehåll" (null = inget). */
+    var browse by androidx.compose.runtime.mutableStateOf<ArchiveBrowse?>(null)
+
     fun unpack(path: String, toOther: Boolean, password: CharArray? = null) {
         val archive = File(path)
         val target = if (toOther) {

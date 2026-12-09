@@ -193,7 +193,7 @@ fun CreateArchiveDialog(
 
 /** Frågar efter lösenord till ett skyddat arkiv. */
 @Composable
-fun ArchivePasswordDialog(name: String, wrong: Boolean, onDismiss: () -> Unit, onOk: (CharArray) -> Unit) {
+fun ArchivePasswordDialog(name: String, wrong: Boolean, onDismiss: () -> Unit, confirmLabel: Int = R.string.arc_unpack, onOk: (CharArray) -> Unit) {
     var pw by remember { mutableStateOf("") }
     var show by remember { mutableStateOf(false) }
     AlertDialog(
@@ -212,7 +212,7 @@ fun ArchivePasswordDialog(name: String, wrong: Boolean, onDismiss: () -> Unit, o
         },
         confirmButton = {
             TextButton(onClick = { onOk(pw.toCharArray()) }, enabled = pw.isNotEmpty(), modifier = Modifier.testTag("arc_unlock")) {
-                Text(stringResource(R.string.arc_unpack), color = M.colors.gold)
+                Text(stringResource(confirmLabel), color = M.colors.gold)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = M.colors.text) } },

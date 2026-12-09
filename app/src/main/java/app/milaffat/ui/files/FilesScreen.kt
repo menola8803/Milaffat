@@ -4,6 +4,9 @@ import android.app.Activity
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import app.milaffat.ui.components.FastScrollbar
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
@@ -74,6 +77,8 @@ private sealed interface FileDialog {
     data object Sort : FileDialog
     data class Details(val entries: List<FsEntry>) : FileDialog
     data class Archive(val path: String) : FileDialog
+    data class OpenChoice(val path: String) : FileDialog
+    data class Cert(val path: String) : FileDialog
     data class CreateArchive(val locked: Boolean = false) : FileDialog
 }
 
@@ -147,6 +152,8 @@ fun FilesScreen(
                 AudioPlayer.playFolder(ctx, path, list)
             }
             kind != null -> onOpenViewer(kind, path)
+            // Certifikat och filtyper som Android inte känner till: fråga hur filen ska öppnas.
+            app.milaffat.fs.Certs.isCert(ext) || OpenRouting.unknown(ext) -> dialog = FileDialog.OpenChoice(path)
             else -> Intents.open(ctx, f)
         }
     }
@@ -354,10 +361,20 @@ fun FilesScreen(
         is FileDialog.Archive -> ArchiveDialog(
             name = File(d.path).name,
             onDismiss = { dialog = null },
+            onShowContents = { dialog = null; vm.browse = ArchiveBrowse(d.path) },
             onUnpackHere = { dialog = null; vm.unpack(d.path, toOther = false) },
             onUnpackOther = { dialog = null; vm.unpack(d.path, toOther = true) },
             onOpenExternal = { dialog = null; Intents.open(ctx, File(d.path), chooser = true) },
         )
+        is FileDialog.OpenChoice -> OpenChoiceDialog(
+            name = File(d.path).name,
+            cert = app.milaffat.fs.Certs.isCert(File(d.path).extension),
+            onDismiss = { dialog = null },
+            onCert = { dialog = FileDialog.Cert(d.path) },
+            onText = { dialog = null; onOpenViewer(app.milaffat.ui.viewer.ViewerKind.TEXT, d.path) },
+            onOther = { dialog = null; Intents.open(ctx, File(d.path), chooser = true) },
+        )
+        is FileDialog.Cert -> CertDialog(d.path) { dialog = null }
         is FileDialog.CreateArchive -> {
             val sel = vm.selectedEntries()
             CreateArchiveDialog(
@@ -368,6 +385,9 @@ fun FilesScreen(
                 onDismiss = { dialog = null },
             ) { name, format, level, pw, removeOriginals -> dialog = null; vm.pack(name, format, level, pw, removeOriginals) }
         }
+    }
+    vm.browse?.let { b ->
+        ArchiveBrowser(b, onDismiss = { b.password?.fill(' '); vm.browse = null }) { extracted -> openFile(extracted) }
     }
     val pwReq by vm.passwordRequest.collectAsStateWithLifecycle()
     pwReq?.let { r ->
@@ -416,8 +436,32 @@ private fun PanelColumn(
                 }
             }
         }
+        // Listan kan skrollas i sidled så att långa namn och djupa mappar syns hela.
+        // I vila kortas namnen i mitten (ändelsen syns); när man sveper åt sidan visas hela namnen.
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+        val viewport = maxWidth
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val style = nameStyle(rowHeight)
+        val needed = remember(rows, rowHeight, density.fontScale) {
+            var w = 0.dp
+            for (it in rows) {
+                if (it !is EntryItem) continue
+                val px = measurer.measure(it.entry.name, style, maxLines = 1, softWrap = false).size.width
+                val total = rowChrome(it.depth, rowHeight) + with(density) { px.toDp() } + 4.dp
+                if (total > w) w = total
+            }
+            w
+        }
+        val contentWidth = maxOf(viewport, needed)
+        val hScroll = rememberScrollState()
+        val scrolled by remember { derivedStateOf { hScroll.value > 0 } }
+        val pinShift = { (hScroll.value - hScroll.maxValue).toFloat() }
+        val listState = rememberLazyListState()
+        Box(Modifier.fillMaxSize().horizontalScroll(hScroll).testTag("tree_h$panel")) {
         LazyColumn(
-            Modifier.fillMaxSize().testTag("tree$panel").alpha(if (isActive || !header) 1f else 0.85f),
+            Modifier.width(contentWidth).fillMaxHeight().testTag("tree$panel").alpha(if (isActive || !header) 1f else 0.85f),
+            state = listState,
             contentPadding = PaddingValues(bottom = 88.dp),
         ) {
             items(rows, key = { it.key }) { item ->
@@ -446,12 +490,17 @@ private fun PanelColumn(
                             onLongPress = { vm.toggleSelect(panel, e.path) },
                             onArrow = { vm.toggleExpand(panel, e.path) },
                             onCheck = { vm.toggleSelect(panel, e.path) },
+                            nameMaxWidth = if (scrolled) null else (viewport - rowChrome(item.depth, rowHeight)).coerceAtLeast(24.dp),
+                            pinShift = pinShift,
                         )
                     }
                     is InfoItem -> InfoRow(item)
                 }
             }
             item { Spacer(Modifier.height(80.dp)) }
+        }
+        }
+        FastScrollbar(listState, rows.size, Modifier.align(Alignment.CenterEnd).fillMaxHeight(), tag = "scrollbar$panel")
         }
     }
 }
@@ -675,7 +724,9 @@ private fun SearchPanel(vm: FilesViewModel, modifier: Modifier, onClose: () -> U
             s.results?.isEmpty() == true -> Text(stringResource(R.string.search_none), color = c.textMuted, fontFamily = Inter)
             s.results != null -> Text(stringResource(R.string.search_results, s.results!!.size).uppercase(), style = LabelCaps, color = c.gold)
         }
-        LazyColumn(Modifier.fillMaxSize()) {
+        val resultList = rememberLazyListState()
+        Box(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), state = resultList) {
             items(s.results.orEmpty(), key = { it.path }) { e ->
                 Row(
                     Modifier.fillMaxWidth().clickable { onPick(e.path) }.padding(vertical = 8.dp),
@@ -684,7 +735,7 @@ private fun SearchPanel(vm: FilesViewModel, modifier: Modifier, onClose: () -> U
                     if (e.isDir) FolderGlyph(24.dp) else FileBadge(e.extension, 24.dp)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(e.name, fontFamily = Inter, fontSize = 15.sp, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        app.milaffat.ui.components.MiddleText(e.name, androidx.compose.ui.text.TextStyle(fontFamily = Inter, fontSize = 15.sp), c.text)
                         Text(
                             (base?.let { b -> e.file.parent?.removePrefix(b)?.trimStart('/') } ?: "").ifEmpty { "/" } +
                                 if (e.isDir) "" else " · " + Format.size(ctx, e.size),
@@ -694,6 +745,8 @@ private fun SearchPanel(vm: FilesViewModel, modifier: Modifier, onClose: () -> U
                 }
                 HorizontalDivider(color = c.line)
             }
+        }
+        FastScrollbar(resultList, modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(), tag = "search_scrollbar")
         }
     }
 }
