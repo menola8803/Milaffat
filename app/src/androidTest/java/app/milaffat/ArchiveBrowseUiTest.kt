@@ -87,6 +87,7 @@ class ArchiveBrowseUiTest : UiTestBase("MilaffatVisaArkiv") {
         }
         openFolder()
         openContents("skyddat.zip")
+        waitTag("arc_item_hemligt.txt")
         item("hemligt.txt").performClick()
         // Lösenord frågas, fel först och sedan rätt
         waitTag("arc_unlock_pw")
