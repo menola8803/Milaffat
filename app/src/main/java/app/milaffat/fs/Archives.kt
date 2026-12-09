@@ -34,6 +34,11 @@ enum class ArchiveFormat(val ext: String, val label: String, val supportsPasswor
     TAR("tar", "TAR", false),
 }
 
+/** En post i ett arkiv. [path] använder alltid "/" och har inget "/" i slutet. */
+data class ArchiveItem(val path: String, val isDir: Boolean, val size: Long, val time: Long) {
+    val name: String get() = path.substringAfterLast('/')
+}
+
 /** Fel lösenord eller lösenord saknas. */
 class PasswordNeededException(val wrong: Boolean) : IOException(if (wrong) "Fel lösenord" else "Lösenord behövs")
 
@@ -304,6 +309,146 @@ object Archives {
             if (since >= 256 * 1024) { onBytes(since); since = 0 }
         }
         if (since > 0) onBytes(since)
+    }
+
+    /** Visa innehåll: alla poster i arkivet, även mappar som bara finns underförstått i sökvägarna. */
+    fun list(f: File, password: CharArray? = null): List<ArchiveItem> {
+        val raw: List<ArchiveItem> = when (kind(f.name)) {
+            "zip" -> (if (password != null) ZipFile(f, password) else ZipFile(f)).use { z ->
+                z.charset = Charsets.UTF_8
+                z.fileHeaders.map { ArchiveItem(it.fileName, it.isDirectory, it.uncompressedSize, it.lastModifiedTimeEpoch) }
+            }
+            "7z" -> try {
+                val b = SevenZFile.builder().setFile(f)
+                if (password != null) b.setPassword(password)
+                b.get().use { z -> z.entries.map { ArchiveItem(it.name, it.isDirectory, it.size, if (it.hasLastModifiedDate) it.lastModifiedDate.time else 0L) } }
+            } catch (e: PasswordRequiredException) {
+                throw PasswordNeededException(false)
+            } catch (e: IOException) {
+                if (password != null && e !is PasswordNeededException) throw PasswordNeededException(true)
+                throw e
+            }
+            "tar", "tar.gz" -> {
+                val input: InputStream = f.inputStream().buffered()
+                TarArchiveInputStream(if (kind(f.name) == "tar.gz") GzipCompressorInputStream(input) else input).use { t ->
+                    generateSequence { t.nextEntry }
+                        .filter { !it.isSymbolicLink && !it.isLink }
+                        .map { ArchiveItem(it.name, it.isDirectory, it.size, it.modTime.time) }
+                        .toList()
+                }
+            }
+            "rar" -> try {
+                com.github.junrar.Archive(f, password?.let { String(it) }).use { a ->
+                    a.fileHeaders.map { ArchiveItem(it.fileName.replace('\\', '/'), it.isDirectory, it.fullUnpackSize, it.mTime?.time ?: 0L) }
+                }
+            } catch (e: com.github.junrar.exception.UnsupportedRarV5Exception) {
+                throw IOException("RAR5 kan inte läsas ännu")
+            }
+            "gz" -> listOf(ArchiveItem(f.name.dropLast(3).ifEmpty { "fil" }, false, -1, f.lastModified()))
+            else -> throw IOException("Okänt arkiv")
+        }
+        return withParents(raw.map { it.copy(path = it.path.replace('\\', '/').trim('/')) }.filter { it.path.isNotEmpty() })
+    }
+
+    /** Lägg till mappar som saknas som egna poster (t.ex. "a/b/c.txt" ger "a" och "a/b"). */
+    fun withParents(items: List<ArchiveItem>): List<ArchiveItem> {
+        val byPath = LinkedHashMap<String, ArchiveItem>()
+        items.forEach { byPath[it.path] = it }
+        for (it in items) {
+            var p = it.path.substringBeforeLast('/', "")
+            while (p.isNotEmpty() && byPath[p] == null) {
+                byPath[p] = ArchiveItem(p, true, 0, 0)
+                p = p.substringBeforeLast('/', "")
+            }
+        }
+        return byPath.values.toList()
+    }
+
+    /** Poster direkt under [dir] ("" = roten): mappar först, sedan filer, i namnordning. */
+    fun children(items: List<ArchiveItem>, dir: String): List<ArchiveItem> {
+        val prefix = if (dir.isEmpty()) "" else "$dir/"
+        return items
+            .filter { it.path.startsWith(prefix) && it.path.length > prefix.length && '/' !in it.path.substring(prefix.length) }
+            .sortedWith(compareBy<ArchiveItem>({ !it.isDir }, { it.name.lowercase() }))
+    }
+
+    /** Antal filer (inte mappar) i och under [dir]. */
+    fun fileCount(items: List<ArchiveItem>, dir: String): Int {
+        val prefix = if (dir.isEmpty()) "" else "$dir/"
+        return items.count { !it.isDir && it.path.startsWith(prefix) }
+    }
+
+    /** Packa upp en enda fil ur arkivet till [target]. Kastar [PasswordNeededException] om lösenord saknas eller är fel. */
+    fun extractOne(f: File, entry: String, target: File, password: CharArray? = null): File {
+        target.parentFile?.mkdirs()
+        val k = kind(f.name)
+        try {
+            when (k) {
+                "zip" -> (if (password != null) ZipFile(f, password) else ZipFile(f)).use { z ->
+                    z.charset = Charsets.UTF_8
+                    val h = z.fileHeaders.firstOrNull { it.fileName.trim('/') == entry } ?: throw IOException("Saknas: $entry")
+                    if (h.isEncrypted && (password == null || password.isEmpty())) throw PasswordNeededException(false)
+                    try {
+                        z.getInputStream(h).use { input -> target.outputStream().use { input.copyTo(it) } }
+                    } catch (e: ZipException) {
+                        if (e.type == ZipException.Type.WRONG_PASSWORD || e.message?.contains("password", true) == true) throw PasswordNeededException(true)
+                        throw e
+                    } catch (e: IOException) {
+                        if (e is PasswordNeededException) throw e
+                        val c = e.cause
+                        if (c is ZipException && c.type == ZipException.Type.WRONG_PASSWORD) throw PasswordNeededException(true)
+                        if (e.message?.contains("Wrong Password", true) == true) throw PasswordNeededException(true)
+                        throw e
+                    }
+                }
+                "7z" -> {
+                    val b = SevenZFile.builder().setFile(f)
+                    if (password != null) b.setPassword(password)
+                    try {
+                        b.get().use { z ->
+                            while (true) {
+                                val e = z.nextEntry ?: throw IOException("Saknas: $entry")
+                                if (e.name.trim('/') != entry) continue
+                                target.outputStream().use { o -> if (e.hasStream()) z.getInputStream(e).use { it.copyTo(o) } }
+                                break
+                            }
+                        }
+                    } catch (e: PasswordRequiredException) {
+                        throw PasswordNeededException(false)
+                    } catch (e: IOException) {
+                        if (password != null && e !is PasswordNeededException && !e.message.orEmpty().startsWith("Saknas")) throw PasswordNeededException(true)
+                        throw e
+                    }
+                }
+                "tar", "tar.gz" -> {
+                    val raw: InputStream = f.inputStream().buffered()
+                    TarArchiveInputStream(if (k == "tar.gz") GzipCompressorInputStream(raw) else raw).use { t ->
+                        while (true) {
+                            val e = t.nextEntry ?: throw IOException("Saknas: $entry")
+                            if (e.name.trim('/') != entry) continue
+                            target.outputStream().use { t.copyTo(it) }
+                            break
+                        }
+                    }
+                }
+                "rar" -> try {
+                    com.github.junrar.Archive(f, password?.let { String(it) }).use { a ->
+                        val h = a.fileHeaders.firstOrNull { it.fileName.replace('\\', '/').trim('/') == entry } ?: throw IOException("Saknas: $entry")
+                        if (h.isEncrypted && password == null) throw PasswordNeededException(false)
+                        target.outputStream().use { a.extractFile(h, it) }
+                    }
+                } catch (e: com.github.junrar.exception.CrcErrorException) {
+                    if (password != null) throw PasswordNeededException(true)
+                    throw e
+                }
+                "gz" -> GzipCompressorInputStream(f.inputStream().buffered()).use { input -> target.outputStream().use { input.copyTo(it) } }
+                else -> throw IOException("Okänt arkiv")
+            }
+        } catch (e: Throwable) {
+            target.delete()
+            throw e
+        }
+        return target
     }
 
     /** 0–4: hur starkt lösenordet är. */

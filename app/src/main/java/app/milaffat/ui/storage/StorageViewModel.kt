@@ -44,6 +44,8 @@ data class DupUi(
     val folder: String? = null,
     /** Mappen som var öppen när Dubbletter startades (visas som val). */
     val suggested: String? = null,
+    /** Mappar som valts tidigare med Välj mapp (senaste först). */
+    val recent: List<String> = emptyList(),
 ) {
     val selectedBytes: Long
         get() = groups.flatMap { it.files }.filter { it.path in selected }.sumOf { it.size }
@@ -84,6 +86,26 @@ class StorageViewModel(app: Application) : AndroidViewModel(app) {
         _dup.update { it.copy(folder = folder) }
         findDuplicates()
     }
+
+    private val prefs get() = getApplication<android.app.Application>().getSharedPreferences("dubbletter", android.content.Context.MODE_PRIVATE)
+
+    init {
+        val saved = prefs.getString("recent", "").orEmpty().split('\n').filter { it.isNotBlank() && File(it).isDirectory }
+        _dup.update { it.copy(recent = saved) }
+    }
+
+    /** Mapp vald med Välj mapp: sök där och kom ihåg den (högst fem). */
+    fun pickFolder(folder: String) {
+        val f = folder.takeIf { p -> roots().none { it.path == p } }
+        if (f != null) {
+            val recent = (listOf(f) + _dup.value.recent.filter { it != f }).take(5)
+            prefs.edit().putString("recent", recent.joinToString("\n")).apply()
+            _dup.update { it.copy(recent = recent) }
+        }
+        setFolder(f)
+    }
+
+    fun storageRoot(): String = roots().firstOrNull()?.path ?: "/sdcard"
 
     fun findDuplicates(mode: DupMode = _dup.value.mode) {
         dupJob?.cancel()

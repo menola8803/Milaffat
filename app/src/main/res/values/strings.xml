@@ -455,22 +455,28 @@
         <item>Backup</item>
         <item>Widgets</item>
         <item>Uppdatering och internet</item>
+        <item>Visa bilder, text och PDF</item>
+        <item>Video</item>
+        <item>Certifikat och okända filer</item>
     </string-array>
     <string-array name="manual_bodies">
-        <item>Milaffat har två paneler. Tryck på en mapp för att öppna den. Håll inne på en fil eller mapp för att markera den, och tryck på ringarna för att markera fler. Då visas en rad längst ner med Kopiera, Flytta, Dela, Lås, Byt namn och Radera. Fler val finns i listan till höger.</item>
+        <item>Milaffat har två paneler. Tryck på en mapp för att öppna den. Håll inne på en fil eller mapp för att markera den, och tryck på ringarna för att markera fler. Då visas en rad längst ner med Kopiera, Flytta, Dela, Lås, Byt namn och Radera. Fler val finns i listan till höger. Listan går att skrolla i sidled om namnen är långa, och namn som inte får plats kortas i mitten så att filändelsen syns. I långa listor finns en rullningslist till höger: dra i den för att hoppa snabbt, bubblan visar var du är.</item>
         <item>Markera filer och tryck på Kopiera eller Flytta. De hamnar i mappen som är öppen i den andra panelen. Byt panel med knappen med pilarna längst ner till vänster.</item>
         <item>Håll inne på filer eller mappar och tryck på Lås. Skriv ett lösenord två gånger och tryck på Lås. Det du markerat packas till en ZIP-fil som krypteras med AES-256, och originalen tas bort (det kan du stänga av). För att öppna: tryck på ZIP-filen, välj Packa upp och skriv lösenordet. Glömmer du lösenordet går filerna inte att få tillbaka.</item>
-        <item>Markera filer och tryck på Skapa arkiv i listan till höger för att packa dem till ZIP, 7Z, TAR eller GZ. Tryck på ett arkiv för att packa upp det. ZIP, 7Z, RAR, TAR och GZ kan packas upp.</item>
+        <item>Markera filer och tryck på Skapa arkiv i listan till höger för att packa dem till ZIP, 7Z, TAR eller GZ. Tryck på ett arkiv för att packa upp det. ZIP, 7Z, RAR, TAR och GZ kan packas upp. Välj Visa innehåll för att titta i ett arkiv som i en mapp, med miniatyrer för bilder. Tryck på en fil för att öppna den, håll inne för att packa upp bara den filen. Är arkivet skyddat frågar appen efter lösenordet.</item>
         <item>Valvet är en låst plats inne i appen. Markera filer och tryck på Valv i listan till höger. Välj ett lösenord första gången och tryck på Flytta in. Öppna valvet med Valv, skriv lösenordet eller använd fingeravtrycket, och tryck på en fil för att visa den. Med Återställ läggs filen tillbaka. Valvet låses när du lämnar appen.</item>
         <item>Tryck på förstoringsglaset. Välj om du söker i mappen som är öppen eller i hela lagringen. Skriv en del av namnet, till exempel faktura. Stjärna betyder vad som helst: *.pdf hittar alla PDF-filer, *trade* alla namn som innehåller trade. Flera ord måste alla finnas i namnet, och citattecken håller ihop en fras: \"min rapport\". Tryck på förstoringsglaset igen, på krysset eller på bakåt för att stänga sökningen. Sortera och visa dolda filer finns i listan till höger.</item>
         <item>Markera en mapp och tryck på Detaljer i listan till höger. Du ser antal undermappar och filer direkt i mappen, totalt med alla undermappar, storleken och hur många filer som finns i varje undermapp. Markerar du flera ser du summan av allt. Vid varje mapp i listan visar en mappikon antalet undermappar och en filikon antalet filer.</item>
         <item>Med WiFi-server kommer du åt telefonens filer från en dator på samma wifi. Starta servern och skriv adressen och PIN-koden i datorns webbläsare.</item>
         <item>Under Nätverk lägger du till delade mappar (SMB, SFTP, FTP, WebDAV). Google Drive slås på under Inställningar, Moln, och läggs sedan till under Nätverk.</item>
         <item>Under TV spelar du upp bilder, film och musik på en Chromecast eller smart-TV på samma wifi. Där kan du också dela telefonens skärm.</item>
-        <item>Lagring visar vad som tar plats. Dubbletter finns direkt i listan till höger, och under Lagring, Granska och rensa. Välj om du jämför innehåll, namn, storlek eller liknande bilder. Appen markerar kopiorna och behåller originalet. Tryck på Radera för att ta bort dem. För att söka i en viss mapp: öppna eller markera mappen och tryck på Dubbletter. Högst upp väljer du mappen eller hela lagringen.</item>
+        <item>Lagring visar vad som tar plats. Dubbletter finns direkt i listan till höger, och under Lagring, Granska och rensa. Välj om du jämför innehåll, namn, storlek eller liknande bilder. Appen markerar kopiorna och behåller originalet. Tryck på Radera för att ta bort dem. För att söka i en viss mapp: öppna eller markera mappen och tryck på Dubbletter. Högst upp väljer du mappen eller hela lagringen. Med Välj mapp… letar du upp vilken mapp som helst och trycker Sök här. De senaste mapparna sparas som knappar.</item>
         <item>Under Backup skapar du jobb som kopierar mappar till en annan mapp eller en nätverksserver, en gång eller enligt schema.</item>
         <item>Håll inne på hemskärmen och välj Widgets för att lägga till Milaffat: favoriter, lagring eller WiFi-server.</item>
         <item>Under Inställningar, Om appen söker du efter nya versioner. Om appen inte får använda internet visas det med knappen Tillåt. Slå då på Mobildata och wifi för Milaffat i telefonens inställningar.</item>
+        <item>Bilder: nyp med två fingrar för att zooma där fingrarna är, dra med ett finger för att flytta, dubbeltryck för att zooma in och igen för att zooma ut. Svep till nästa bild när bilden inte är inzoomad. Text och Word (docx): nyp med två fingrar för större eller mindre text. PDF visas på benvita sidor, även i mörkt läge. Månknappen gör sidorna mörka om du vill.</item>
+        <item>Knapparna och tidslinjen syns alltid under videon. Dra i tidslinjen för att spola. Tryck på Ljud för att slå av eller på ljudet. Står det Inget ljud i filen saknar videon ljudspår. Under läget väljer du Spela en, Alla i följd, Upprepa en, Upprepa alla eller Blanda. Valet sparas.</item>
+        <item>Tryck på en .p12, .pfx, .cer, .crt eller .pem för att välja Visa som certifikat, Öppna som text eller Öppna i annan app. För .p12 och .pfx frågar appen efter lösenordet först. Du ser vem certifikatet gäller, vem som utfärdat det och hur länge det gäller. Samma val visas för filtyper som telefonen inte känner till.</item>
     </string-array>
     <string name="details_selected">%1$d markerade</string>
     <string name="details_direct">Direkt i mappen</string>
@@ -482,5 +488,32 @@
     <string name="search_tip">Tips: *.docx hittar alla Word-filer. Flera ord måste alla finnas i namnet.</string>
     <string name="search_close">Stäng sökningen</string>
     <string name="dup_where">Sök i</string>
-    <string name="dup_folder_tip">Vill du söka i en viss mapp? Öppna eller markera mappen och tryck på Dubbletter i listan till höger.</string>
+    <string name="pick_folder">Välj mapp</string>
+    <string name="pick_folder_short">Välj mapp…</string>
+    <string name="search_here">Sök här</string>
+    <string name="mode_one">Spela en</string>
+    <string name="mode_all">Alla i följd</string>
+    <string name="mode_repeat_one">Upprepa en</string>
+    <string name="mode_repeat_all">Upprepa alla</string>
+    <string name="mode_shuffle">Blanda</string>
+    <string name="player_sound_on">Ljud på</string>
+    <string name="player_sound_off">Ljud av</string>
+    <string name="player_no_audio">Inget ljud i filen</string>
+    <string name="arc_show_contents">Visa innehåll</string>
+    <string name="arc_browse_hint">Tryck för att öppna. Håll inne för att packa upp en fil bredvid arkivet.</string>
+    <string name="arc_extracted_one">Uppackad: %1$s</string>
+    <string name="arc_files_count">%1$d filer</string>
+    <string name="open_as_cert">Visa som certifikat</string>
+    <string name="open_as_text">Öppna som text</string>
+    <string name="cert_subject">Utfärdat till</string>
+    <string name="cert_issuer">Utfärdat av</string>
+    <string name="cert_self_signed">Sig själv (självsignerat)</string>
+    <string name="cert_valid">Giltigt</string>
+    <string name="cert_valid_now">Giltigt nu</string>
+    <string name="cert_not_valid_now">Inte giltigt nu</string>
+    <string name="cert_key">Nyckel</string>
+    <string name="cert_has_private_key">Innehåller privat nyckel</string>
+    <string name="cert_serial">Serienummer</string>
+    <string name="cert_sha256">SHA-256 fingeravtryck</string>
+    <string name="cert_error">Kunde inte läsa certifikatet: %1$s</string>
 </resources>

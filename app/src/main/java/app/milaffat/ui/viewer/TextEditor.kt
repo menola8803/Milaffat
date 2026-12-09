@@ -17,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -161,7 +162,16 @@ fun TextEditorScreen(path: String, onBack: () -> Unit) {
                 style = LabelCaps, color = c.gold,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
-            Row(Modifier.fillMaxSize().verticalScroll(vScroll)) {
+            var textScale by remember { mutableFloatStateOf(1f) }
+            TextZoomProbe.value = textScale
+            ScaledText(textScale) {
+            Row(
+                Modifier
+                    .fillMaxSize()
+                    .testTag("text_zoom")
+                    .pinchTextZoom({ textScale }, { textScale = it; TextZoomProbe.value = it })
+                    .verticalScroll(vScroll),
+            ) {
                 if (!wrap) {
                     // Radnummer (bara utan radbrytning, då hamnar de rätt)
                     Text(
@@ -181,6 +191,7 @@ fun TextEditorScreen(path: String, onBack: () -> Unit) {
                         modifier = if (wrap) Modifier.fillMaxWidth() else Modifier.widthIn(min = 400.dp),
                     )
                 }
+            }
             }
         }
     }

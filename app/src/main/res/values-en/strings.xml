@@ -454,22 +454,28 @@
         <item>Backup</item>
         <item>Widgets</item>
         <item>Updates and internet</item>
+        <item>View images, text and PDF</item>
+        <item>Video</item>
+        <item>Certificates and unknown files</item>
     </string-array>
     <string-array name="manual_bodies">
-        <item>Milaffat has two panels. Tap a folder to open it. Press and hold a file or folder to select it, and tap the circles to select more. A bar appears at the bottom with Copy, Move, Share, Lock, Rename and Delete. More options are in the list on the right.</item>
+        <item>Milaffat has two panels. Tap a folder to open it. Press and hold a file or folder to select it, and tap the circles to select more. A bar appears at the bottom with Copy, Move, Share, Lock, Rename and Delete. More options are in the list on the right. The list can scroll sideways when names are long, and names that do not fit are shortened in the middle so the file extension shows. Long lists have a scrollbar on the right: drag it to jump fast, the bubble shows where you are.</item>
         <item>Select files and tap Copy or Move. They go to the folder open in the other panel. Switch panels with the arrows button at the bottom left.</item>
         <item>Press and hold files or folders and tap Lock. Type a password twice and tap Lock. Your selection is packed into a ZIP file encrypted with AES-256, and the originals are removed (you can turn this off). To open it: tap the ZIP file, choose Unpack and type the password. If you forget the password, the files cannot be recovered.</item>
-        <item>Select files and tap Create archive in the list on the right to pack them as ZIP, 7Z, TAR or GZ. Tap an archive to unpack it. ZIP, 7Z, RAR, TAR and GZ can be unpacked.</item>
+        <item>Select files and tap Create archive in the list on the right to pack them as ZIP, 7Z, TAR or GZ. Tap an archive to unpack it. ZIP, 7Z, RAR, TAR and GZ can be unpacked. Choose Show contents to look inside an archive like a folder, with thumbnails for images. Tap a file to open it, press and hold to unpack just that file. If the archive is protected the app asks for the password.</item>
         <item>The vault is a locked place inside the app. Select files and tap Vault in the list on the right. Choose a password the first time and tap Move in. Open the vault with Vault, type the password or use your fingerprint, and tap a file to view it. Restore puts the file back. The vault locks when you leave the app.</item>
         <item>Tap the magnifier. Choose whether to search the open folder or all storage. Type part of the name, for example invoice. A star means anything: *.pdf finds all PDF files, *trade* every name containing trade. Several words must all be in the name, and quotes keep a phrase together: \"my report\". Tap the magnifier again, the cross or back to close the search. Sort and show hidden files are in the list on the right.</item>
         <item>Select a folder and tap Details in the list on the right. You see the number of subfolders and files directly in the folder, the total including all subfolders, the size, and how many files each subfolder holds. If you select several items, you see the total for all of them. Next to each folder in the list, a folder icon shows the number of subfolders and a file icon the number of files.</item>
         <item>The Wi-Fi server lets a computer on the same Wi-Fi reach the phone\'s files. Start the server and type the address and PIN in the computer\'s browser.</item>
         <item>Under Network you add shared folders (SMB, SFTP, FTP, WebDAV). Turn on Google Drive in Settings, Cloud, then add it under Network.</item>
         <item>Under TV you play photos, videos and music on a Chromecast or smart TV on the same Wi-Fi. You can also share the phone\'s screen there.</item>
-        <item>Storage shows what takes up space. Duplicates is right in the list on the right, and under Storage, Review and clean. Choose to compare content, name, size or similar photos. The app selects the copies and keeps the original. Tap Delete to remove them. To search one folder: open or select it and tap Duplicates. At the top you choose that folder or all storage.</item>
+        <item>Storage shows what takes up space. Duplicates is right in the list on the right, and under Storage, Review and clean. Choose to compare content, name, size or similar photos. The app selects the copies and keeps the original. Tap Delete to remove them. To search one folder: open or select it and tap Duplicates. At the top you choose that folder or all storage. With Choose folder… you can find any folder and tap Search here. Recent folders are kept as buttons.</item>
         <item>Under Backup you create jobs that copy folders to another folder or a network server, once or on a schedule.</item>
         <item>Press and hold the home screen and choose Widgets to add Milaffat: favorites, storage or Wi-Fi server.</item>
         <item>In Settings, About, you check for new versions. If the app may not use the internet, it says so with an Allow button. Then turn on mobile data and Wi-Fi for Milaffat in the phone\'s settings.</item>
+        <item>Images: pinch with two fingers to zoom where your fingers are, drag with one finger to move, double-tap to zoom in and again to zoom out. Swipe to the next image when it is not zoomed. Text and Word (docx): pinch with two fingers for larger or smaller text. PDF pages are bone white, also in dark mode. The moon button makes the pages dark if you want.</item>
+        <item>The buttons and the timeline are always shown below the video. Drag the timeline to seek. Tap Sound to turn sound off or on. If it says No sound in file, the video has no audio track. Under the mode you choose Play one, All in order, Repeat one, Repeat all or Shuffle. Your choice is saved.</item>
+        <item>Tap a .p12, .pfx, .cer, .crt or .pem to choose View as certificate, Open as text or Open in another app. For .p12 and .pfx the app asks for the password first. You see who the certificate is for, who issued it and how long it is valid. The same choices appear for file types the phone does not know.</item>
     </string-array>
     <string name="details_selected">%1$d selected</string>
     <string name="details_direct">Directly in the folder</string>
@@ -481,5 +487,32 @@
     <string name="search_tip">Tip: *.docx finds all Word files. Several words must all be in the name.</string>
     <string name="search_close">Close search</string>
     <string name="dup_where">Search in</string>
-    <string name="dup_folder_tip">Want to search one folder? Open or select the folder and tap Duplicates in the list on the right.</string>
+    <string name="pick_folder">Choose folder</string>
+    <string name="pick_folder_short">Choose folder…</string>
+    <string name="search_here">Search here</string>
+    <string name="mode_one">Play one</string>
+    <string name="mode_all">All in order</string>
+    <string name="mode_repeat_one">Repeat one</string>
+    <string name="mode_repeat_all">Repeat all</string>
+    <string name="mode_shuffle">Shuffle</string>
+    <string name="player_sound_on">Sound on</string>
+    <string name="player_sound_off">Sound off</string>
+    <string name="player_no_audio">No sound in file</string>
+    <string name="arc_show_contents">Show contents</string>
+    <string name="arc_browse_hint">Tap to open. Press and hold to unpack one file next to the archive.</string>
+    <string name="arc_extracted_one">Unpacked: %1$s</string>
+    <string name="arc_files_count">%1$d files</string>
+    <string name="open_as_cert">View as certificate</string>
+    <string name="open_as_text">Open as text</string>
+    <string name="cert_subject">Issued to</string>
+    <string name="cert_issuer">Issued by</string>
+    <string name="cert_self_signed">Itself (self-signed)</string>
+    <string name="cert_valid">Valid</string>
+    <string name="cert_valid_now">Valid now</string>
+    <string name="cert_not_valid_now">Not valid now</string>
+    <string name="cert_key">Key</string>
+    <string name="cert_has_private_key">Contains a private key</string>
+    <string name="cert_serial">Serial number</string>
+    <string name="cert_sha256">SHA-256 fingerprint</string>
+    <string name="cert_error">Could not read the certificate: %1$s</string>
 </resources>

@@ -4,10 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.calculatePan
-import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
@@ -24,11 +20,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -67,12 +62,24 @@ fun ImageViewerScreen(path: String, onBack: () -> Unit) {
         val rotations = remember { mutableStateMapOf<Int, Float>() }
         var details by remember { mutableStateOf<String?>(null) }
         val current = images.getOrElse(pager.currentPage) { path }
+        val zooms = remember { mutableMapOf<Int, ZoomState>() }
+        val currentZoom = zooms.getOrPut(pager.currentPage) { ZoomState() }
+        ImageZoomProbe.current = currentZoom
+        ImageZoomProbe.page = pager.currentPage
 
         Box(Modifier.fillMaxSize().background(Color.Black)) {
-            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
+            // Bläddra bara när bilden inte är inzoomad.
+            HorizontalPager(
+                state = pager,
+                modifier = Modifier.fillMaxSize(),
+                beyondViewportPageCount = 1,
+                userScrollEnabled = !currentZoom.zoomed,
+            ) { page ->
                 ZoomableImage(
                     file = File(images[page]),
                     rotation = rotations[page] ?: 0f,
+                    active = page == pager.currentPage,
+                    zoom = zooms.getOrPut(page) { ZoomState() },
                     onTap = { chrome = !chrome },
                 )
             }
@@ -128,36 +135,27 @@ private fun ViewerAction(icon: androidx.compose.ui.graphics.vector.ImageVector, 
 }
 
 @Composable
-private fun ZoomableImage(file: File, rotation: Float, onTap: () -> Unit) {
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
+private fun ZoomableImage(file: File, rotation: Float, active: Boolean, zoom: ZoomState, onTap: () -> Unit) {
+    // Återställ zoomen när man bläddrat bort från bilden.
+    LaunchedEffect(active) { if (!active) zoom.reset() }
     Box(
         Modifier
             .fillMaxSize()
+            .testTag("zoom_image")
             .pointerInput(file) {
                 detectTapGestures(
                     onTap = { onTap() },
-                    onDoubleTap = {
-                        if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f
+                    onDoubleTap = { pos ->
+                        val (s, o) = ZoomMath.doubleTap(
+                            zoom.scale, zoom.offset, pos,
+                            androidx.compose.ui.geometry.Size(size.width.toFloat(), size.height.toFloat()),
+                        )
+                        zoom.scale = s
+                        zoom.offset = o
                     },
                 )
             }
-            .pointerInput(file) {
-                // Zooma med två fingrar. Svep med ett finger går vidare till bläddringen om bilden inte är inzoomad.
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
-                    do {
-                        val event = awaitPointerEvent()
-                        val zoom = event.calculateZoom()
-                        val pan = event.calculatePan()
-                        if (event.changes.size > 1 || scale > 1f) {
-                            scale = (scale * zoom).coerceIn(1f, 6f)
-                            offset = if (scale > 1f) offset + pan else Offset.Zero
-                            event.changes.forEach { if (it.positionChanged()) it.consume() }
-                        }
-                    } while (event.changes.any { it.pressed })
-                }
-            },
+            .pinchZoom(zoom, file),
         contentAlignment = Alignment.Center,
     ) {
         AsyncImage(
@@ -167,12 +165,18 @@ private fun ZoomableImage(file: File, rotation: Float, onTap: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    translationX = offset.x
-                    translationY = offset.y
+                    scaleX = zoom.scale
+                    scaleY = zoom.scale
+                    translationX = zoom.offset.x
+                    translationY = zoom.offset.y
                     rotationZ = rotation
                 },
         )
     }
+}
+
+/** Låter testerna läsa zoomläget för bilden som visas. */
+object ImageZoomProbe {
+    @Volatile var current: ZoomState? = null
+    @Volatile var page: Int = 0
 }

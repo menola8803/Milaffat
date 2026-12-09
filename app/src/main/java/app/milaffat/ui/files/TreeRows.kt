@@ -25,6 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.milaffat.ui.components.MiddleText
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -49,6 +52,17 @@ import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 
 private val Indent = 16.dp
+
+/** Indrag för en nivå: fullt för de fyra första nivåerna, sedan halvt så att djupa mappar får plats. */
+fun indentFor(depth: Int): androidx.compose.ui.unit.Dp =
+    if (depth <= 4) Indent * depth else Indent * 4 + (Indent / 2) * (depth - 4)
+
+/** Bredd på allt i en rad utom namnet (indrag, pil, ikon, antal, ring). */
+fun rowChrome(depth: Int, rowHeight: RowHeight): androidx.compose.ui.unit.Dp {
+    val icon = when (rowHeight) { RowHeight.COMPACT -> 20.dp; RowHeight.MEDIUM -> 24.dp; RowHeight.LARGE -> 30.dp }
+    val trailing = if (rowHeight == RowHeight.COMPACT) 64.dp else 0.dp
+    return indentFor(depth) + 30.dp + icon + 10.dp + trailing + 8.dp + 36.dp + 10.dp
+}
 
 @Composable
 fun RootRow(item: RootItem, focused: Boolean, onTap: () -> Unit, onArrow: () -> Unit) {
@@ -126,6 +140,10 @@ fun EntryRow(
     onLongPress: () -> Unit,
     onArrow: () -> Unit,
     onCheck: () -> Unit,
+    /** Största bredd för namnet, eller null för hela namnet (när listan skrollas i sidled). */
+    nameMaxWidth: androidx.compose.ui.unit.Dp? = null,
+    /** Flyttar antal och ring så att de alltid syns vid högra kanten när listan skrollas i sidled. */
+    pinShift: () -> Float = { 0f },
 ) {
     val c = M.colors
     val ctx = LocalContext.current
@@ -156,7 +174,7 @@ fun EntryRow(
                 val rtl = layoutDirection == LayoutDirection.Rtl
                 // Trädlinjer för varje nivå
                 for (l in 0 until depth) {
-                    val x0 = 15.dp.toPx() + l * Indent.toPx()
+                    val x0 = 15.dp.toPx() + indentFor(l).toPx()
                     val x = if (rtl) size.width - x0 else x0
                     drawLine(c.line, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
                 }
@@ -167,7 +185,7 @@ fun EntryRow(
                 }
             }
             .combinedClickable(onClick = onTap, onLongClick = onLongPress)
-            .padding(start = Indent * depth, end = 10.dp),
+            .padding(start = indentFor(depth), end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (e.isDir) Arrow(item.expanded, onArrow) else Spacer(Modifier.width(30.dp))
@@ -187,25 +205,42 @@ fun EntryRow(
         }
         Spacer(Modifier.width(10.dp))
         val subtitle = if (e.isDir) folderSummary(e) else Format.date(e.modified) + " · " + Format.size(ctx, e.size)
+        val rowBg = when {
+            selected -> c.selection
+            focused -> c.surface
+            else -> c.background
+        }
+        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
+        // Antal och ring ligger kvar vid högra kanten även när listan skrollas i sidled
+        val pinned = Modifier.graphicsLayer { translationX = if (rtl) -pinShift() else pinShift() }.background(rowBg).testTag("pin_${e.name}")
         if (rowHeight == RowHeight.COMPACT) {
-            Text(
-                e.name, fontFamily = Inter, fontSize = 14.sp, color = c.text, maxLines = 1,
-                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+            MiddleText(
+                e.name, nameStyle(rowHeight), c.text,
+                modifier = Modifier.weight(1f).testTag("name_${e.name}"), maxWidth = nameMaxWidth ?: 10_000.dp,
             )
-            if (e.isDir) FolderCounts(e) else Text(Format.size(ctx, e.size), fontFamily = Inter, fontSize = 12.sp, color = c.textMuted, maxLines = 1)
+            Row(pinned.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (e.isDir) FolderCounts(e) else Text(Format.size(ctx, e.size), fontFamily = Inter, fontSize = 12.sp, color = c.textMuted, maxLines = 1)
+                Spacer(Modifier.width(8.dp))
+                CheckCircle(selected, onCheck)
+            }
         } else {
             Column(Modifier.weight(1f)) {
-                Text(
-                    e.name, fontFamily = Inter, fontSize = if (rowHeight == RowHeight.LARGE) 16.sp else 15.sp,
-                    color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                MiddleText(
+                    e.name, nameStyle(rowHeight), c.text,
+                    modifier = Modifier.testTag("name_${e.name}"), maxWidth = nameMaxWidth ?: 10_000.dp,
                 )
                 Text(subtitle, fontFamily = Inter, fontSize = 12.sp, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            Row(pinned.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) { CheckCircle(selected, onCheck) }
         }
-        Spacer(Modifier.width(8.dp))
-        CheckCircle(selected, onCheck)
     }
 }
+
+/** Typsnittet för namn i listan (används också för att mäta hur brett listan behöver vara). */
+fun nameStyle(rowHeight: RowHeight) = androidx.compose.ui.text.TextStyle(
+    fontFamily = Inter,
+    fontSize = when (rowHeight) { RowHeight.COMPACT -> 14.sp; RowHeight.MEDIUM -> 15.sp; RowHeight.LARGE -> 16.sp },
+)
 
 @Composable
 fun CheckCircle(selected: Boolean, onClick: () -> Unit) {

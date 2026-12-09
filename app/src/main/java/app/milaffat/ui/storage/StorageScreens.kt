@@ -1,5 +1,11 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package app.milaffat.ui.storage
 
+import app.milaffat.ui.components.FastScrollbar
+import app.milaffat.ui.components.MiddleText
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -189,12 +195,22 @@ fun DuplicatesScreen(vm: StorageViewModel, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val st by vm.dup.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf(false) }
+    var picking by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (st.groups.isEmpty() && !st.scanning) vm.findDuplicates() }
+    if (picking) {
+        val root = remember { vm.storageRoot() }
+        app.milaffat.ui.components.FolderPickerDialog(
+            start = st.folder ?: root, root = root, confirmLabel = stringResource(R.string.search_here),
+            onDismiss = { picking = false },
+        ) { picked -> picking = false; vm.pickFolder(picked) }
+    }
     val dupCount = st.groups.sumOf { it.files.size - 1 }
 
     Column(Modifier.fillMaxSize().background(c.background).systemBarsPadding()) {
         ScreenTopBar(stringResource(R.string.dup_title), onBack)
-        LazyColumn(Modifier.weight(1f).testTag("dup_list"), contentPadding = PaddingValues(bottom = 16.dp)) {
+        val dupList = rememberLazyListState()
+        Box(Modifier.weight(1f)) {
+        LazyColumn(Modifier.fillMaxSize().testTag("dup_list"), state = dupList, contentPadding = PaddingValues(bottom = 16.dp)) {
             item {
                 Card(bg = c.surface) {
                     Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -221,7 +237,8 @@ fun DuplicatesScreen(vm: StorageViewModel, onBack: () -> Unit) {
                     Modifier.padding(horizontal = 16.dp, vertical = 10.dp).horizontalScrollSafe(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    val choices = listOfNotNull(null to stringResource(R.string.search_everywhere), st.suggested?.let { it to java.io.File(it).name })
+                    val folders = (listOfNotNull(st.suggested, st.folder) + st.recent).distinct()
+                    val choices = listOf<Pair<String?, String>>(null to stringResource(R.string.search_everywhere)) + folders.map { it to java.io.File(it).name }
                     choices.forEach { (path, label) ->
                         val sel = st.folder == path
                         Box(
@@ -229,15 +246,13 @@ fun DuplicatesScreen(vm: StorageViewModel, onBack: () -> Unit) {
                                 .border(1.dp, c.line, RoundedCornerShape(4.dp))
                                 .drawBehind { if (sel) drawRect(c.gold, size = size.copy(height = 3.dp.toPx())) }
                                 .clickable { vm.setFolder(path) }.padding(horizontal = 14.dp, vertical = 10.dp)
-                                .testTag(if (path == null) "dup_all" else "dup_folder"),
+                                .testTag(if (path == null) "dup_all" else if (path == st.suggested) "dup_folder" else "dup_recent_${java.io.File(path).name}"),
                         ) { Text(label, fontFamily = Inter, fontSize = 14.sp, color = c.text, maxLines = 1) }
                     }
-                }
-                if (st.suggested == null) {
-                    Text(
-                        stringResource(R.string.dup_folder_tip), fontFamily = Inter, fontSize = 13.sp, color = c.textMuted,
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                    )
+                    Box(
+                        Modifier.clip(RoundedCornerShape(4.dp)).border(1.dp, c.gold, RoundedCornerShape(4.dp))
+                            .clickable { picking = true }.padding(horizontal = 14.dp, vertical = 10.dp).testTag("dup_pick"),
+                    ) { Text(stringResource(R.string.pick_folder_short), fontFamily = Inter, fontSize = 14.sp, color = c.gold, maxLines = 1) }
                 }
                 Spacer(Modifier.height(6.dp))
                 SectionLabel(stringResource(R.string.dup_compare), Modifier.padding(horizontal = 20.dp))
@@ -293,8 +308,11 @@ fun DuplicatesScreen(vm: StorageViewModel, onBack: () -> Unit) {
                     }
                     g.files.forEach { f ->
                         val sel = f.path in st.selected
+                        var full by remember(f.path) { mutableStateOf(false) }
                         Row(
-                            Modifier.fillMaxWidth().clickable { vm.toggle(f.path) }.padding(horizontal = 14.dp, vertical = 8.dp)
+                            Modifier.fillMaxWidth()
+                                .combinedClickable(onClick = { vm.toggle(f.path) }, onLongClick = { full = !full })
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
                                 .testTag("dup_row_${f.path}"),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -307,10 +325,14 @@ fun DuplicatesScreen(vm: StorageViewModel, onBack: () -> Unit) {
                             FileBadge(f.name.substringAfterLast('.', ""), 36.dp)
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(
-                                    f.path.removePrefix("/storage/emulated/0/"), fontFamily = Inter, fontSize = 14.sp, color = c.text,
-                                    maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                )
+                                // Filnamnet först (kortas i mitten så att ändelsen syns), sedan mappen. Håll inne för hela sökvägen.
+                                val folder = f.path.substringBeforeLast('/', "").removePrefix("/storage/emulated/0").trimStart('/').ifEmpty { "/" }
+                                MiddleText(f.name, TextStyle(fontFamily = Inter, fontSize = 15.sp), c.text, Modifier.testTag("dup_name_${f.path}"))
+                                if (full) {
+                                    Text(folder, fontFamily = Inter, fontSize = 13.sp, color = c.textMuted, modifier = Modifier.testTag("dup_full_${f.path}"))
+                                } else {
+                                    MiddleText(folder, TextStyle(fontFamily = Inter, fontSize = 13.sp), c.textMuted)
+                                }
                                 Text(Format.fullDate(f.modified), fontFamily = Inter, fontSize = 13.sp, color = c.textMuted)
                             }
                             if (!sel) {
@@ -325,6 +347,8 @@ fun DuplicatesScreen(vm: StorageViewModel, onBack: () -> Unit) {
                     Spacer(Modifier.height(8.dp))
                 }
             }
+        }
+        FastScrollbar(dupList, modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(), tag = "dup_scrollbar")
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = onBack, modifier = Modifier.weight(1f).height(52.dp), shape = RoundedCornerShape(50)) {
