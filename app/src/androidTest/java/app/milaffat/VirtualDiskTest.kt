@@ -85,9 +85,12 @@ class VirtualDiskTest {
         sh("sm mount $vol")
         assertTrue("samma kort hittades igen", waitFor(30_000) { Disks.match(ctx, ref) is DiskMatch.Found })
 
-        // Formaterat kort = ett annat kort
-        sh("sm format $vol")
-        if (!waitFor(30_000) { removable().any { it.path !in before } }) sh("sm mount $vol")
+        // Formaterat kort (nytt id, ingen märkfil) = ett annat kort
+        // (I emulatorn går ett kort efter "sm format" inte att montera, så kortet partitioneras och formateras om i stället:
+        // samma sak som när kortet raderas i en dator, det får ett nytt id.)
+        sh("sm partition $diskId public")
+        assertTrue("kortet kom tillbaka", waitFor(60_000) { removable().any { it.path !in before && it.uuid != d.uuid } })
+        Log.i("VirtualDisk", "nytt id: ${removable().map { it.uuid }}")
         val ok = waitFor(60_000) { Disks.match(ctx, ref) is DiskMatch.Other }
         assertTrue(
             "formaterat kort räknas som annat kort. ref=$ref, nu=${Disks.match(ctx, ref)}, diskar=${removable().map { it to Disks.readMarker(it) }}, " +
