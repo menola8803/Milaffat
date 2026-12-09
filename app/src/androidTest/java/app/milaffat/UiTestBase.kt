@@ -54,8 +54,16 @@ abstract class UiTestBase(private val folderName: String) {
         rule.waitForIdle()
     }
 
-    protected fun waitTag(tag: String, unmerged: Boolean = false, timeout: Long = 10_000) =
-        rule.waitUntil(timeout) { rule.onAllNodes(hasTestTag(tag), useUnmergedTree = unmerged).fetchSemanticsNodes().isNotEmpty() }
+    protected fun waitTag(tag: String, unmerged: Boolean = false, timeout: Long = 10_000) {
+        try {
+            rule.waitUntil(timeout) { rule.onAllNodes(hasTestTag(tag), useUnmergedTree = unmerged).fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: Throwable) {
+            // Visa vad som syns när en väntan misslyckas, så att felet går att förstå
+            runCatching { TestSupport.shot(rule, "FEL-${tag.take(30)}") }
+            runCatching { rule.onAllNodes(isRoot()).fetchSemanticsNodes().forEachIndexed { i, _ -> rule.onAllNodes(isRoot())[i].printToLog("FEL-$tag") } }
+            throw e
+        }
+    }
 
     protected fun back() {
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }

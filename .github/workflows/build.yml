@@ -63,7 +63,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: |
-            ./gradlew --no-daemon connectedDebugAndroidTest || (adb pull /sdcard/Download/milaffat-shots shots; adb logcat -d '*:E' | grep -i milaffat -A20 | tail -300; adb logcat -d -s VirtualDisk:I | tail -60; exit 1)
+            ./gradlew --no-daemon connectedDebugAndroidTest || (adb pull /sdcard/Download/milaffat-shots shots; adb logcat -d '*:E' | grep -i milaffat -A20 | tail -300; adb logcat -d -s VirtualDisk:I | tail -60; adb logcat -d | grep 'FEL-' | head -150; exit 1)
             adb pull /sdcard/Download/milaffat-shots shots || true
             adb logcat -d -s VirtualDisk:I | tail -60 || true
 
