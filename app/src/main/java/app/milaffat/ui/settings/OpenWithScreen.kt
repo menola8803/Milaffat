@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.milaffat.R
+import app.milaffat.ui.components.onMain
 import app.milaffat.fs.AppTarget
 import app.milaffat.fs.OpenWith
 import app.milaffat.fs.OpenWithChoice
@@ -104,7 +105,7 @@ private fun ChoiceDialog(ext: String, onDismiss: () -> Unit) {
     val c = M.colors
     val ctx = LocalContext.current
     var apps by remember { mutableStateOf<List<AppTarget>?>(null) }
-    LaunchedEffect(ext) { apps = withContext(Dispatchers.IO) { OpenWith.appsForExt(ctx, ext) } }
+    LaunchedEffect(ext) { onMain { apps = withContext(Dispatchers.IO) { OpenWith.appsForExt(ctx, ext) } } }
     val current = OpenWith.get(ext)
     fun pick(choice: OpenWithChoice) { OpenWith.set(ext, choice); onDismiss() }
     AlertDialog(
@@ -158,7 +159,7 @@ fun OpenWithPicker(path: String, onDismiss: () -> Unit, onMilaffat: (() -> Unit)
     var apps by remember { mutableStateOf<List<AppTarget>?>(null) }
     var always by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(path) { apps = withContext(Dispatchers.IO) { OpenWith.appsFor(ctx, file) } }
+    LaunchedEffect(path) { onMain { apps = withContext(Dispatchers.IO) { OpenWith.appsFor(ctx, file) } } }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.card,

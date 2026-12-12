@@ -66,12 +66,12 @@ fun FolderPickerDialog(source: FolderSource, start: String, confirmLabel: String
     var folders by remember { mutableStateOf<List<String>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var naming by remember { mutableStateOf(false) }
-    LaunchedEffect(current) {
+    LaunchedEffect(current) { onMain {
         folders = null
         val r = withContext(Dispatchers.IO) { runCatching { source.folders(current) } }
         folders = r.getOrDefault(emptyList())
         error = r.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
-    }
+    } }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.card,

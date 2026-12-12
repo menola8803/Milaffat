@@ -29,6 +29,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.milaffat.R
+import app.milaffat.ui.components.onMain
 import app.milaffat.backup.BackupJob
 import app.milaffat.backup.BackupMode
 import app.milaffat.backup.Disk
@@ -161,7 +162,7 @@ internal fun JobEditor(existing: BackupJob?, onDismiss: () -> Unit, onSave: (Lis
     val conns by ConnStore.conns.collectAsStateWithLifecycle()
     val driveOn = Settings.state.collectAsStateWithLifecycle().value.googleDrive
     var disks by remember { mutableStateOf<List<Disk>?>(null) }
-    LaunchedEffect(Unit) { disks = withContext(Dispatchers.IO) { Disks.list(ctx) } }
+    LaunchedEffect(Unit) { onMain { disks = withContext(Dispatchers.IO) { Disks.list(ctx) } } }
     val primary = disks?.firstOrNull { !it.removable }?.path ?: android.os.Environment.getExternalStorageDirectory().path
     val phoneLabel = stringResource(R.string.bk_phone)
 

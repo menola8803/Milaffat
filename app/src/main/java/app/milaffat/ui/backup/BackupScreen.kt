@@ -39,6 +39,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.milaffat.R
+import app.milaffat.ui.components.onMain
 import app.milaffat.backup.BackupJob
 import app.milaffat.backup.BackupMode
 import app.milaffat.backup.BackupStore
@@ -121,7 +122,7 @@ fun BackupScreen(onBack: () -> Unit) {
     var restoring by remember { mutableStateOf<BackupJob?>(null) }
     // Vilka diskar som sitter i: läses om varannan sekund så att varningar och "Kör nu" stämmer
     var diskState by remember { mutableStateOf<Map<String, DiskMatch>>(emptyMap()) }
-    LaunchedEffect(jobs) {
+    LaunchedEffect(jobs) { onMain {
         while (true) {
             diskState = withContext(Dispatchers.IO) {
                 val disks = Disks.list(ctx)
@@ -129,7 +130,7 @@ fun BackupScreen(onBack: () -> Unit) {
             }
             delay(2000)
         }
-    }
+    } }
     BackHandler { onBack() }
 
     Column(Modifier.fillMaxSize().background(c.background).systemBarsPadding()) {
