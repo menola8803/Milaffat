@@ -49,7 +49,7 @@ class OpenWithUiTest : UiTestBase("MilaffatOppnaMed") {
 
         // Välj testappen för .txt i Inställningar
         openSettingsList()
-        rule.onNodeWithTag("ow_val_txt").assertTextEquals(s(R.string.ow_default))
+        rule.onNodeWithTag("ow_val_txt", useUnmergedTree = true).assertTextEquals(s(R.string.ow_default))
         rule.onNodeWithTag("ow_txt").performScrollTo().performClick()
         waitTag("ow_dialog")
         waitTag("ow_opt_$testPkg", timeout = 15_000)
@@ -57,7 +57,7 @@ class OpenWithUiTest : UiTestBase("MilaffatOppnaMed") {
         TestSupport.shot(rule, "95-oppna-med-val")
         rule.onNodeWithTag("ow_opt_$testPkg").performClick()
         rule.waitUntil(5_000) { OpenWith.get("txt") is OpenWithChoice.App }
-        rule.onNodeWithTag("ow_val_txt").assertTextEquals("Testvisare")
+        rule.onNodeWithTag("ow_val_txt", useUnmergedTree = true).assertTextEquals("Testvisare")
         TestSupport.shot(rule, "96-oppna-filer-med")
         back(); back()
         rule.waitForText(s(R.string.active_panel))
@@ -95,9 +95,9 @@ class OpenWithUiTest : UiTestBase("MilaffatOppnaMed") {
 
         // Återställ allt
         openSettingsList()
-        rule.onNodeWithTag("ow_val_txt").assertTextEquals("Testvisare")
+        rule.onNodeWithTag("ow_val_txt", useUnmergedTree = true).assertTextEquals("Testvisare")
         rule.onNodeWithTag("ow_reset").performScrollTo().performClick()
         rule.waitUntil(5_000) { OpenWith.state.value.isEmpty() }
-        rule.onNodeWithTag("ow_val_txt").assertTextEquals(s(R.string.ow_default))
+        rule.onNodeWithTag("ow_val_txt", useUnmergedTree = true).assertTextEquals(s(R.string.ow_default))
     }
 }
