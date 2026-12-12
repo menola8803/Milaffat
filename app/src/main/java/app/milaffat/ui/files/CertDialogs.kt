@@ -65,8 +65,11 @@ fun CertDialog(path: String, onDismiss: () -> Unit) {
     LaunchedEffect(path, password, askPw == null) {
         if (askPw != null) return@LaunchedEffect
         val r = withContext(Dispatchers.IO) { runCatching { Certs.read(file, password) } }
-        r.onSuccess { certs = it }.onFailure { e ->
-            if (e is Certs.PasswordException) askPw = e.wrong else error = e.message ?: e.javaClass.simpleName
+        // Resultatet sätts på huvudtråden
+        withContext(Dispatchers.Main.immediate) {
+            r.onSuccess { certs = it }.onFailure { e ->
+                if (e is Certs.PasswordException) askPw = e.wrong else error = e.message ?: e.javaClass.simpleName
+            }
         }
     }
     askPw?.let { wrong ->
