@@ -458,6 +458,7 @@
         <item>Visa bilder, text och PDF</item>
         <item>Video</item>
         <item>Certifikat och okända filer</item>
+        <item>Öppna filer med</item>
     </string-array>
     <string-array name="manual_bodies">
         <item>Milaffat har två paneler. Tryck på en mapp för att öppna den. Håll inne på en fil eller mapp för att markera den, och tryck på ringarna för att markera fler. Då visas en rad längst ner med Kopiera, Flytta, Dela, Lås, Byt namn och Radera. Fler val finns i listan till höger. Listan går att skrolla i sidled om namnen är långa, och namn som inte får plats kortas i mitten så att filändelsen syns. I långa listor finns en rullningslist till höger: dra i den för att hoppa snabbt, bubblan visar var du är.</item>
@@ -478,6 +479,7 @@
         <item>Bilder: nyp med två fingrar för att zooma där fingrarna är, dra med ett finger för att flytta, dubbeltryck för att zooma in och igen för att zooma ut. Svep till nästa bild när bilden inte är inzoomad. Text och Word (docx): nyp med två fingrar för större eller mindre text. PDF visas på benvita sidor, även i mörkt läge. Månknappen gör sidorna mörka om du vill.</item>
         <item>Knapparna och tidslinjen syns alltid under videon. Dra i tidslinjen för att spola. Tryck på Ljud för att slå av eller på ljudet. Står det Inget ljud i filen saknar videon ljudspår. Under läget väljer du Spela en, Alla i följd, Upprepa en, Upprepa alla eller Blanda. Valet sparas.</item>
         <item>Tryck på en .p12, .pfx, .cer, .crt eller .pem för att välja Visa som certifikat, Öppna som text eller Öppna i annan app. För .p12 och .pfx frågar appen efter lösenordet först. Du ser vem certifikatet gäller, vem som utfärdat det och hur länge det gäller. Samma val visas för filtyper som telefonen inte känner till.</item>
+        <item>Under Inställningar, Öppna filer med, väljer du vad som öppnar varje filtyp (till exempel .jpg, .mp4, .pdf): Standard, Milaffat, Fråga varje gång eller en annan app på telefonen. Återställ allt tar bort alla val. När du öppnar en fil med Öppna med kan du bocka i Använd alltid för typen. Om en vald app har avinstallerats frågar Milaffat i stället.</item>
     </string-array>
     <string name="details_selected">%1$d markerade</string>
     <string name="details_direct">Direkt i mappen</string>
@@ -560,4 +562,22 @@
     <string name="net_drive_ready">Tillagd. Visas ovan och i Backup.</string>
     <string name="net_drive_enable">Slå på</string>
     <string name="net_drive_add">Lägg till</string>
+    <string name="ow_title">Öppna filer med</string>
+    <string name="ow_settings_sub">Välj app för varje filtyp</string>
+    <string name="ow_info">Välj vad som öppnar varje filtyp. Standard betyder Milaffat om den kan visa filen, annars Android.</string>
+    <string name="ow_default">Standard</string>
+    <string name="ow_default_long">Standard (Milaffat eller Android)</string>
+    <string name="ow_ask">Fråga varje gång</string>
+    <string name="ow_reset">Återställ allt</string>
+    <string name="ow_open_ext">Öppna .%1$s med</string>
+    <string name="ow_no_apps">Inga andra appar på telefonen kan öppna den här typen.</string>
+    <string name="ow_always">Använd alltid för .%1$s</string>
+    <string name="ow_group_images">Bilder</string>
+    <string name="ow_group_video">Video</string>
+    <string name="ow_group_music">Musik</string>
+    <string name="ow_group_text">Text</string>
+    <string name="ow_group_documents">Dokument</string>
+    <string name="ow_group_archives">Arkiv</string>
+    <string name="ow_group_certs">Certifikat</string>
+    <string name="ow_group_other">Övriga</string>
 </resources>

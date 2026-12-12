@@ -457,6 +457,7 @@
         <item>View images, text and PDF</item>
         <item>Video</item>
         <item>Certificates and unknown files</item>
+        <item>Open files with</item>
     </string-array>
     <string-array name="manual_bodies">
         <item>Milaffat has two panels. Tap a folder to open it. Press and hold a file or folder to select it, and tap the circles to select more. A bar appears at the bottom with Copy, Move, Share, Lock, Rename and Delete. More options are in the list on the right. The list can scroll sideways when names are long, and names that do not fit are shortened in the middle so the file extension shows. Long lists have a scrollbar on the right: drag it to jump fast, the bubble shows where you are.</item>
@@ -477,6 +478,7 @@
         <item>Images: pinch with two fingers to zoom where your fingers are, drag with one finger to move, double-tap to zoom in and again to zoom out. Swipe to the next image when it is not zoomed. Text and Word (docx): pinch with two fingers for larger or smaller text. PDF pages are bone white, also in dark mode. The moon button makes the pages dark if you want.</item>
         <item>The buttons and the timeline are always shown below the video. Drag the timeline to seek. Tap Sound to turn sound off or on. If it says No sound in file, the video has no audio track. Under the mode you choose Play one, All in order, Repeat one, Repeat all or Shuffle. Your choice is saved.</item>
         <item>Tap a .p12, .pfx, .cer, .crt or .pem to choose View as certificate, Open as text or Open in another app. For .p12 and .pfx the app asks for the password first. You see who the certificate is for, who issued it and how long it is valid. The same choices appear for file types the phone does not know.</item>
+        <item>Under Settings, Open files with, you choose what opens each file type (for example .jpg, .mp4, .pdf): Default, Milaffat, Ask every time or another app on the phone. Reset all removes every choice. When you open a file with Open with you can tick Always use for that type. If a chosen app has been uninstalled, Milaffat asks instead.</item>
     </string-array>
     <string name="details_selected">%1$d selected</string>
     <string name="details_direct">Directly in the folder</string>
@@ -559,4 +561,22 @@
     <string name="net_drive_ready">Added. Shown above and in Backup.</string>
     <string name="net_drive_enable">Turn on</string>
     <string name="net_drive_add">Add</string>
+    <string name="ow_title">Open files with</string>
+    <string name="ow_settings_sub">Choose an app for each file type</string>
+    <string name="ow_info">Choose what opens each file type. Default means Milaffat if it can show the file, otherwise Android.</string>
+    <string name="ow_default">Default</string>
+    <string name="ow_default_long">Default (Milaffat or Android)</string>
+    <string name="ow_ask">Ask every time</string>
+    <string name="ow_reset">Reset all</string>
+    <string name="ow_open_ext">Open .%1$s with</string>
+    <string name="ow_no_apps">No other apps on the phone can open this type.</string>
+    <string name="ow_always">Always use for .%1$s</string>
+    <string name="ow_group_images">Images</string>
+    <string name="ow_group_video">Video</string>
+    <string name="ow_group_music">Music</string>
+    <string name="ow_group_text">Text</string>
+    <string name="ow_group_documents">Documents</string>
+    <string name="ow_group_archives">Archives</string>
+    <string name="ow_group_certs">Certificates</string>
+    <string name="ow_group_other">Other</string>
 </resources>

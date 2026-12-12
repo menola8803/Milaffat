@@ -78,6 +78,7 @@ private sealed interface FileDialog {
     data class Details(val entries: List<FsEntry>) : FileDialog
     data class Archive(val path: String) : FileDialog
     data class OpenChoice(val path: String) : FileDialog
+    data class OpenWithPick(val path: String, val allowMilaffat: Boolean = true) : FileDialog
     data class Cert(val path: String) : FileDialog
     data class CreateArchive(val locked: Boolean = false) : FileDialog
 }
@@ -141,7 +142,8 @@ fun FilesScreen(
     val crumbs = remember(panels, active, roots) { vm.crumbs(active) }
     val otherCrumbs = remember(panels, active, roots) { vm.crumbs(1 - active) }
 
-    val openFile: (String) -> Unit = { path ->
+    // Milaffats eget sätt att öppna filen (visare, spelare, arkiv eller frågan för okända typer)
+    val openInMilaffat: (String) -> Unit = { path ->
         val f = File(path)
         val ext = f.extension.lowercase()
         val kind = Viewers.kindFor(ext)
@@ -155,6 +157,18 @@ fun FilesScreen(
             // Certifikat och filtyper som Android inte känner till: fråga hur filen ska öppnas.
             app.milaffat.fs.Certs.isCert(ext) || OpenRouting.unknown(ext) -> dialog = FileDialog.OpenChoice(path)
             else -> Intents.open(ctx, f)
+        }
+    }
+    // Följ valet under Inställningar → Öppna filer med
+    val openFile: (String) -> Unit = { path ->
+        val f = File(path)
+        val ext = f.extension.lowercase()
+        val choice = app.milaffat.fs.OpenWith.get(ext)
+        when (app.milaffat.fs.OpenWithLogic.decide(choice, app.milaffat.fs.OpenWith.milaffatCan(ext)) { app.milaffat.fs.OpenWith.installed(ctx, it) }) {
+            app.milaffat.fs.OpenDecision.APP ->
+                if (!app.milaffat.fs.OpenWith.launch(ctx, f, (choice as app.milaffat.fs.OpenWithChoice.App).app)) dialog = FileDialog.OpenWithPick(path)
+            app.milaffat.fs.OpenDecision.ASK -> dialog = FileDialog.OpenWithPick(path)
+            else -> openInMilaffat(path)
         }
     }
 
@@ -364,7 +378,7 @@ fun FilesScreen(
             onShowContents = { dialog = null; vm.browse = ArchiveBrowse(d.path) },
             onUnpackHere = { dialog = null; vm.unpack(d.path, toOther = false) },
             onUnpackOther = { dialog = null; vm.unpack(d.path, toOther = true) },
-            onOpenExternal = { dialog = null; Intents.open(ctx, File(d.path), chooser = true) },
+            onOpenExternal = { dialog = FileDialog.OpenWithPick(d.path, allowMilaffat = false) },
         )
         is FileDialog.OpenChoice -> OpenChoiceDialog(
             name = File(d.path).name,
@@ -372,7 +386,12 @@ fun FilesScreen(
             onDismiss = { dialog = null },
             onCert = { dialog = FileDialog.Cert(d.path) },
             onText = { dialog = null; onOpenViewer(app.milaffat.ui.viewer.ViewerKind.TEXT, d.path) },
-            onOther = { dialog = null; Intents.open(ctx, File(d.path), chooser = true) },
+            onOther = { dialog = FileDialog.OpenWithPick(d.path, allowMilaffat = false) },
+        )
+        is FileDialog.OpenWithPick -> app.milaffat.ui.settings.OpenWithPicker(
+            d.path,
+            onDismiss = { dialog = null },
+            onMilaffat = if (d.allowMilaffat && app.milaffat.fs.OpenWith.milaffatCan(File(d.path).extension)) ({ dialog = null; openInMilaffat(d.path) }) else null,
         )
         is FileDialog.Cert -> CertDialog(d.path) { dialog = null }
         is FileDialog.CreateArchive -> {
