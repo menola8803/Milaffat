@@ -48,7 +48,7 @@ import app.milaffat.fs.Intents
 import java.io.File
 import kotlinx.coroutines.flow.first
 
-enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK, TV, SHARE, DIRECT, STORAGE, DUPLICATES, VAULT, BACKUP, MANUAL }
+enum class Screen { FILES, SETTINGS, ABOUT, IMAGE, PDF, TEXT, WIFI, VIDEO, DOCX, NETWORK, TV, SHARE, DIRECT, STORAGE, DUPLICATES, VAULT, BACKUP, MANUAL, OPEN_WITH }
 
 class MainActivity : AppCompatActivity() {
 
@@ -145,7 +145,7 @@ class MainActivity : AppCompatActivity() {
                     else -> {
                         BackHandler(enabled = screen != Screen.FILES && screen != Screen.TEXT && screen != Screen.NETWORK && screen != Screen.VAULT && screen != Screen.BACKUP) {
                             screen = when (screen) {
-                                Screen.ABOUT, Screen.MANUAL -> Screen.SETTINGS
+                                Screen.ABOUT, Screen.MANUAL, Screen.OPEN_WITH -> Screen.SETTINGS
                                 Screen.IMAGE, Screen.PDF, Screen.VIDEO, Screen.DOCX -> returnTo
                                 Screen.SHARE, Screen.DIRECT -> Screen.TV
                                 Screen.DUPLICATES -> dupReturn
@@ -188,7 +188,9 @@ class MainActivity : AppCompatActivity() {
                                     onBack = { screen = Screen.FILES },
                                     onAbout = { screen = Screen.ABOUT },
                                     onManual = { screen = Screen.MANUAL },
+                                    onOpenWith = { screen = Screen.OPEN_WITH },
                                 )
+                                Screen.OPEN_WITH -> app.milaffat.ui.settings.OpenWithScreen(onBack = { screen = Screen.SETTINGS })
                                 Screen.ABOUT -> AboutScreen(onBack = { screen = Screen.SETTINGS })
                                 Screen.MANUAL -> app.milaffat.ui.settings.ManualScreen(onBack = { screen = Screen.SETTINGS })
                                 Screen.IMAGE -> ImageViewerScreen(viewerPath) { back() }

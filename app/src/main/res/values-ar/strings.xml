@@ -465,6 +465,7 @@
         <item>عرض الصور والنصوص وPDF</item>
         <item>الفيديو</item>
         <item>الشهادات والملفات غير المعروفة</item>
+        <item>فتح الملفات بواسطة</item>
     </string-array>
     <string-array name="manual_bodies">
         <item>يحتوي ملفات على لوحتين. اضغط على مجلد لفتحه. اضغط مطولاً على ملف أو مجلد لتحديده، واضغط على الدوائر لتحديد المزيد. يظهر شريط في الأسفل فيه نسخ ونقل ومشاركة وقفل وإعادة تسمية وحذف. توجد خيارات أخرى في القائمة على الجانب. يمكن تمرير القائمة أفقياً عندما تكون الأسماء طويلة، والأسماء التي لا تتسع تُختصر من المنتصف ليظهر امتداد الملف. في القوائم الطويلة يوجد شريط تمرير على اليمين: اسحبه للانتقال بسرعة، والفقاعة تبين مكانك.</item>
@@ -485,6 +486,7 @@
         <item>الصور: باعد أو قرّب إصبعين للتكبير حيث توجد أصابعك، واسحب بإصبع واحد للتحريك، واضغط مرتين للتكبير ومرة أخرى للتصغير. اسحب إلى الصورة التالية عندما لا تكون مكبرة. النصوص وWord (docx): باعد أو قرّب إصبعين لتكبير النص أو تصغيره. صفحات PDF بلون أبيض عاجي حتى في الوضع الداكن. زر القمر يجعل الصفحات داكنة إذا أردت.</item>
         <item>الأزرار وشريط الوقت ظاهرة دائماً تحت الفيديو. اسحب شريط الوقت للتقديم. اضغط الصوت لإيقافه أو تشغيله. إذا ظهر لا يوجد صوت في الملف فالفيديو بلا مسار صوتي. من الوضع تختار تشغيل واحد أو الكل بالترتيب أو تكرار واحد أو تكرار الكل أو عشوائي. يُحفظ اختيارك.</item>
         <item>اضغط على ملف .p12 أو .pfx أو .cer أو .crt أو .pem لاختيار عرض كشهادة أو فتح كنص أو فتح في تطبيق آخر. لملفات .p12 و.pfx يطلب التطبيق كلمة المرور أولاً. ترى لمن الشهادة ومن أصدرها ومدة صلاحيتها. تظهر الخيارات نفسها لأنواع الملفات التي لا يعرفها الهاتف.</item>
+        <item>في الإعدادات، فتح الملفات بواسطة، تختار ما يفتح كل نوع ملف (مثل .jpg و.mp4 و.pdf): افتراضي أو Milaffat أو اسأل في كل مرة أو تطبيق آخر على الهاتف. إعادة تعيين الكل تزيل كل الاختيارات. عند فتح ملف بـ فتح بواسطة يمكنك تحديد استخدم دائمًا لهذا النوع. إذا تمت إزالة التطبيق المختار، يسألك Milaffat بدلاً من ذلك.</item>
     </string-array>
     <string name="details_selected">%1$d محدد</string>
     <string name="details_direct">داخل المجلد مباشرة</string>
@@ -567,4 +569,22 @@
     <string name="net_drive_ready">مضاف. يظهر أعلاه وفي النسخ.</string>
     <string name="net_drive_enable">تشغيل</string>
     <string name="net_drive_add">إضافة</string>
+    <string name="ow_title">فتح الملفات بواسطة</string>
+    <string name="ow_settings_sub">اختر تطبيقًا لكل نوع ملف</string>
+    <string name="ow_info">اختر ما يفتح كل نوع ملف. الافتراضي يعني Milaffat إن أمكنه عرض الملف، وإلا Android.</string>
+    <string name="ow_default">افتراضي</string>
+    <string name="ow_default_long">افتراضي (Milaffat أو Android)</string>
+    <string name="ow_ask">اسأل في كل مرة</string>
+    <string name="ow_reset">إعادة تعيين الكل</string>
+    <string name="ow_open_ext">فتح .%1$s بواسطة</string>
+    <string name="ow_no_apps">لا توجد تطبيقات أخرى على الهاتف تفتح هذا النوع.</string>
+    <string name="ow_always">استخدم دائمًا لـ .%1$s</string>
+    <string name="ow_group_images">الصور</string>
+    <string name="ow_group_video">الفيديو</string>
+    <string name="ow_group_music">الموسيقى</string>
+    <string name="ow_group_text">النصوص</string>
+    <string name="ow_group_documents">المستندات</string>
+    <string name="ow_group_archives">الأرشيفات</string>
+    <string name="ow_group_certs">الشهادات</string>
+    <string name="ow_group_other">أخرى</string>
 </resources>

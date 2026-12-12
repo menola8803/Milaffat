@@ -22,6 +22,11 @@ object Intents {
     }
 
     fun open(context: Context, file: File, chooser: Boolean = false) {
+        // Vald app för filtypen (Inställningar → Öppna filer med)
+        if (!chooser) {
+            val c = OpenWith.get(file.extension)
+            if (c is OpenWithChoice.App && OpenWith.installed(context, c.app) && OpenWith.launch(context, file, c.app)) return
+        }
         val uri = uriFor(context, file)
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, mimeOf(file))
