@@ -459,6 +459,7 @@
         <item>Video</item>
         <item>Certifikat och okända filer</item>
         <item>Öppna filer med</item>
+        <item>Ta emot från andra appar</item>
     </string-array>
     <string-array name="manual_bodies">
         <item>Milaffat har två paneler. Tryck på en mapp för att öppna den. Håll inne på en fil eller mapp för att markera den, och tryck på ringarna för att markera fler. Då visas en rad längst ner med Kopiera, Flytta, Dela, Lås, Byt namn och Radera. Fler val finns i listan till höger. Listan går att skrolla i sidled om namnen är långa, och namn som inte får plats kortas i mitten så att filändelsen syns. I långa listor finns en rullningslist till höger: dra i den för att hoppa snabbt, bubblan visar var du är.</item>
@@ -480,6 +481,7 @@
         <item>Knapparna och tidslinjen syns alltid under videon. Dra i tidslinjen för att spola. Tryck på Ljud för att slå av eller på ljudet. Står det Inget ljud i filen saknar videon ljudspår. Under läget väljer du Spela en, Alla i följd, Upprepa en, Upprepa alla eller Blanda. Valet sparas.</item>
         <item>Tryck på en .p12, .pfx, .cer, .crt eller .pem för att välja Visa som certifikat, Öppna som text eller Öppna i annan app. För .p12 och .pfx frågar appen efter lösenordet först. Du ser vem certifikatet gäller, vem som utfärdat det och hur länge det gäller. Samma val visas för filtyper som telefonen inte känner till.</item>
         <item>Under Inställningar, Öppna filer med, väljer du vad som öppnar varje filtyp (till exempel .jpg, .mp4, .pdf): Standard, Milaffat, Fråga varje gång eller en annan app på telefonen. Återställ allt tar bort alla val. När du öppnar en fil med Öppna med kan du bocka i Använd alltid för typen. Om en vald app har avinstallerats frågar Milaffat i stället.</item>
+        <item>I andra appar: tryck Dela och välj Spara i Milaffat. Du väljer mapp (senast använda visas först, och du kan skapa en ny mapp) och vad som händer om filen redan finns. Det fungerar för en eller flera filer, och delad text sparas som en .txt-fil. Efteråt kan du trycka Visa i Milaffat. Du kan också välja Öppna med och Milaffat för PDF, bilder, text, video, musik, Word, arkiv och certifikat. Filen visas direkt, och med Spara kopia lägger du den i en mapp.</item>
     </string-array>
     <string name="details_selected">%1$d markerade</string>
     <string name="details_direct">Direkt i mappen</string>
@@ -580,4 +582,19 @@
     <string name="ow_group_archives">Arkiv</string>
     <string name="ow_group_certs">Certifikat</string>
     <string name="ow_group_other">Övriga</string>
+    <string name="rc_share_label">Spara i Milaffat</string>
+    <string name="rc_title">Spara i Milaffat</string>
+    <string name="rc_files_n">%1$d filer, %2$s</string>
+    <string name="rc_to">Till mapp</string>
+    <string name="rc_save_n">Spara %1$d filer</string>
+    <string name="rc_saved">Klart: %1$d sparade, %2$d hoppade över</string>
+    <string name="rc_show">Visa i Milaffat</string>
+    <string name="rc_close">Stäng</string>
+    <string name="rc_text_prefix">Delad text</string>
+    <string name="rc_no_access">Milaffat behöver tillgång till filerna. Öppna Milaffat och ge tillgång först.</string>
+    <string name="rc_open_app">Öppna Milaffat</string>
+    <string name="rc_save_copy">Spara kopia</string>
+    <string name="rc_loading">Hämtar filen…</string>
+    <string name="rc_nothing">Inget att spara.</string>
+    <string name="rc_playing">Spelar %1$s</string>
 </resources>
