@@ -109,7 +109,7 @@ class ReceiveUiTest {
 
         // "Visa i Milaffat" öppnar Milaffat i mappen
         var sent: Intent? = null
-        monitor = object : Instrumentation.ActivityMonitor(MainActivity::class.java.name, null, true) {
+        monitor = object : Instrumentation.ActivityMonitor() {
             override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? {
                 if (intent.component?.className == MainActivity::class.java.name) { sent = intent; return Instrumentation.ActivityResult(0, null) }
                 return null
