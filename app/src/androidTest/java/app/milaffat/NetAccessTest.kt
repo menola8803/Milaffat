@@ -87,7 +87,7 @@ class NetAccessTest {
         // Om-sidan visar orsaken och en knapp
         rule.waitForText(s(R.string.active_panel), timeout = 15_000)
         rule.onNodeWithContentDescription(s(R.string.action_more)).performClick()
-        rule.onNodeWithText(s(R.string.action_settings)).performClick()
+        rule.onNodeWithText(s(R.string.action_settings), ignoreCase = true).performClick()
         rule.waitForText(s(R.string.settings_title))
         rule.onNodeWithText(s(R.string.about_title)).performScrollTo().performClick()
         rule.waitForText(s(R.string.net_blocked))

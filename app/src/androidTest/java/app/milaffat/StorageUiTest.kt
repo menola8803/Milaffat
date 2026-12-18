@@ -87,7 +87,7 @@ class StorageUiTest {
             rule.waitUntil(30_000) { rule.onAllNodes(hasTestTag("dup_row_$copy")).fetchSemanticsNodes().isNotEmpty() }
             TestSupport.shot(rule, "41-dubbletter")
             rule.onNodeWithTag("dup_delete").performClick()
-            rule.onNode(hasText(s(R.string.action_delete)) and hasClickAction()).performClick()
+            rule.onNode(hasText(s(R.string.action_delete), ignoreCase = true) and hasClickAction()).performClick()
             rule.waitUntil(15_000) { !File(copy).exists() }
             assertTrue("originalet ska finnas kvar", File(dir, "foto.png").exists())
             rule.waitUntil(10_000) { rule.onAllNodes(hasTestTag("dup_row_$copy")).fetchSemanticsNodes().isEmpty() }

@@ -72,7 +72,7 @@ fun FolderPickerDialog(source: FolderSource, start: String, confirmLabel: String
         folders = r.getOrDefault(emptyList())
         error = r.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
     } }
-    AlertDialog(
+    MDialog(
         onDismissRequest = onDismiss,
         containerColor = c.card,
         modifier = Modifier.testTag("folder_picker"),
@@ -125,13 +125,13 @@ fun FolderPickerDialog(source: FolderSource, start: String, confirmLabel: String
             }
         },
         confirmButton = {
-            TextButton(onClick = { onPick(current) }, modifier = Modifier.testTag("picker_ok")) { Text(confirmLabel, color = c.gold) }
+            DialogConfirm(onClick = { onPick(current) }, modifier = Modifier.testTag("picker_ok")) { Text(confirmLabel.uppercase()) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = c.text) } },
+        dismissButton = { DialogDismiss(onClick = onDismiss) { Text(stringResource(R.string.action_cancel).uppercase()) } },
     )
     if (naming) {
         var name by remember { mutableStateOf("") }
-        AlertDialog(
+        MDialog(
             onDismissRequest = { naming = false },
             containerColor = c.card,
             title = { Text(stringResource(R.string.new_folder), fontFamily = Serif, color = c.text) },
@@ -139,7 +139,7 @@ fun FolderPickerDialog(source: FolderSource, start: String, confirmLabel: String
                 OutlinedTextField(name, { name = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("picker_new_name"))
             },
             confirmButton = {
-                TextButton(
+                DialogConfirm(
                     enabled = name.isNotBlank() && '/' !in name && name.trim() != "." && name.trim() != "..",
                     modifier = Modifier.testTag("picker_new_ok"),
                     onClick = {
@@ -151,9 +151,9 @@ fun FolderPickerDialog(source: FolderSource, start: String, confirmLabel: String
                             else error = r.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
                         }
                     },
-                ) { Text(stringResource(R.string.action_ok), color = c.gold) }
+                ) { Text(stringResource(R.string.action_ok).uppercase()) }
             },
-            dismissButton = { TextButton(onClick = { naming = false }) { Text(stringResource(R.string.action_cancel), color = c.text) } },
+            dismissButton = { DialogDismiss(onClick = { naming = false }) { Text(stringResource(R.string.action_cancel).uppercase()) } },
         )
     }
 }

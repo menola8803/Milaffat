@@ -1,5 +1,8 @@
 package app.milaffat.ui.wifi
 
+import app.milaffat.ui.components.MDialog
+import app.milaffat.ui.components.DialogConfirm
+import app.milaffat.ui.components.DialogDismiss
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -165,7 +168,7 @@ fun WifiShareScreen(onBack: () -> Unit) {
 
     if (portDialog) {
         var text by remember { mutableStateOf(settings.wifiPort.toString()) }
-        AlertDialog(
+        MDialog(
             onDismissRequest = { portDialog = false },
             containerColor = c.card,
             title = { Text(stringResource(R.string.wifi_port_change)) },
@@ -176,13 +179,13 @@ fun WifiShareScreen(onBack: () -> Unit) {
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                DialogConfirm(onClick = {
                     val p = text.toIntOrNull()
                     if (p != null && p in 1024..65535) Settings.update { it.copy(wifiPort = p) }
                     portDialog = false
-                }) { Text(stringResource(R.string.action_ok)) }
+                }) { Text(stringResource(R.string.action_ok).uppercase()) }
             },
-            dismissButton = { TextButton(onClick = { portDialog = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { DialogDismiss(onClick = { portDialog = false }) { Text(stringResource(R.string.action_cancel).uppercase()) } },
         )
     }
 }

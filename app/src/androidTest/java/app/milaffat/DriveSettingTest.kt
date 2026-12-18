@@ -60,7 +60,7 @@ class DriveSettingTest {
         rule.waitForText("SFTP")
         assertTrue(rule.onAllNodes(hasText("Google Drive") and hasClickAction()).fetchSemanticsNodes().isEmpty())
         rule.onNode(hasText("SFTP") and hasClickAction()).performClick()
-        rule.onNode(hasText(s(R.string.action_cancel)) and hasClickAction()).performClick()
+        rule.onNode(hasText(s(R.string.action_cancel), ignoreCase = true) and hasClickAction()).performClick()
         // En sparad Drive-anslutning syns inte heller
         ConnStore.save(RemoteConn("t-drive", "Min Drive", Proto.GDRIVE, "test@example.com", user = "test@example.com"))
         rule.waitForIdle()
@@ -70,7 +70,7 @@ class DriveSettingTest {
 
         // Slå på i Inställningar
         rule.onNodeWithContentDescription(s(R.string.action_more)).performClick()
-        rule.onNodeWithText(s(R.string.action_settings)).performClick()
+        rule.onNodeWithText(s(R.string.action_settings), ignoreCase = true).performClick()
         rule.waitForText(s(R.string.settings_title))
         rule.onNodeWithText(s(R.string.settings_gdrive)).performScrollTo().performClick()
         rule.waitUntil(5_000) { Settings.state.value.googleDrive }
@@ -103,7 +103,7 @@ class DriveSettingTest {
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("f_google")).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(rule.onAllNodes(hasTestTag("f_host")).fetchSemanticsNodes().isEmpty())
         shot(rule, "93-drive-kort-lagg-till")
-        rule.onNode(hasText(s(R.string.action_cancel)) and hasClickAction()).performClick()
+        rule.onNode(hasText(s(R.string.action_cancel), ignoreCase = true) and hasClickAction()).performClick()
         ConnStore.save(RemoteConn("t-drive2", "Drive Test", Proto.GDRIVE, "test@example.com", user = "test@example.com"))
         rule.waitForText(s(R.string.net_drive_ready))
         rule.waitForText("Drive Test")

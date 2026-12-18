@@ -73,7 +73,7 @@ class CertOpenUiTest : UiTestBase("MilaffatCert") {
             rule.onAllNodes(hasTestTag("cert_issuer_0")).fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithTag("cert_issuer_0").assertTextContains(s(R.string.cert_self_signed), substring = true)
-        rule.onNode(hasText(s(R.string.action_ok)) and hasAnyAncestor(isDialog())).performClick()
+        rule.onNode(hasText(s(R.string.action_ok), ignoreCase = true) and hasAnyAncestor(isDialog())).performClick()
 
         tapFile("anteckning.qqq")
         waitTag("open_choice")

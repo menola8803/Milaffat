@@ -1,5 +1,8 @@
 package app.milaffat.ui.net
 
+import app.milaffat.ui.components.MDialog
+import app.milaffat.ui.components.DialogConfirm
+import app.milaffat.ui.components.DialogDismiss
 import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.withContext
 import androidx.activity.result.IntentSenderRequest
@@ -371,7 +374,7 @@ private fun ConnDialog(
         )
     }
 
-    AlertDialog(
+    MDialog(
         onDismissRequest = onDismiss,
         containerColor = c.card,
         title = { Text(stringResource(if (initial == null) R.string.net_add else R.string.net_edit), fontFamily = Serif, color = c.text) },
@@ -443,11 +446,11 @@ private fun ConnDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { build()?.let(onSave) ?: run { testState = required } }) {
-                Text(stringResource(R.string.net_save), color = c.gold)
+            DialogConfirm(onClick = { build()?.let(onSave) ?: run { testState = required } }) {
+                Text(stringResource(R.string.net_save).uppercase())
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = c.text) } },
+        dismissButton = { DialogDismiss(onClick = onDismiss) { Text(stringResource(R.string.action_cancel).uppercase()) } },
     )
 }
 
@@ -543,7 +546,7 @@ private fun RemoteBrowser(vm: NetworkViewModel, ui: RemoteUi, conn: RemoteConn, 
         )
     }
     actionsFor?.let { e ->
-        AlertDialog(
+        MDialog(
             onDismissRequest = { actionsFor = null },
             containerColor = c.card,
             title = { Text(e.name, fontFamily = Serif, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis) },
@@ -557,21 +560,20 @@ private fun RemoteBrowser(vm: NetworkViewModel, ui: RemoteUi, conn: RemoteConn, 
                     }
                 }
             },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { actionsFor = null }) { Text(stringResource(R.string.action_cancel), color = c.text) } },
+            confirmButton = { DialogDismiss(onClick = { actionsFor = null }) { Text(stringResource(R.string.action_cancel).uppercase()) } },
         )
     }
     confirmDelete?.let { e ->
-        AlertDialog(
+        MDialog(
             onDismissRequest = { confirmDelete = null },
             containerColor = c.card,
             title = { Text(stringResource(R.string.net_delete_q, e.name), fontFamily = Serif, color = c.text) },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = null; vm.delete(e) }) {
-                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+                DialogConfirm(onClick = { confirmDelete = null; vm.delete(e) }) {
+                    Text(stringResource(R.string.action_delete).uppercase())
                 }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(stringResource(R.string.action_cancel), color = c.text) } },
+            dismissButton = { DialogDismiss(onClick = { confirmDelete = null }) { Text(stringResource(R.string.action_cancel).uppercase()) } },
         )
     }
 }

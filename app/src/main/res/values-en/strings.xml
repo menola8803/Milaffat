@@ -35,6 +35,7 @@
     <string name="action_create">Create</string>
     <string name="action_back">Back</string>
     <string name="action_more">More</string>
+    <string name="new_in">in %1$s</string>
     <string name="new_folder">New folder</string>
     <string name="new_file">New file</string>
     <string name="name">Name</string>
@@ -461,7 +462,7 @@
         <item>Receive from other apps</item>
     </string-array>
     <string-array name="manual_bodies">
-        <item>Milaffat has two panels. Tap a folder to open it. Press and hold a file or folder to select it, and tap the circles to select more. A bar appears at the bottom with Copy, Move, Share, Lock, Rename and Delete. More options are in the list on the right. The list can scroll sideways when names are long, and names that do not fit are shortened in the middle so the file extension shows. Long lists have a scrollbar on the right: drag it to jump fast, the bubble shows where you are.</item>
+        <item>Milaffat has two panels. Tap a folder to open it. Press and hold a file or folder to select it, and tap the circles to select more. A bar appears at the bottom with Copy, Move, Share, Lock, Rename and Delete. More options are in the list on the right. The list can scroll sideways when names are long, and names that do not fit are shortened in the middle so the file extension shows. Long lists have a scrollbar on the right: drag it to jump fast, the bubble shows where you are. New folder: tap New at the top of the list on the right. If you have selected a folder, New folder also appears at the bottom, and the new folder is created inside the selected folder and opened right away. The dialog shows where the folder will go.</item>
         <item>Select files and tap Copy or Move. They go to the folder open in the other panel. Switch panels with the arrows button at the bottom left.</item>
         <item>Press and hold files or folders and tap Lock. Type a password twice and tap Lock. Your selection is packed into a ZIP file encrypted with AES-256, and the originals are removed (you can turn this off). To open it: tap the ZIP file, choose Unpack and type the password. If you forget the password, the files cannot be recovered.</item>
         <item>Select files and tap Create archive in the list on the right to pack them as ZIP, 7Z, TAR or GZ. Tap an archive to unpack it. ZIP, 7Z, RAR, TAR and GZ can be unpacked. Choose Show contents to look inside an archive like a folder, with thumbnails for images. Tap a file to open it, press and hold to unpack just that file. If the archive is protected the app asks for the password.</item>

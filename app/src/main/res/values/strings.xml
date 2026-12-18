@@ -35,6 +35,7 @@
     <string name="action_create">Skapa</string>
     <string name="action_back">Tillbaka</string>
     <string name="action_more">Mer</string>
+    <string name="new_in">i %1$s</string>
     <string name="new_folder">Ny mapp</string>
     <string name="new_file">Ny fil</string>
     <string name="name">Namn</string>
@@ -462,7 +463,7 @@
         <item>Ta emot från andra appar</item>
     </string-array>
     <string-array name="manual_bodies">
-        <item>Milaffat har två paneler. Tryck på en mapp för att öppna den. Håll inne på en fil eller mapp för att markera den, och tryck på ringarna för att markera fler. Då visas en rad längst ner med Kopiera, Flytta, Dela, Lås, Byt namn och Radera. Fler val finns i listan till höger. Listan går att skrolla i sidled om namnen är långa, och namn som inte får plats kortas i mitten så att filändelsen syns. I långa listor finns en rullningslist till höger: dra i den för att hoppa snabbt, bubblan visar var du är.</item>
+        <item>Milaffat har två paneler. Tryck på en mapp för att öppna den. Håll inne på en fil eller mapp för att markera den, och tryck på ringarna för att markera fler. Då visas en rad längst ner med Kopiera, Flytta, Dela, Lås, Byt namn och Radera. Fler val finns i listan till höger. Listan går att skrolla i sidled om namnen är långa, och namn som inte får plats kortas i mitten så att filändelsen syns. I långa listor finns en rullningslist till höger: dra i den för att hoppa snabbt, bubblan visar var du är. Ny mapp: tryck på Ny överst i listan till höger. Har du markerat en mapp visas också Ny mapp längst ner, och den nya mappen skapas inuti den markerade mappen och öppnas direkt. Rutan visar var mappen hamnar.</item>
         <item>Markera filer och tryck på Kopiera eller Flytta. De hamnar i mappen som är öppen i den andra panelen. Byt panel med knappen med pilarna längst ner till vänster.</item>
         <item>Håll inne på filer eller mappar och tryck på Lås. Skriv ett lösenord två gånger och tryck på Lås. Det du markerat packas till en ZIP-fil som krypteras med AES-256, och originalen tas bort (det kan du stänga av). För att öppna: tryck på ZIP-filen, välj Packa upp och skriv lösenordet. Glömmer du lösenordet går filerna inte att få tillbaka.</item>
         <item>Markera filer och tryck på Skapa arkiv i listan till höger för att packa dem till ZIP, 7Z, TAR eller GZ. Tryck på ett arkiv för att packa upp det. ZIP, 7Z, RAR, TAR och GZ kan packas upp. Välj Visa innehåll för att titta i ett arkiv som i en mapp, med miniatyrer för bilder. Tryck på en fil för att öppna den, håll inne för att packa upp bara den filen. Är arkivet skyddat frågar appen efter lösenordet.</item>

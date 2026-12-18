@@ -37,7 +37,7 @@ class OpenWithUiTest : UiTestBase("MilaffatOppnaMed") {
 
     private fun openSettingsList() {
         rule.onNodeWithContentDescription(s(R.string.action_more)).performClick()
-        rule.onNodeWithText(s(R.string.action_settings)).performClick()
+        rule.onNodeWithText(s(R.string.action_settings), ignoreCase = true).performClick()
         rule.waitForText(s(R.string.settings_title))
         rule.onNodeWithTag("settings_open_with").performScrollTo().performClick()
         waitTag("ow_list")

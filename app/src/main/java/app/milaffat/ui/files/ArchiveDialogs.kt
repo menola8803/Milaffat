@@ -1,5 +1,8 @@
 package app.milaffat.ui.files
 
+import app.milaffat.ui.components.MDialog
+import app.milaffat.ui.components.DialogConfirm
+import app.milaffat.ui.components.DialogDismiss
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -196,7 +199,7 @@ fun CreateArchiveDialog(
 fun ArchivePasswordDialog(name: String, wrong: Boolean, onDismiss: () -> Unit, confirmLabel: Int = R.string.arc_unpack, onOk: (CharArray) -> Unit) {
     var pw by remember { mutableStateOf("") }
     var show by remember { mutableStateOf(false) }
-    AlertDialog(
+    MDialog(
         onDismissRequest = onDismiss,
         containerColor = M.colors.card,
         title = { Text(name, fontFamily = Serif, color = M.colors.text) },
@@ -211,10 +214,10 @@ fun ArchivePasswordDialog(name: String, wrong: Boolean, onDismiss: () -> Unit, c
             }
         },
         confirmButton = {
-            TextButton(onClick = { onOk(pw.toCharArray()) }, enabled = pw.isNotEmpty(), modifier = Modifier.testTag("arc_unlock")) {
-                Text(stringResource(confirmLabel), color = M.colors.gold)
+            DialogConfirm(onClick = { onOk(pw.toCharArray()) }, enabled = pw.isNotEmpty(), modifier = Modifier.testTag("arc_unlock")) {
+                Text(stringResource(confirmLabel).uppercase())
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = M.colors.text) } },
+        dismissButton = { DialogDismiss(onClick = onDismiss) { Text(stringResource(R.string.action_cancel).uppercase()) } },
     )
 }

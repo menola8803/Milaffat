@@ -1,5 +1,7 @@
 package app.milaffat.ui.settings
 
+import app.milaffat.ui.components.MDialog
+import app.milaffat.ui.components.DialogDismiss
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -108,7 +110,7 @@ private fun ChoiceDialog(ext: String, onDismiss: () -> Unit) {
     LaunchedEffect(ext) { onMain { apps = withContext(Dispatchers.IO) { OpenWith.appsForExt(ctx, ext) } } }
     val current = OpenWith.get(ext)
     fun pick(choice: OpenWithChoice) { OpenWith.set(ext, choice); onDismiss() }
-    AlertDialog(
+    MDialog(
         onDismissRequest = onDismiss,
         containerColor = c.card,
         modifier = Modifier.testTag("ow_dialog"),
@@ -129,7 +131,7 @@ private fun ChoiceDialog(ext: String, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = c.text) } },
+        confirmButton = { DialogDismiss(onClick = onDismiss) { Text(stringResource(R.string.action_cancel).uppercase()) } },
     )
 }
 
@@ -160,7 +162,7 @@ fun OpenWithPicker(path: String, onDismiss: () -> Unit, onMilaffat: (() -> Unit)
     var always by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     LaunchedEffect(path) { onMain { apps = withContext(Dispatchers.IO) { OpenWith.appsFor(ctx, file) } } }
-    AlertDialog(
+    MDialog(
         onDismissRequest = onDismiss,
         containerColor = c.card,
         modifier = Modifier.testTag("ow_picker"),
@@ -199,6 +201,6 @@ fun OpenWithPicker(path: String, onDismiss: () -> Unit, onMilaffat: (() -> Unit)
                 if (failed) Text(stringResource(R.string.no_app), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = c.text) } },
+        confirmButton = { DialogDismiss(onClick = onDismiss) { Text(stringResource(R.string.action_cancel).uppercase()) } },
     )
 }

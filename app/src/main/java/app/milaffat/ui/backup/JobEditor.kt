@@ -43,6 +43,8 @@ import app.milaffat.net.RemoteConn
 import app.milaffat.net.RemoteFs
 import app.milaffat.net.RemotePath
 import app.milaffat.ui.components.CircleButton
+import app.milaffat.ui.components.DialogConfirm
+import app.milaffat.ui.components.DialogDismiss
 import app.milaffat.ui.components.FolderPickerDialog
 import app.milaffat.ui.components.FolderSource
 import app.milaffat.ui.components.LocalFolders
@@ -423,10 +425,13 @@ internal fun ScheduleDialog(repeat0: Repeat, hour0: Int, minute0: Int, day0: Int
                         Icon(if (keyboard) Icons.Outlined.Schedule else Icons.Outlined.Keyboard, stringResource(R.string.bk_time_keyboard), tint = c.gold)
                     }
                 }
-                Spacer(Modifier.weight(1f))
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = c.text) }
-                TextButton(onClick = { onOk(repeat, state.hour, state.minute, day) }, modifier = Modifier.testTag("bk_time_ok")) {
-                    Text(stringResource(R.string.action_ok), color = c.gold)
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.weight(1f)) { DialogDismiss(onClick = onDismiss) { Text(stringResource(R.string.action_cancel).uppercase()) } }
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.weight(1f)) {
+                    DialogConfirm(onClick = { onOk(repeat, state.hour, state.minute, day) }, modifier = Modifier.testTag("bk_time_ok")) {
+                        Text(stringResource(R.string.action_ok).uppercase())
+                    }
                 }
             }
         }
