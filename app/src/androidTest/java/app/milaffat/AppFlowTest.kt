@@ -98,9 +98,9 @@ class AppFlowTest {
 
     private fun dialogButton(label: String) {
         rule.waitUntil(5_000) {
-            rule.onAllNodes(hasText(label) and hasClickAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
+            rule.onAllNodes(hasText(label, ignoreCase = true) and hasClickAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
         }
-        rule.onNode(hasText(label) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        rule.onNode(hasText(label, ignoreCase = true) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
         rule.waitForIdle()
     }
 
@@ -201,7 +201,7 @@ class AppFlowTest {
 
     @Test fun t3_settingsThemesAndLanguages() {
         rule.onNodeWithContentDescription(s(R.string.action_more)).performClick()
-        rule.onNodeWithText(s(R.string.action_settings)).performClick()
+        rule.onNodeWithText(s(R.string.action_settings), ignoreCase = true).performClick()
         rule.waitForText(s(R.string.settings_title))
         shot(rule, "12-installningar")
 

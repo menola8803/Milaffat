@@ -1,6 +1,18 @@
 package app.milaffat.ui.files
 
+import app.milaffat.ui.components.MDialog
+import app.milaffat.ui.components.DialogConfirm
+import app.milaffat.ui.components.DialogDismiss
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.sp
+import app.milaffat.ui.theme.LabelCaps
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,9 +49,11 @@ fun NameDialog(
     initial: String,
     confirm: String,
     showKindChoice: Boolean = false,
+    subtitle: String? = null,
     onDismiss: () -> Unit,
     onConfirm: (name: String, folder: Boolean) -> Unit,
 ) {
+    val c = M.colors
     val dot = initial.lastIndexOf('.')
     var value by remember {
         mutableStateOf(TextFieldValue(initial, TextRange(0, if (dot > 0) dot else initial.length)))
@@ -47,50 +61,67 @@ fun NameDialog(
     var folder by remember { mutableStateOf(true) }
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { fr.requestFocus() }
-    AlertDialog(
+    MDialog(
         onDismissRequest = onDismiss,
         containerColor = M.colors.card,
         title = { DialogTitle(title) },
         text = {
             Column {
+                if (subtitle != null) {
+                    Text(subtitle, color = c.textMuted, fontSize = 13.sp, modifier = Modifier.testTag("name_dialog_where"))
+                    Spacer(Modifier.height(14.dp))
+                }
                 if (showKindChoice) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = folder, onClick = { folder = true })
-                        Text(stringResource(R.string.new_folder), Modifier.clickable { folder = true })
-                        Spacer(Modifier.width(12.dp))
-                        RadioButton(selected = !folder, onClick = { folder = false })
-                        Text(stringResource(R.string.new_file), Modifier.clickable { folder = false })
+                    // Mapp eller fil, som två knappar i Milaffats stil
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        KindChip(stringResource(R.string.new_folder), folder, "new_kind_folder", Modifier.weight(1f)) { folder = true }
+                        KindChip(stringResource(R.string.new_file), !folder, "new_kind_file", Modifier.weight(1f)) { folder = false }
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(14.dp))
                 }
                 OutlinedTextField(
                     value = value,
                     onValueChange = { value = it },
                     singleLine = true,
                     label = { Text(stringResource(R.string.name)) },
-                    modifier = Modifier.fillMaxWidth().focusRequester(fr),
+                    modifier = Modifier.fillMaxWidth().focusRequester(fr).testTag("name_dialog_field"),
                 )
             }
         },
         confirmButton = {
-            TextButton(
+            DialogConfirm(
                 enabled = value.text.isNotBlank(),
                 onClick = { onConfirm(value.text.trim(), folder) },
-            ) { Text(confirm) }
+            ) { Text(confirm.uppercase()) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { DialogDismiss(onClick = onDismiss) { Text(stringResource(R.string.action_cancel).uppercase()) } },
     )
 }
 
 @Composable
+private fun KindChip(text: String, selected: Boolean, tag: String, modifier: Modifier, onClick: () -> Unit) {
+    val c = M.colors
+    Box(
+        modifier.clip(RoundedCornerShape(8.dp))
+            .background(if (selected) c.selection else Color.Transparent)
+            .border(1.dp, if (selected) c.gold else c.line, RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 6.dp)
+            .semantics { this.selected = selected }.testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text.uppercase(), style = LabelCaps.copy(letterSpacing = 1.5.sp), color = if (selected) c.gold else c.text, maxLines = 1)
+    }
+}
+
+@Composable
 fun ConfirmDialog(title: String, text: String, confirm: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(
+    MDialog(
         onDismissRequest = onDismiss,
         containerColor = M.colors.card,
         title = { DialogTitle(title) },
         text = { Text(text, color = M.colors.text) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        confirmButton = { DialogConfirm(onClick = onConfirm) { Text(confirm.uppercase()) } },
+        dismissButton = { DialogDismiss(onClick = onDismiss) { Text(stringResource(R.string.action_cancel).uppercase()) } },
     )
 }
 
@@ -102,7 +133,7 @@ fun SortDialog(settings: AppSettings, onDismiss: () -> Unit) {
         SortBy.SIZE to R.string.sort_size,
         SortBy.DATE to R.string.sort_date,
     )
-    AlertDialog(
+    MDialog(
         onDismissRequest = onDismiss,
         containerColor = M.colors.card,
         title = { DialogTitle(stringResource(R.string.sort_by)) },
@@ -134,7 +165,7 @@ fun SortDialog(settings: AppSettings, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_ok)) } },
+        confirmButton = { DialogConfirm(onClick = onDismiss) { Text(stringResource(R.string.action_ok).uppercase()) } },
     )
 }
 
@@ -156,7 +187,7 @@ fun DetailsDialog(entries: List<FsEntry>, onDismiss: () -> Unit) {
         parts += if (files == 1) stringResource(R.string.one_file) else stringResource(R.string.files_count, files)
         return parts.joinToString(" · ")
     }
-    AlertDialog(
+    MDialog(
         onDismissRequest = onDismiss,
         containerColor = M.colors.card,
         modifier = Modifier.testTag("details"),
@@ -202,7 +233,7 @@ fun DetailsDialog(entries: List<FsEntry>, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_ok)) } },
+        confirmButton = { DialogConfirm(onClick = onDismiss) { Text(stringResource(R.string.action_ok).uppercase()) } },
     )
 }
 
@@ -216,7 +247,7 @@ private fun DetailLine(label: String, value: String, tag: String = "") {
 
 @Composable
 fun ProgressDialog(p: OpProgress, onCancel: () -> Unit) {
-    AlertDialog(
+    MDialog(
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         containerColor = M.colors.card,
@@ -233,7 +264,7 @@ fun ProgressDialog(p: OpProgress, onCancel: () -> Unit) {
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) } },
+        confirmButton = { DialogDismiss(onClick = onCancel) { Text(stringResource(R.string.action_cancel).uppercase()) } },
     )
 }
 
@@ -246,7 +277,7 @@ fun ArchiveDialog(
     onUnpackOther: () -> Unit,
     onOpenExternal: () -> Unit,
 ) {
-    AlertDialog(
+    MDialog(
         onDismissRequest = onDismiss,
         containerColor = M.colors.card,
         title = { DialogTitle(name) },
@@ -267,6 +298,6 @@ fun ArchiveDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        confirmButton = { DialogDismiss(onClick = onDismiss) { Text(stringResource(R.string.action_cancel).uppercase()) } },
     )
 }

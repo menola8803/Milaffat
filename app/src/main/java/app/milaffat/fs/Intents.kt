@@ -22,14 +22,30 @@ object Intents {
     }
 
     fun open(context: Context, file: File, chooser: Boolean = false) {
+        // Vald app för filtypen (Inställningar → Öppna filer med)
+        if (!chooser) {
+            val c = OpenWith.get(file.extension)
+            if (c is OpenWithChoice.App && OpenWith.installed(context, c.app) && OpenWith.launch(context, file, c.app)) return
+        }
         val uri = uriFor(context, file)
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, mimeOf(file))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         }
+        // Milaffats egen mottagare ska inte visas när Milaffat själv lämnar över filen till en annan app
+        val self = android.content.ComponentName(context, app.milaffat.ReceiveActivity::class.java)
+        val resolved = intent.resolveActivity(context.packageManager)
+        if (resolved == null && !chooser) {
+            Toast.makeText(context, R.string.no_app, Toast.LENGTH_SHORT).show()
+            return
+        }
+        // Flera appar utan standardval visar Androids egen fråga ("android"): använd vår lista utan Milaffat
+        val useChooser = chooser || resolved == null || resolved.packageName == context.packageName || resolved.packageName == "android"
         try {
             context.startActivity(
-                if (chooser) Intent.createChooser(intent, context.getString(R.string.action_open_with)) else intent
+                if (useChooser) Intent.createChooser(intent, context.getString(R.string.action_open_with))
+                    .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(self))
+                else intent
             )
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(context, R.string.no_app, Toast.LENGTH_SHORT).show()
@@ -56,7 +72,10 @@ object Intents {
         }
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         try {
-            context.startActivity(Intent.createChooser(intent, context.getString(R.string.action_share)))
+            context.startActivity(
+                Intent.createChooser(intent, context.getString(R.string.action_share))
+                    .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(android.content.ComponentName(context, app.milaffat.ReceiveActivity::class.java))),
+            )
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(context, R.string.no_app, Toast.LENGTH_SHORT).show()
         }

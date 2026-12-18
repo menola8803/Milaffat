@@ -1,5 +1,8 @@
 package app.milaffat.ui.vault
 
+import app.milaffat.ui.components.MDialog
+import app.milaffat.ui.components.DialogConfirm
+import app.milaffat.ui.components.DialogDismiss
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -99,17 +102,17 @@ fun VaultScreen(vm: VaultViewModel, onBack: () -> Unit, onOpenFile: (String) -> 
     }
 
     if (ui.mode == VaultMode.OPEN && ui.pending.isNotEmpty() && !ui.busy) {
-        AlertDialog(
+        MDialog(
             onDismissRequest = { vm.clearPending() },
             containerColor = M.colors.card,
             title = { Text(stringResource(R.string.vault_add_title), fontFamily = Serif, color = M.colors.text) },
             text = { Text(stringResource(R.string.vault_add_text, ui.pending.size), color = M.colors.textMuted) },
             confirmButton = {
-                TextButton(onClick = { vm.movePending() }, modifier = Modifier.testTag("vault_move")) {
-                    Text(stringResource(R.string.vault_move), color = M.colors.gold)
+                DialogConfirm(onClick = { vm.movePending() }, modifier = Modifier.testTag("vault_move")) {
+                    Text(stringResource(R.string.vault_move).uppercase())
                 }
             },
-            dismissButton = { TextButton(onClick = { vm.clearPending() }) { Text(stringResource(R.string.action_cancel), color = M.colors.text) } },
+            dismissButton = { DialogDismiss(onClick = { vm.clearPending() }) { Text(stringResource(R.string.action_cancel).uppercase()) } },
         )
     }
 }
@@ -299,17 +302,17 @@ private fun OpenView(vm: VaultViewModel, ui: VaultUi, onOpenFile: (String) -> Un
     }
 
     deleting?.let { item ->
-        AlertDialog(
+        MDialog(
             onDismissRequest = { deleting = null },
             containerColor = c.card,
             title = { Text(stringResource(R.string.vault_delete_title), fontFamily = Serif, color = c.text) },
             text = { Text(stringResource(R.string.vault_delete_text, item.fileName), color = c.textMuted) },
             confirmButton = {
-                TextButton(onClick = { vm.delete(item); deleting = null }, modifier = Modifier.testTag("vault_delete_ok")) {
-                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+                DialogConfirm(onClick = { vm.delete(item); deleting = null }, modifier = Modifier.testTag("vault_delete_ok")) {
+                    Text(stringResource(R.string.action_delete).uppercase())
                 }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.action_cancel), color = c.text) } },
+            dismissButton = { DialogDismiss(onClick = { deleting = null }) { Text(stringResource(R.string.action_cancel).uppercase()) } },
         )
     }
 }

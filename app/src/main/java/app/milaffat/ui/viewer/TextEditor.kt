@@ -1,5 +1,8 @@
 package app.milaffat.ui.viewer
 
+import app.milaffat.ui.components.MDialog
+import app.milaffat.ui.components.DialogConfirm
+import app.milaffat.ui.components.DialogDismiss
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -199,13 +202,13 @@ fun TextEditorScreen(path: String, onBack: () -> Unit) {
     }
 
     if (askSave) {
-        AlertDialog(
+        MDialog(
             onDismissRequest = { askSave = false },
             containerColor = c.card,
             title = { Text(stringResource(R.string.editor_unsaved_title)) },
             text = { Text(stringResource(R.string.editor_unsaved_text)) },
-            confirmButton = { TextButton(onClick = { askSave = false; save(onBack) }) { Text(stringResource(R.string.editor_save)) } },
-            dismissButton = { TextButton(onClick = { askSave = false; onBack() }) { Text(stringResource(R.string.editor_discard)) } },
+            confirmButton = { DialogConfirm(onClick = { askSave = false; save(onBack) }) { Text(stringResource(R.string.editor_save).uppercase()) } },
+            dismissButton = { DialogDismiss(onClick = { askSave = false; onBack() }) { Text(stringResource(R.string.editor_discard).uppercase()) } },
         )
     }
 }

@@ -51,7 +51,7 @@ class DetailsUiTest {
 
     private fun inTree(name: String) = hasText(name) and hasAnyAncestor(hasTestTag("tree0"))
     private fun openDetails() =
-        rule.onNode(hasText(s(R.string.action_details)) and hasAnyAncestor(hasTestTag("toolbar"))).performScrollTo().performClick()
+        rule.onNode(hasText(s(R.string.action_details), ignoreCase = true) and hasAnyAncestor(hasTestTag("toolbar"))).performScrollTo().performClick()
     private fun counts(folders: Int, files: Int) =
         (if (folders == 1) s(R.string.one_folder) else s(R.string.folders_count, folders)) + " · " +
             (if (files == 1) s(R.string.one_file) else s(R.string.files_count, files))
@@ -78,7 +78,7 @@ class DetailsUiTest {
         rule.waitForText(s(R.string.details_per_folder), substring = true)
         rule.waitForText("Kvitton")
         TestSupport.shot(rule, "45-detaljer-mapp")
-        rule.onNodeWithText(s(R.string.action_ok)).performClick()
+        rule.onNodeWithText(s(R.string.action_ok), ignoreCase = true).performClick()
         rule.onNodeWithContentDescription(s(R.string.action_clear_selection)).performClick()
 
         // Två markerade: mappen och en fil i en annan mapp på samma nivå

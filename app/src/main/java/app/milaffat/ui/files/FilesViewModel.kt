@@ -268,6 +268,13 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Kort namn på en plats, t.ex. "Intern lagring › Download › Alif". */
+    fun placeLabel(path: String): String {
+        val root = rootOf(path) ?: return path
+        val rel = path.removePrefix(root.path).trim('/').split('/').filter { it.isNotEmpty() }
+        return (listOf(root.label) + rel).joinToString(" › ")
+    }
+
     fun focus(panel: Int, path: String) {
         _active.value = panel
         updatePanel(panel) { it.copy(focus = path, expanded = it.expanded + path) }
@@ -512,9 +519,9 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
     private fun replacePrefix(p: String, old: String, new: String) =
         if (p == old) new else if (p.startsWith("$old/")) new + p.substring(old.length) else p
 
-    fun create(name: String, folder: Boolean) {
+    /** Skapa en fil eller mapp i [dir]. En ny mapp öppnas direkt i trädet. */
+    fun create(dir: String, name: String, folder: Boolean) {
         val panel = _active.value
-        val dir = _panels.value[panel].focus ?: run { msg(R.string.select_folder_first); return }
         if (!FileOps.isValidName(name)) { msg(R.string.invalid_name); return }
         viewModelScope.launch {
             try {
@@ -522,7 +529,16 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
                     if (folder) FileOps.createFolder(dir, name) else FileOps.createFile(dir, name)
                 }
                 reloadAll()
-                if (folder) focus(panel, f.absolutePath)
+                if (folder) {
+                    clearSelection(panel)
+                    // Fäll ut alla mappar ner till den nya så att den syns
+                    val top = rootOf(dir)?.path ?: dir
+                    val chain = generateSequence(File(dir)) { it.parentFile }.map { it.path }
+                        .takeWhile { it == top || it.startsWith("$top/") }.toList()
+                    updatePanel(panel) { it.copy(expanded = it.expanded + chain) }
+                    chain.forEach { load(it) }
+                    focus(panel, f.absolutePath)
+                }
             } catch (e: FileAlreadyExistsException) {
                 msg(R.string.name_exists)
             } catch (e: Exception) {

@@ -1,6 +1,9 @@
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package app.milaffat.ui.storage
 
+import app.milaffat.ui.components.MDialog
+import app.milaffat.ui.components.DialogConfirm
+import app.milaffat.ui.components.DialogDismiss
 import app.milaffat.ui.components.FastScrollbar
 import app.milaffat.ui.components.MiddleText
 import androidx.compose.ui.text.TextStyle
@@ -362,16 +365,16 @@ fun DuplicatesScreen(vm: StorageViewModel, onBack: () -> Unit) {
         }
     }
     if (confirm) {
-        AlertDialog(
+        MDialog(
             onDismissRequest = { confirm = false },
             containerColor = c.card,
             title = { Text(stringResource(R.string.dup_delete_q, st.selected.size, Format.size(ctx, st.selectedBytes)), fontFamily = Serif, color = c.text) },
             confirmButton = {
-                TextButton(onClick = { confirm = false; vm.deleteSelected() }) {
-                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+                DialogConfirm(onClick = { confirm = false; vm.deleteSelected() }) {
+                    Text(stringResource(R.string.action_delete).uppercase())
                 }
             },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.action_cancel), color = c.text) } },
+            dismissButton = { DialogDismiss(onClick = { confirm = false }) { Text(stringResource(R.string.action_cancel).uppercase()) } },
         )
     }
 }

@@ -70,7 +70,8 @@ import app.milaffat.ui.player.MiniPlayer
 import java.io.File
 
 private sealed interface FileDialog {
-    data object New : FileDialog
+    /** Ny fil eller mapp i [dir]. [folderOnly]: bara mapp (från nedre fältet). */
+    data class New(val dir: String, val folderOnly: Boolean = false) : FileDialog
     data class Rename(val path: String) : FileDialog
     data object Delete : FileDialog
     data class Transfer(val move: Boolean, val target: String) : FileDialog
@@ -78,6 +79,7 @@ private sealed interface FileDialog {
     data class Details(val entries: List<FsEntry>) : FileDialog
     data class Archive(val path: String) : FileDialog
     data class OpenChoice(val path: String) : FileDialog
+    data class OpenWithPick(val path: String, val allowMilaffat: Boolean = true) : FileDialog
     data class Cert(val path: String) : FileDialog
     data class CreateArchive(val locked: Boolean = false) : FileDialog
 }
@@ -141,7 +143,8 @@ fun FilesScreen(
     val crumbs = remember(panels, active, roots) { vm.crumbs(active) }
     val otherCrumbs = remember(panels, active, roots) { vm.crumbs(1 - active) }
 
-    val openFile: (String) -> Unit = { path ->
+    // Milaffats eget sätt att öppna filen (visare, spelare, arkiv eller frågan för okända typer)
+    val openInMilaffat: (String) -> Unit = { path ->
         val f = File(path)
         val ext = f.extension.lowercase()
         val kind = Viewers.kindFor(ext)
@@ -157,6 +160,18 @@ fun FilesScreen(
             else -> Intents.open(ctx, f)
         }
     }
+    // Följ valet under Inställningar → Öppna filer med
+    val openFile: (String) -> Unit = { path ->
+        val f = File(path)
+        val ext = f.extension.lowercase()
+        val choice = app.milaffat.fs.OpenWith.get(ext)
+        when (app.milaffat.fs.OpenWithLogic.decide(choice, app.milaffat.fs.OpenWith.milaffatCan(ext)) { app.milaffat.fs.OpenWith.installed(ctx, it) }) {
+            app.milaffat.fs.OpenDecision.APP ->
+                if (!app.milaffat.fs.OpenWith.launch(ctx, f, (choice as app.milaffat.fs.OpenWithChoice.App).app)) dialog = FileDialog.OpenWithPick(path)
+            app.milaffat.fs.OpenDecision.ASK -> dialog = FileDialog.OpenWithPick(path)
+            else -> openInMilaffat(path)
+        }
+    }
 
     fun requireSelection(): Boolean {
         if (activeSel.isEmpty()) {
@@ -169,9 +184,12 @@ fun FilesScreen(
     val actions = ToolbarActions(
         up = { vm.up() },
         new = {
-            if (panels[active].focus == null) Toast.makeText(ctx, R.string.select_folder_first, Toast.LENGTH_SHORT).show()
-            else dialog = FileDialog.New
+            // En markerad mapp: skapa inuti den. Annars i mappen som är vald i trädet.
+            val dir = activeSel.singleOrNull()?.takeIf { File(it).isDirectory } ?: panels[active].focus
+            if (dir == null) Toast.makeText(ctx, R.string.select_folder_first, Toast.LENGTH_SHORT).show()
+            else dialog = FileDialog.New(dir)
         },
+        newFolder = { activeSel.singleOrNull()?.takeIf { File(it).isDirectory }?.let { dialog = FileDialog.New(it, folderOnly = true) } },
         rename = { if (requireSelection()) dialog = FileDialog.Rename(activeSel.first()) },
         copy = { vm.transferTarget()?.let { dialog = FileDialog.Transfer(false, it) } },
         move = { vm.transferTarget()?.let { dialog = FileDialog.Transfer(true, it) } },
@@ -313,6 +331,7 @@ fun FilesScreen(
             if (activeSel.isNotEmpty()) {
                 SelectionBar(
                     count = activeSel.size,
+                    oneFolder = activeSel.singleOrNull()?.let { File(it).isDirectory } == true,
                     bytes = vm.selectedEntries().filter { !it.isDir }.sumOf { it.size },
                     actions = actions,
                     onClear = { vm.clearSelection() },
@@ -325,13 +344,14 @@ fun FilesScreen(
 
     when (val d = dialog) {
         null -> {}
-        FileDialog.New -> NameDialog(
-            title = stringResource(R.string.action_new),
+        is FileDialog.New -> NameDialog(
+            title = stringResource(if (d.folderOnly) R.string.new_folder else R.string.action_new),
             initial = stringResource(R.string.new_folder),
             confirm = stringResource(R.string.action_create),
-            showKindChoice = true,
+            showKindChoice = !d.folderOnly,
+            subtitle = stringResource(R.string.new_in, vm.placeLabel(d.dir)),
             onDismiss = { dialog = null },
-        ) { name, folder -> dialog = null; vm.create(name, folder) }
+        ) { name, folder -> dialog = null; vm.create(d.dir, name, folder) }
         is FileDialog.Rename -> NameDialog(
             title = stringResource(R.string.action_rename),
             initial = File(d.path).name,
@@ -364,7 +384,7 @@ fun FilesScreen(
             onShowContents = { dialog = null; vm.browse = ArchiveBrowse(d.path) },
             onUnpackHere = { dialog = null; vm.unpack(d.path, toOther = false) },
             onUnpackOther = { dialog = null; vm.unpack(d.path, toOther = true) },
-            onOpenExternal = { dialog = null; Intents.open(ctx, File(d.path), chooser = true) },
+            onOpenExternal = { dialog = FileDialog.OpenWithPick(d.path, allowMilaffat = false) },
         )
         is FileDialog.OpenChoice -> OpenChoiceDialog(
             name = File(d.path).name,
@@ -372,7 +392,12 @@ fun FilesScreen(
             onDismiss = { dialog = null },
             onCert = { dialog = FileDialog.Cert(d.path) },
             onText = { dialog = null; onOpenViewer(app.milaffat.ui.viewer.ViewerKind.TEXT, d.path) },
-            onOther = { dialog = null; Intents.open(ctx, File(d.path), chooser = true) },
+            onOther = { dialog = FileDialog.OpenWithPick(d.path, allowMilaffat = false) },
+        )
+        is FileDialog.OpenWithPick -> app.milaffat.ui.settings.OpenWithPicker(
+            d.path,
+            onDismiss = { dialog = null },
+            onMilaffat = if (d.allowMilaffat && app.milaffat.fs.OpenWith.milaffatCan(File(d.path).extension)) ({ dialog = null; openInMilaffat(d.path) }) else null,
         )
         is FileDialog.Cert -> CertDialog(d.path) { dialog = null }
         is FileDialog.CreateArchive -> {
@@ -553,6 +578,7 @@ private fun Modifier.verticalText() = this
 private class ToolbarActions(
     val up: () -> Unit,
     val new: () -> Unit,
+    val newFolder: () -> Unit,
     val rename: () -> Unit,
     val copy: () -> Unit,
     val move: () -> Unit,
@@ -587,10 +613,10 @@ private fun Toolbar(a: ToolbarActions, hasSelection: Boolean, showHidden: Boolea
             .testTag("toolbar")
             .verticalScroll(rememberScrollState()),
     ) {
+        ToolButton(Icons.Outlined.Add, stringResource(R.string.action_new), onClick = a.new, tag = "tool_new")
         ToolButton(Icons.Outlined.ArrowUpward, stringResource(R.string.action_up), onClick = a.up)
         ToolButton(Icons.Outlined.PieChart, stringResource(R.string.st_title), onClick = a.storage)
         ToolButton(Icons.Outlined.FileCopy, stringResource(R.string.dup_title), onClick = a.duplicates)
-        ToolButton(Icons.Outlined.Add, stringResource(R.string.action_new), onClick = a.new)
         ToolButton(Icons.Outlined.Edit, stringResource(R.string.action_rename), enabled = hasSelection, onClick = a.rename)
         ToolButton(Icons.Outlined.ContentCopy, stringResource(R.string.action_copy), enabled = hasSelection, onClick = a.copy)
         ToolButton(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.action_move), enabled = hasSelection, onClick = a.move)
@@ -616,11 +642,12 @@ private fun Toolbar(a: ToolbarActions, hasSelection: Boolean, showHidden: Boolea
 }
 
 @Composable
-private fun ToolButton(icon: ImageVector, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+private fun ToolButton(icon: ImageVector, label: String, enabled: Boolean = true, tag: String = "", onClick: () -> Unit) {
     val c = M.colors
     Column(
         Modifier
             .fillMaxWidth()
+            .then(if (tag.isNotEmpty()) Modifier.testTag(tag) else Modifier)
             .clickable(enabled = enabled, onClick = onClick)
             .drawBehind { drawLine(c.line, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx()) }
             .padding(vertical = 9.dp, horizontal = 2.dp)
@@ -634,7 +661,7 @@ private fun ToolButton(icon: ImageVector, label: String, enabled: Boolean = true
 }
 
 @Composable
-private fun SelectionBar(count: Int, bytes: Long, actions: ToolbarActions, onClear: () -> Unit) {
+private fun SelectionBar(count: Int, oneFolder: Boolean, bytes: Long, actions: ToolbarActions, onClear: () -> Unit) {
     val c = M.colors
     val ctx = LocalContext.current
     Column(
@@ -654,6 +681,7 @@ private fun SelectionBar(count: Int, bytes: Long, actions: ToolbarActions, onCle
             IconButton(onClick = onClear) { Icon(Icons.Outlined.Close, stringResource(R.string.action_clear_selection), tint = c.textMuted) }
         }
         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            if (oneFolder) BarButton(Icons.Outlined.CreateNewFolder, stringResource(R.string.new_folder), actions.newFolder, "bar_new_folder")
             BarButton(Icons.Outlined.ContentCopy, stringResource(R.string.action_copy), actions.copy)
             BarButton(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.action_move), actions.move)
             BarButton(Icons.Outlined.Share, stringResource(R.string.action_share), actions.share)
