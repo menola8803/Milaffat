@@ -15,20 +15,20 @@ import app.milaffat.ui.theme.Serif
 @Composable
 fun NetBlockedDialog(onOpen: () -> Unit, onDismiss: () -> Unit) {
     val c = M.colors
-    AlertDialog(
+    MDialog(
         onDismissRequest = onDismiss,
         containerColor = c.card,
         modifier = Modifier.testTag("net_dialog"),
         title = { Text(stringResource(R.string.net_dialog_title), fontFamily = Serif, color = c.text) },
         text = { Text(stringResource(R.string.net_dialog_text), color = c.text) },
         confirmButton = {
-            TextButton(onClick = onOpen, modifier = Modifier.testTag("net_dialog_open")) {
-                Text(stringResource(R.string.net_open_settings), color = c.gold)
+            DialogConfirm(onClick = onOpen, modifier = Modifier.testTag("net_dialog_open")) {
+                Text(stringResource(R.string.net_open_settings).uppercase())
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.testTag("net_dialog_later")) {
-                Text(stringResource(R.string.net_not_now), color = c.textMuted)
+            DialogDismiss(onClick = onDismiss, modifier = Modifier.testTag("net_dialog_later")) {
+                Text(stringResource(R.string.net_not_now).uppercase())
             }
         },
     )

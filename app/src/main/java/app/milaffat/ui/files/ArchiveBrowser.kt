@@ -83,13 +83,15 @@ fun ArchiveBrowser(browse: ArchiveBrowse, onDismiss: () -> Unit, onOpen: (String
     var busy by remember { mutableStateOf(false) }
 
     fun load(pw: CharArray?) {
-        scope.launch {
+        // Huvudtrådens egen dispatcher: listan sätts alltid på huvudtråden när den är läst
+        scope.launch(Dispatchers.Main.immediate) {
             try {
                 items = withContext(Dispatchers.IO) { lock.withLock { Archives.list(archive, pw) } }
                 error = null
             } catch (e: PasswordNeededException) {
                 askPw = e.wrong to { p: CharArray -> password = p; load(p) }
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 error = e.message ?: e.javaClass.simpleName
             }
         }
@@ -108,7 +110,7 @@ fun ArchiveBrowser(browse: ArchiveBrowse, onDismiss: () -> Unit, onOpen: (String
     }
 
     fun extract(item: ArchiveItem, target: File, then: (File) -> Unit) {
-        scope.launch {
+        scope.launch(Dispatchers.Main.immediate) {
             busy = true
             try {
                 val out = withContext(Dispatchers.IO) { lock.withLock { Archives.extractOne(archive, item.path, target, password) } }

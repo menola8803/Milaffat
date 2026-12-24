@@ -8,6 +8,7 @@ class MilaffatApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Settings.init(this)
+        app.milaffat.fs.OpenWith.init(this)
         app.milaffat.net.ConnStore.init(this)
         app.milaffat.net.DriveAuth.init(this)
         app.milaffat.backup.BackupStore.init(this)

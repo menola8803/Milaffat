@@ -69,7 +69,7 @@ class NetworkUiTest {
         rule.onNode(hasText(s(R.string.net_test)) and hasClickAction()).performClick()
         rule.waitForText(s(R.string.net_test_ok), timeout = 30_000)
         shot(rule, "21-natverk-ny-anslutning")
-        rule.onNode(hasText(s(R.string.net_save)) and hasClickAction()).performClick()
+        rule.onNode(hasText(s(R.string.net_save), ignoreCase = true) and hasClickAction()).performClick()
         rule.waitForText("SFTP · ${TestServers.HOST}:2222")
         shot(rule, "22-natverk-lista")
 

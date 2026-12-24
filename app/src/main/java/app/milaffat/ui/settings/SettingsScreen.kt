@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -19,6 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,7 +37,7 @@ import app.milaffat.ui.theme.Inter
 import app.milaffat.ui.theme.M
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit, onManual: () -> Unit = {}) {
+fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit, onManual: () -> Unit = {}, onOpenWith: () -> Unit = {}) {
     val c = M.colors
     val s by Settings.state.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().background(c.background).systemBarsPadding()) {
@@ -127,6 +129,26 @@ fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit, onManual: () -> Unit
                 SwitchRow(stringResource(R.string.sort_reverse), checked = s.sortReverse) { v -> Settings.update { it.copy(sortReverse = v) } }
             }
 
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(c.card)
+                    .border(1.dp, c.line, RoundedCornerShape(12.dp))
+                    .clickable(onClick = onOpenWith)
+                    .padding(16.dp)
+                    .testTag("settings_open_with"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GoldRingIcon(Icons.AutoMirrored.Outlined.OpenInNew, 40.dp)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.ow_title), fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 16.sp, color = c.text)
+                    Text(stringResource(R.string.ow_settings_sub), fontFamily = Inter, fontSize = 13.sp, color = c.textMuted)
+                }
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = c.textMuted)
+            }
+            Spacer(Modifier.height(12.dp))
             Row(
                 Modifier
                     .fillMaxWidth()

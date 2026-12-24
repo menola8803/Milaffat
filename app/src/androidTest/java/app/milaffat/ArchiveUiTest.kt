@@ -55,7 +55,7 @@ class ArchiveUiTest {
         rule.onNodeWithTag("tree0").performScrollToNode(hasText("deklaration.txt"))
         rule.onNode(inTree("deklaration.txt")).performTouchInput { longClick() }
         rule.waitUntil(5_000) { rule.onAllNodes(hasContentDescription(s(R.string.action_clear_selection))).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNode(hasText(s(R.string.action_pack)) and hasAnyAncestor(hasTestTag("toolbar"))).performScrollTo().performClick()
+        rule.onNode(hasText(s(R.string.action_pack), ignoreCase = true) and hasAnyAncestor(hasTestTag("toolbar"))).performScrollTo().performClick()
 
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("arc_create")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("arc_protect").performClick()

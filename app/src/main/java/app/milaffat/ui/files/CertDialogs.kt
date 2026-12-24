@@ -1,5 +1,8 @@
 package app.milaffat.ui.files
 
+import app.milaffat.ui.components.MDialog
+import app.milaffat.ui.components.DialogConfirm
+import app.milaffat.ui.components.DialogDismiss
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -32,7 +35,7 @@ fun OpenChoiceDialog(name: String, cert: Boolean, onDismiss: () -> Unit, onCert:
         add(Triple(R.string.open_external, onOther, "open_other"))
         if (!cert) add(Triple(R.string.open_as_cert, onCert, "open_cert"))
     }
-    AlertDialog(
+    MDialog(
         onDismissRequest = onDismiss,
         containerColor = M.colors.card,
         modifier = Modifier.testTag("open_choice"),
@@ -49,7 +52,7 @@ fun OpenChoiceDialog(name: String, cert: Boolean, onDismiss: () -> Unit, onCert:
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        confirmButton = { DialogDismiss(onClick = onDismiss) { Text(stringResource(R.string.action_cancel).uppercase()) } },
     )
 }
 
@@ -65,8 +68,11 @@ fun CertDialog(path: String, onDismiss: () -> Unit) {
     LaunchedEffect(path, password, askPw == null) {
         if (askPw != null) return@LaunchedEffect
         val r = withContext(Dispatchers.IO) { runCatching { Certs.read(file, password) } }
-        r.onSuccess { certs = it }.onFailure { e ->
-            if (e is Certs.PasswordException) askPw = e.wrong else error = e.message ?: e.javaClass.simpleName
+        // Resultatet sätts på huvudtråden
+        withContext(Dispatchers.Main.immediate) {
+            r.onSuccess { certs = it }.onFailure { e ->
+                if (e is Certs.PasswordException) askPw = e.wrong else error = e.message ?: e.javaClass.simpleName
+            }
         }
     }
     askPw?.let { wrong ->
@@ -76,7 +82,7 @@ fun CertDialog(path: String, onDismiss: () -> Unit) {
         }
         return
     }
-    AlertDialog(
+    MDialog(
         onDismissRequest = onDismiss,
         containerColor = c.card,
         modifier = Modifier.testTag("cert_dialog"),
@@ -107,7 +113,7 @@ fun CertDialog(path: String, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_ok)) } },
+        confirmButton = { DialogConfirm(onClick = onDismiss) { Text(stringResource(R.string.action_ok).uppercase()) } },
     )
 }
 

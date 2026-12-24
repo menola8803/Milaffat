@@ -111,7 +111,7 @@ class LockUiTest {
 
     @Test fun manualInSettings() {
         rule.onNodeWithContentDescription(s(R.string.action_more)).performClick()
-        rule.onNodeWithText(s(R.string.action_settings)).performClick()
+        rule.onNodeWithText(s(R.string.action_settings), ignoreCase = true).performClick()
         rule.waitForText(s(R.string.settings_title))
         rule.onNodeWithText(s(R.string.manual_title)).performScrollTo().performClick()
         val titles = ctx.resources.getStringArray(R.array.manual_titles)

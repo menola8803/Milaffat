@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.milaffat.R
+import app.milaffat.ui.components.onMain
 import app.milaffat.backup.BackupJob
 import app.milaffat.backup.Backups
 import app.milaffat.backup.Conflict
@@ -74,7 +75,7 @@ internal fun RestoreDialog(job: BackupJob, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     var source by remember { mutableStateOf<RestoreSource?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(job.id) {
+    LaunchedEffect(job.id) { onMain {
         val r = withContext(Dispatchers.IO) {
             runCatching {
                 if (job.isRemote) {
@@ -84,18 +85,18 @@ internal fun RestoreDialog(job: BackupJob, onDismiss: () -> Unit) {
             }
         }
         r.onSuccess { source = it }.onFailure { error = it.message ?: it.javaClass.simpleName }
-    }
+    } }
     DisposableEffect(Unit) { onDispose { runCatching { source?.close() } } }
 
     var stamp by remember { mutableStateOf<String?>(null) }
     var files by remember { mutableStateOf<List<RestoreFile>?>(null) }
-    LaunchedEffect(source, stamp) {
-        val s = source ?: return@LaunchedEffect
+    LaunchedEffect(source, stamp) { onMain {
+        val s = source ?: return@onMain
         files = null
         val r = withContext(Dispatchers.IO) { runCatching { s.snapshot(stamp) } }
         files = r.getOrDefault(emptyList())
         r.exceptionOrNull()?.let { error = it.message }
-    }
+    } }
     var dir by remember { mutableStateOf("") }
     val selected = remember { mutableStateListOf<String>() }
     // Vald version per fil ("" = senaste); saknas = den som gäller för valt datum

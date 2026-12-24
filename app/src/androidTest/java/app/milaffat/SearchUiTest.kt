@@ -108,9 +108,9 @@ class SearchUiTest {
         rule.waitUntil(5_000) { !searchShown() }
         rule.waitForText(s(R.string.active_panel))
         // Sök i listan till höger växlar också
-        rule.onNode(hasText(s(R.string.action_search)) and hasAnyAncestor(hasTestTag("toolbar"))).performScrollTo().performClick()
+        rule.onNode(hasText(s(R.string.action_search), ignoreCase = true) and hasAnyAncestor(hasTestTag("toolbar"))).performScrollTo().performClick()
         rule.waitUntil(5_000) { searchShown() }
-        rule.onNode(hasText(s(R.string.action_search)) and hasAnyAncestor(hasTestTag("toolbar"))).performScrollTo().performClick()
+        rule.onNode(hasText(s(R.string.action_search), ignoreCase = true) and hasAnyAncestor(hasTestTag("toolbar"))).performScrollTo().performClick()
         rule.waitUntil(5_000) { !searchShown() }
     }
 }
