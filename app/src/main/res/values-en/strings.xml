@@ -111,8 +111,6 @@
     <string name="about_developer">Developer</string>
     <string name="about_license">License</string>
     <string name="about_license_sub">Open source</string>
-    <string name="about_source">Source code on GitHub</string>
-    <string name="about_source_sub">Report bugs, suggest features</string>
     <string name="about_footer">No ads · no tracking</string>
     <string name="kind_folder">Folder</string>
     <string name="action_pack">Create archive</string>

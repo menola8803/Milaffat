@@ -1,7 +1,5 @@
 package app.milaffat.ui.settings
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,7 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.Icon
@@ -44,8 +41,6 @@ import app.milaffat.ui.theme.Amiri
 import app.milaffat.ui.theme.Inter
 import app.milaffat.ui.theme.M
 import app.milaffat.ui.theme.Serif
-
-const val SOURCE_URL = "https://github.com/menola8803/Milaffat"
 
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
@@ -85,10 +80,6 @@ fun AboutScreen(onBack: () -> Unit) {
                 AboutRow(Icons.Outlined.Description, stringResource(R.string.about_license), stringResource(R.string.about_license_sub))
                 SettingDivider()
                 UpdateRow()
-                SettingDivider()
-                AboutRow(Icons.AutoMirrored.Outlined.Send, stringResource(R.string.about_source), stringResource(R.string.about_source_sub)) {
-                    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SOURCE_URL))) }
-                }
             }
             Spacer(Modifier.height(40.dp))
             Text(stringResource(R.string.about_footer), fontFamily = Inter, fontSize = 13.sp, color = c.textMuted)
